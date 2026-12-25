@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 10; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 11; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -228,9 +228,9 @@
     otaq: () => OTAQ.gorunus(),
     oyun() {
       return `<header class="bas loqolu">${LOQO}<div>${OYUNADI}<p class="muellif">Powered by Elvin</p></div></header>
+      <button class="d qurasdir" data-act="qurasdir" ${qurOlar() ? '' : 'hidden'}>Telefona quraşdır</button>
       <div class="oyunlar">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button class="o-${id}" data-act="oyunac" data-v="${id}">${NISAN[id]}<span><b>${ad}</b><small>${iz}</small></span><i>›</i></button>`).join('')}</div>
-      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>
-      <button class="d qurasdir" data-act="qurasdir" ${qurOlar() ? '' : 'hidden'}>Telefona quraşdır</button>`;
+      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>`;
     },
     qur() {
       return `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>${REJIM[S.rejim][0]}</h1></header>

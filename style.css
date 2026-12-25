@@ -252,4 +252,4 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 #yazpanel.icinde header button { display: none; }
 #yazpanel.icinde ul { margin: 6px 0; }
 .ifadeler { list-style: none; padding: 0; margin-top: 10px; max-height: 60vh; overflow: auto; columns: 260px; } .ifadeler li { padding: 9px 0; border-bottom: 1px solid var(--xett); break-inside: avoid; }
-.qurasdir { width: 100%; background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .45); } .addim { padding-left: 24px; margin: 10px 0 14px; } .addim li { padding: 6px 0; }
+.qurasdir { width: 100%; margin-bottom: 12px; background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .45); } .addim { padding-left: 24px; margin: 10px 0 14px; } .addim li { padding: 6px 0; }
