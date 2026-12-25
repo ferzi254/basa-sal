@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 14; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 15; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

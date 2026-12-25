@@ -280,7 +280,7 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 .mini { margin: 12px 0; }
 /* Gəmi döyüşü */
 [data-rejim=gemi] { --masa: #123a63; --masa2: #0c2c4d; }
-.gemiler { display: grid; justify-items: center; align-content: start; text-align: center; gap: 10px; padding: 16px 16px 24px; max-width: 520px; margin: 0 auto; } .gemiler h1 { font-size: clamp(24px, 7vw, 38px); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; padding: 6px 52px 0; } .gemiler .link { color: inherit; } .gemiler > .d { width: min(100%, 340px); min-height: 54px; }
+.gemiler { overflow: hidden; display: grid; justify-items: center; align-content: start; text-align: center; gap: 10px; padding: 16px 16px 24px; max-width: 520px; margin: 0 auto; } .gemiler h1 { font-size: clamp(24px, 7vw, 38px); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; padding: 6px 52px 0; } .gemiler .link { color: inherit; } .gemiler > .d { width: min(100%, 340px); min-height: 54px; }
 .lovha { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; width: min(100%, 340px); padding: 3px; border-radius: 10px; background: #0a2440; transition: opacity .2s; } .lovha.kicik { width: 200px; gap: 1px; } .lovha.gozleyir { opacity: .6; }
 .lovha .x { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 4px; background: #3f86bd; display: grid; place-items: center; position: relative; opacity: 1; } .lovha.kicik .x { border-radius: 2px; } .lovha .x i { width: 78%; height: 78%; border-radius: 50%; display: block; pointer-events: none; }
 .lovha .bosh { background: #2a5f8d; } .lovha .bosh i { width: 26%; height: 26%; background: #cfe4f5; } .lovha .atilir { background: #ffc02e; }
