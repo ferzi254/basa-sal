@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 5; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 6; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -235,7 +235,7 @@
   }
   function ciz(yuxari) {
     document.body.dataset.rejim = gorunus === 'oyun' ? 'soz' : S.rejim;
-    $('#ekran').className = 'v-' + gorunus; $('#ekran').innerHTML = V[gorunus]();
+    $('#ekran').className = 'v-' + gorunus; $('#ekran').innerHTML = V[gorunus](); OTAQ.yerlesdir();
     $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (gorunus === 'qur' ? 'oyun' : gorunus) ? 'page' : 'false'));
     if (yuxari) scrollTo(0, 0);
   }

@@ -238,3 +238,7 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 #yazpanel li.bos { background: none; color: var(--sakit); align-self: center; margin: auto; }
 #yazpanel form { flex-wrap: nowrap; } #yazpanel form .d { flex: none; }
 .v-otaq .bas { padding-right: 70px; }
+/* Otağın səhifəsində: həmişə açıq bölmə */
+#yazpanel.icinde { position: static; height: 340px; max-width: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; z-index: auto; }
+#yazpanel.icinde header button { display: none; }
+#yazpanel.icinde ul { margin: 6px 0; }

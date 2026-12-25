@@ -247,14 +247,25 @@ window.OTAQ_QUR = function (d) {
   document.body.insertAdjacentHTML('beforeend', `<button id="yazduyme" data-act="o-yazac" aria-label="Yazışma" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8zm0 4v2h7v-2z"/></svg><b hidden></b></button>
     <div id="yazpanel" role="dialog" aria-label="Yazışma" hidden><header><h2>Yazışma</h2><button data-act="o-yazbagla" aria-label="Yazışmanı bağla">×</button></header><ul aria-live="polite"></ul><form class="sira" data-form="o-yazi"><input name="t" maxlength="200" autocomplete="off" placeholder="Mesaj yazın" aria-label="Mesaj" enterkeyhint="send"><button class="d esas">Göndər</button></form></div>`);
   const yazDuyme = $('#yazduyme'), yazPanel = $('#yazpanel'), yazSiyahi = $('#yazpanel ul');
+  /* Otağın səhifəsində yazışma bölmə kimi açıqdır, oyunda və başqa bölmələrdə isə düymə ilə açılan panel olur. Eyni element köçürülür ki, yazılan mətn itməsin */
+  const yazIcinde = () => yazPanel.classList.contains('icinde');
+  function yerlesdir() {
+    const y = D && D.hal === 'lobbi' && $('#oyazyer');
+    if (y) {
+      if (yazPanel.parentNode !== y) { yazPanel.classList.add('icinde'); yazPanel.removeAttribute('style'); yazPanel.hidden = y.hidden = false; y.append(yazPanel); yazSiyahi.scrollTop = 1e6; }
+      yazYenile();
+    } else if (yazIcinde()) { yazPanel.classList.remove('icinde'); yazPanel.hidden = true; document.body.append(yazPanel); if (D) yazYenile(); }
+  }
+  const yazGorunur = () => { if (yazPanel.hidden) return false; if (!yazIcinde()) return true; const r = yazSiyahi.getBoundingClientRect(); return r.bottom > 60 && r.bottom < innerHeight - (sahib() ? 150 : 60); };
+  addEventListener('scroll', () => { if (D && yazIcinde()) yazYenile(); }, { passive: true });
   let yazGorulen = -1; // -1: otağa indi girib, əvvəlki mesajlar yeni sayılmır
   function yazYenile() {
     const l = D.yaz || [], son = l.length ? l[l.length - 1].no : 0, evvelki = yazGorulen;
     if (yazGorulen < 0) yazGorulen = son;
-    yazDuyme.hidden = !yazPanel.hidden; yazDuyme.classList.toggle('kartda', ['gedir', 'faul', 'pauza'].includes(D.hal));
+    const gorunur = yazGorunur(); yazDuyme.hidden = gorunur; yazDuyme.classList.toggle('kartda', ['gedir', 'faul', 'pauza'].includes(D.hal));
     const altda = yazSiyahi.scrollHeight - yazSiyahi.scrollTop - yazSiyahi.clientHeight < 60, html = l.map((x) => `<li class="${x.id === men ? 'oz' : ''}">${x.id === men ? '' : `<b>${h(x.ad)}</b>`}<span>${h(x.t)}</span></li>`).join('') || '<li class="bos">Hələ mesaj yoxdur. İlk siz yazın.</li>';
     if (yazSiyahi._h !== html) { deyis(yazSiyahi, html); if (altda || (l.length && l[l.length - 1].id === men)) yazSiyahi.scrollTop = 1e6; }
-    if (!yazPanel.hidden) yazGorulen = son;
+    if (gorunur) yazGorulen = son;
     const yeni = l.filter((x) => x.no > yazGorulen && x.id !== men).length, b = $('b', yazDuyme); b.hidden = !yeni; b.textContent = yeni > 9 ? '9+' : yeni;
     const x = l[l.length - 1]; // oyun gedərkən ekranı bağlamasın deyə yalnız say göstərilir
     if (x && evvelki >= 0 && x.no > yazBildir && x.no > yazGorulen && x.id !== men && !['say', 'gedir', 'faul'].includes(D.hal)) bildir(`${x.ad}: ${x.t.slice(0, 80)}`);
@@ -263,11 +274,11 @@ window.OTAQ_QUR = function (d) {
   let yazBildir = 0;
   /* Klaviatura açılanda panel onun üstündə qalsın */
   const vv = window.visualViewport;
-  const yazYer = () => { if (yazPanel.hidden || !vv) return; const kl = innerHeight - vv.height > 120, hh = kl ? vv.height : Math.min(vv.height * 0.62, 520); yazPanel.style.height = hh + 'px'; yazPanel.style.top = vv.offsetTop + vv.height - hh + 'px'; };
+  const yazYer = () => { if (yazPanel.hidden || yazIcinde() || !vv) return; const kl = innerHeight - vv.height > 120, hh = kl ? vv.height : Math.min(vv.height * 0.62, 520); yazPanel.style.height = hh + 'px'; yazPanel.style.top = vv.offsetTop + vv.height - hh + 'px'; };
   if (vv) { vv.addEventListener('resize', yazYer); vv.addEventListener('scroll', yazYer); }
 
   function goster() {
-    document.body.dataset.rejim = D.rejim; yazYenile();
+    document.body.dataset.rejim = D.rejim; if (D.hal !== 'lobbi') yerlesdir(); yazYenile();
     if (D.hal === 'lobbi') {
       acarCari = '';
       if (!O.hidden) { O.hidden = true; O.innerHTML = ''; document.body.classList.remove('oyunda'); get('otaq'); } else if (d.gorunus() === 'otaq') { if ($('#ooy')) lobbiYenile(); else ciz(); }
@@ -395,7 +406,7 @@ window.OTAQ_QUR = function (d) {
   const xulase = () => (D ? `<h2>${REJIM[D.rejim][0]}</h2><p>${D.rejim === 'cesaret' ? 'Tapşırıq vaxtı' : 'Vaxt'}: ${vaxtYaz(D.vaxt)}${D.rejim === 'sinema' ? `, səviyyə: ${SV[D.sv]}` : ''}</p><p class="izah">Otaq sahibi oyunu başladanda ekranınız özü dəyişəcək. Telefonu bağlamayın.</p>` : '');
   function lobbiYenile() {
     const f = document.activeElement; if (f && f.dataset && (f.dataset.okomad || f.dataset.okecir)) return; // yazılan sahəni pozma
-    deyis($('#ooy'), oyuncularHtml()); deyis($('#oxulase'), xulase()); xettYaz();
+    deyis($('#ooy'), oyuncularHtml()); deyis($('#oxulase'), xulase()); yerlesdir(); xettYaz();
   }
   const mikAcar = () => acarHtml('Mikrofon qadağan sözü tutsun', 'mikrofon', S.mikrofon, 'Növbə sizdə olanda sizin telefonunuz dinləyir');
   function gorunus() {
@@ -410,6 +421,7 @@ window.OTAQ_QUR = function (d) {
     const s = sahib(), q = s ? d.qalanSay() : null;
     return `<header class="bas"><h1>Otaq</h1></header><p id="oxettl" role="status" hidden></p>
       <div class="tor"><section class="kodyer"><h2>Otağın kodu</h2><p class="kod">${h(kod)}</p>${s ? window.QR.svg(link()) + '<p class="izah">Kameranı QR koda tutun və ya linki göndərin.</p>' : ''}<div class="sira"><button class="d ${s ? 'esas' : 'ikinci'}" data-act="o-paylas">Linki göndər</button><button class="d ikinci" data-act="o-cix">${s ? 'Otağı bağla' : 'Çıx'}</button></div></section>
+      <section id="oyazyer" hidden></section>
       <section id="ooy">${oyuncularHtml()}</section>${s ? '' : `<section id="oxulase">${xulase()}</section>`}</div>
       ${s ? `<div class="rejimler ust10">${Object.entries(REJIM).map(([id, [a, iz]]) => `<button data-act="rejim" data-v="${id}" aria-pressed="${id === S.rejim}"><b>${a}</b><small>${iz}</small></button>`).join('')}</div>
       <div class="tor">${d.vaxtHtml()}${d.menbeHtml()}${S.rejim === 'soz' ? `<section>${mikAcar()}</section>` : ''}</div>
@@ -419,7 +431,7 @@ window.OTAQ_QUR = function (d) {
   const adAl = () => { const t = ($('#oad').value || '').replace(/\s+/g, ' ').trim(); if (!t) { bildir('Əvvəl adınızı yazın.'); $('#oad').focus(); return ''; } localStorage.setItem('basa-sal-ad', t); return t; };
   const ist = (fn) => (v) => { if (sahib() && R.hal === 'lobbi') { fn(v); yay(); } };
   const act = {
-    'o-yazac': () => { if (!D) return; yazPanel.hidden = false; yazYenile(); yazYer(); yazSiyahi.scrollTop = 1e6; }, 'o-yazbagla': () => { yazPanel.hidden = true; if (D) yazYenile(); },
+    'o-yazac': () => { if (!D) return; if (yazIcinde()) { yazPanel.scrollIntoView({ block: 'center' }); return yazYenile(); } yazPanel.hidden = false; yazYenile(); yazYer(); yazSiyahi.scrollTop = 1e6; }, 'o-yazbagla': () => { yazPanel.hidden = true; if (D) yazYenile(); },
     'o-ac': () => { const a = adAl(); if (a) { SES.oyat(); gir('sahib', Array.from({ length: 6 }, () => HERF[tesaduf(HERF.length)]).join(''), a); ciz(true); } },
     'o-et': (v) => { if ((v === 'hazir' || v === 'davam') && D && D.e === men && D.rejim === 'soz' && S.mikrofon) { mikToxunus = Date.now(); mikHal = ''; kulak.basla(); } et(v); }, 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
     'o-cix': async () => { const s = sahib(); if (await sor(s ? 'Otaq bağlansın? Hamı oyundan çıxacaq.' : 'Otaqdan çıxırsınız?', s ? 'Bağla' : 'Çıx')) cix(); },
@@ -464,5 +476,5 @@ window.OTAQ_QUR = function (d) {
     return false;
   }
   window.addEventListener('hashchange', () => { if (!bag && location.hash.startsWith('#otaq=')) acilis(); });
-  return { act, form, deyisdi, gorunus, acilis, mikYenile: () => kulak.yenile(), icinde: () => !!bag, kod: () => kod };
+  return { act, form, deyisdi, gorunus, acilis, yerlesdir, mikYenile: () => kulak.yenile(), icinde: () => !!bag, kod: () => kod };
 };
