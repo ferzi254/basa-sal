@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 8; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 9; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,6 +16,8 @@
     carx: { say: 8, elave: [] }
   };
   // icon.svg-nin özü, göz bəbəkləri style.css-də sola-sağa baxır
+  /* Oyunun adı: hər hərf ayrıca əyilir və növbə ilə hoppanır. Ekran oxuyan adı bütöv oxuyur */
+  const OYUNADI = `<h1 class="oyunadi" aria-label="Vurma başa sal">${['Vurma', 'başa sal'].map((s, i) => `<span class="adsetir" aria-hidden="true">${[...s].map((x, j) => (x === ' ' ? ' ' : `<b style="--n:${i * 5 + j}">${x}</b>`)).join('')}</span>`).join(' ')}</h1>`;
   const LOQO = '<svg class="loqo" aria-hidden="true" width="60" height="60" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b4f55"/><path d="M168 108h176a66 66 0 0 1 66 66v122a66 66 0 0 1-66 66h-78l-72 62c-7 6-17 1-17-8v-54h-9a66 66 0 0 1-66-66V174a66 66 0 0 1 66-66z" fill="#ffc02e"/><ellipse cx="200" cy="186" rx="35" ry="41" fill="#fff"/><ellipse cx="312" cy="186" rx="35" ry="41" fill="#fff"/><g class="bebek"><circle cx="214" cy="192" r="19" fill="#10292c"/><circle cx="326" cy="192" r="19" fill="#10292c"/></g><g fill="#d81f2a"><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(32 256 293)"/><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(-32 256 293)"/></g></svg>';
   let S = structuredClone(ILKIN);
   try {
@@ -207,7 +209,7 @@
   const V = {
     otaq: () => OTAQ.gorunus(),
     oyun() {
-      return `<header class="bas loqolu">${LOQO}<h1>Vurma başa sal</h1></header>
+      return `<header class="bas loqolu">${LOQO}<div>${OYUNADI}<p class="muellif">Powered by Elvin</p></div></header>
       <div class="oyunlar">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button class="o-${id}" data-act="oyunac" data-v="${id}">${NISAN[id]}<span><b>${ad}</b><small>${iz}</small></span><i>›</i></button>`).join('')}</div>
       <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>`;
     },
@@ -250,7 +252,7 @@
       <section><h2>Qayda pozulanda</h2>${secim('cerime', S.cerime, [['minus', '−1 xal, növbəti söz'], ['novbeti', 'Növbəti söz'], ['xeber', 'Yalnız xəbərdarlıq']])}</section>
       <section><h2>Təkliflər</h2>${acarHtml('Oxşar söz təklif et', 'teklif', S.teklif, 'Söz əlavə edəndə proqram ona bənzərlərini göstərir')}</section>
       <section><h2>Sıfırlama</h2><p class="izah">İndiyə qədər ${islenen.size} söz və sual işlənib. Sıfırlayana qədər təkrar çıxmır.</p>
-        <div class="sira"><button class="d ikinci" data-act="islenen-sifir">İşlənmişləri sıfırla</button><button class="d ikinci" data-act="xal-sifir">Xalları sıfırla</button></div></section></div><p class="versiya"><b>Powered by Elvin</b><br>Versiya ${VERSIYA}</p>`;
+        <div class="sira"><button class="d ikinci" data-act="islenen-sifir">İşlənmişləri sıfırla</button><button class="d ikinci" data-act="xal-sifir">Xalları sıfırla</button></div></section></div><p class="versiya">Versiya ${VERSIYA}</p>`;
     }
   };
   function siyahiHtml() {
