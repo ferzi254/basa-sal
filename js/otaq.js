@@ -444,7 +444,7 @@ window.OTAQ_QUR = function (d) {
       ${s && [...D.oy, ...D.kom].some((x) => x.xal) ? '<button class="link" data-act="o-xal">Xalları sıfırla</button>' : ''}`;
   }
   const SV = { sade: 'sadə', orta: 'orta', cetin: 'çətin', qarisiq: 'qarışıq' };
-  const xulase = () => (D ? `<h2>${REJIM[D.rejim][0]}</h2><p>${D.rejim === 'cesaret' ? 'Tapşırıq vaxtı' : 'Vaxt'}: ${vaxtYaz(D.vaxt)}${D.rejim === 'sinema' && !ozSozlu(D) ? `, səviyyə: ${SV[D.sv]}` : ''}</p>${D.rejim === 'cesaret' ? `<p>Sualı və tapşırığı ${D.veren === 'oyuncu' ? 'oyunçular' : 'proqram'} verir</p>` : ozSozlu(D) ? '<p>Sözləri oyunçular yazır</p>' : ''}<p class="izah">Otaq sahibi oyunu başladanda ekranınız özü dəyişəcək. Telefonu bağlamayın.</p>` : '');
+  const xulase = () => (D ? `<h2>${REJIM[D.rejim][0]}</h2><p>${D.rejim === 'cesaret' ? 'Tapşırıq vaxtı' : 'Vaxt'}: ${vaxtYaz(D.vaxt)}${D.rejim === 'sinema' && D.veren === 'proqram' ? `, səviyyə: ${SV[D.sv]}` : ''}</p>${D.rejim === 'cesaret' ? `<p>Sualı və tapşırığı ${D.veren === 'oyuncu' ? 'oyunçular' : 'proqram'} verir</p>` : ozSozlu(D) ? '<p>Sözləri oyunçular yazır</p>' : D.veren === 'oz' ? '<p>Otağı quranın öz sözləri</p>' : ''}<p class="izah">Otaq sahibi oyunu başladanda ekranınız özü dəyişəcək. Telefonu bağlamayın.</p>` : '');
   function lobbiYenile() {
     const f = document.activeElement; if (f && f.dataset && (f.dataset.okomad || f.dataset.okecir)) return; // yazılan sahəni pozma
     deyis($('#ooy'), oyuncularHtml()); deyis($('#oxulase'), xulase()); const v = $('#overilen'); if (v) { v.hidden = !D || !ozSozlu(D); if (!v.hidden) deyis($('p[role]', v), verSay() + (sahib() && D.vsay ? ' <button class="link" data-act="o-versil">Hamısını sil</button>' : '')); } yerlesdir(); xettYaz();

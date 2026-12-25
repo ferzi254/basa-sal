@@ -1,6 +1,99 @@
-/* Kartlardan köçürülmüş söz birləşmələri. Hər sətir bir kartdır, birləşmələr «|» ilə ayrılır (içində vergül ola bilər).
+/* PROQRAM: proqramın öz birləşmələri («Söz birləşmələri» mövzusu). KARTLAR: kartların şəklindən köçürülənlər («Öz sözlərim»).
+   Birləşmələr «|» ilə ayrılır (içində vergül ola bilər), KARTLAR-da hər sətir bir kartdır.
    sozler.js-dən sonra, kok.js-dən əvvəl yüklənir. */
 (function (g) {
+  const PROQRAM = `
+Qaynana yeməyi|Yanmış plov|Duzsuz xörək|Acgöz qonaq|Son tikə|Dadlı söhbət
+Gecə qəlyanaltısı|Soyuducunun qapısı|Qazmaq savaşı|Şirin çay|Limonlu çay|Bişməmiş yumurta
+Pendir çörək|Kabab tüstüsü|Doymaq bilməyən adam|Dolma bükən nənə|Qoz mürəbbəsi|Xəmir yoğuran əllər
+Duzlu balıq|İsti təndir çörəyi|Ağızda əriyən paxlava|Yarımçıq pəhriz|Bazar ertəsi pəhrizi|Boş qazan
+Şit zarafat|Acı soğan|Turşumuş süd|Kartof soyan əsgər|Tort üstündə şam|Pişik yuxusu
+Tənbəl pişik|Yaş it|Danışan tutuquşu|Kor yarasa|Qaçan toyuq|Xoruz səsi
+Toyuq hini|Eşşək inadı|Dəvə karvanı|Balıq yaddaşı|Tısbağa yürüşü|Qarışqa yuvası
+Milçək vızıltısı|Ağcaqanad gecəsi|Ac canavar|Hiyləgər tülkü|Qorxaq dovşan|Fil xortumu
+Zürafə boynu|Pinqvin yerişi|Meymun balası|Dəli dana|Quzu dərisində canavar|Qızıl balıq
+İlan zəhəri|Qurbağa xoru|Timsah göz yaşı|Pələng cizgisi|Taksi növbəsi|Son avtobus
+Qatar bileti|Boş benzin çəni|Partlamış təkər|Qırmızı işıq|Ehtiyat təkər|Dayanacaq davası
+Geri yanalma|Köhnə Jiquli|Təyyarə yeməyi|İtmiş çamodan|Metro izdihamı|Pəncərə kənarı
+Sürücülük imtahanı|Cərimə qəbzi|Motosiklet səsi|Uzun yol söhbəti|Velosiped zənciri|Gəmi kapitanı
+Lift qorxusu|Tərs yol|Sərnişin oturacağı|Sükan arxası|Naviqator səsi|Dönmə işığı
+Siqnal verən sürücü|Məktəb zəngi|Ev tapşırığı|Köçürmə vərəqi|Lövhə qarşısında|Arxa parta
+Sərt müəllim|Valideyn iclası|İki qiyməti|Buraxılış gecəsi|Dərsdən qaçmaq|Yay tətili
+Sinif rəhbəri|Əlaçı şagird|Yarımçıq qələm|Riyaziyyat qorxusu|Kitabxana sükutu|Tələbə yataqxanası
+İmtahan həyəcanı|Diplom işi|Yoxlama yazısı|Bufet növbəsi|Rəngli karandaş|Məktəb çantası
+Təbaşir tozu|Beden dərsi|Fiziki tərbiyə müəllimi|Birinci sentyabr|Xor dərsi|Köhnə gündəlik
+Son zəng|Ölü batareya|Sındırılmış ekran|Unudulmuş parol|Səhv zəng|Wi-Fi şifrəsi
+Selfi çubuğu|Səsli mesaj|Oxunmamış mesajlar|Saxta profil|Simsiz qulaqlıq|Telefon asılılığı
+Qara siyahı|Qrup çatı|Canlı yayım|Bəyənmə düyməsi|Gecə rejimi|Yaddaş doludur
+Şarj kabeli|Uçuş rejimi|Televizor pultu|Paltaryuyanın səsi|Köhnə radio|Robot tozsoran
+Səhv ünvan|Video zəng|Spam məktub|Rəqəmsal saat|Bəy otağı|Gəlin buketi
+Xına gecəsi|Toy rəqsi|Tamada sağlığı|Pul səpmək|İlk rəqs|Bal ayı
+Elçi daşı|Şirin çay süfrəsi|Bacanaq söhbəti|Baldız paxıllığı|Əmioğlu toyu|Uzaq qohum
+Qonşu dedi-qodusu|Ailə sirri|Evin kiçiyi|Əkiz qardaşlar|Nənə nağılı|Baba papağı
+Uşaq arabası|Körpə gülüşü|İlk addım|Süd dişi|Oyuncaq davası|Dayə axtarışı
+Ayaqyalın gəzmək|Tərsinə köynək|Deşik corab|Tək corab|Dar şalvar|Dikdaban əzabı
+Ütüsüz şalvar|Dəb dəlisi|Papaqsız kişi|Qış paltosu|Yaş çətir|Saxta dırnaq
+Qıvrım saç|Keçəl baş|Uzun kirpik|Rəngli saç|Bığ yağı|Saqqal modası
+Güzgü qarşısında|Qızıl boyunbağı|Yun jaket|İdman ayaqqabısı|Cırılmış cib|Sökülmüş düymə
+Bərbər söhbəti|Ətir iyi|Üz maskası|Makiyaj çantası|Bazar paltarı|Ürək döyüntüsü
+Kəpənəklər uçuşur|İlk məhəbbət|Gizli pərəstişkar|Qısqanc sevgili|Sınıq ürək|Sevgi üçbucağı
+Şirin yalan|Ağ yalan|Quru söz|Boş vəd|Saxta təbəssüm|Göz yaşı
+Daş ürək|Buz kimi baxış|İsti qucaq|Utancaq oğlan|Vəfalı dost|Köhnə dost
+Dost xəyanəti|Barışıq çayı|Küsülü uşaq|Təklik qorxusu|Gecə fikirləri|Şirin xəyal
+Qorxulu yuxu|Paxıl göz|Bakı küləyi|Dənizkənarı gəzinti|İçərişəhər divarı|Papaq atdı
+Yumurta döyüşü|Səməni süfrəsi|Muğam gecəsi|Aşıq sazı|Meyxana gecəsi|Xəzər ləpəsi
+Quba alması|Göyçay narı|Lənkəran çayı|Şəki xanı|Gəncə çinarı|Naxçıvan duzu
+Şuşa qalası|Qobustan qayaları|Yanar dağ|Çovqan oyunu|Kəlağayı ipəyi|Mis samovar
+Tut ağacı altında|Kənd havası|Dağ bulağı|Penalti zərbəsi|Ofsayd qaydası|Boş qapı
+Azarkeş mahnısı|Son dəqiqə qolu|Qapıçı əlcəyi|Ehtiyat oyunçu|Zərli kubok|Ağır çəki
+Güləş xalçası|Boks əlcəyi|Şahmat atı|Domino taxtası|Nərd zəri|Zərin düşməsi
+Hovuz papağı|Batan üzgüçü|Marafon qaçışı|Qızıl medal|Məğlub komanda|Qışqıran məşqçi
+Stadion qapısı|Kompüter oyunu|Uduzan ödəyir|Dişçi qorxusu|İynə vurmaq|Ağ xalat
+Həkim xətti|Acı dərman|Bitməyən öskürək|Burun axması|Yüksək hərarət|Gipsli ayaq
+Ağıl dişi|Baş gicəllənməsi|Yuxusuz gecə|Yuxulu gözlər|Xoruldayan ər|Hıçqırıq tutması
+Asqırmaq istəyi|Qaşınan bel|Soyuq duş|Qaynar hamam|Kisə çəkən hamamçı|Köpüklü vanna
+Göz damcısı|Qulaq çubuğu|Yara bandı|Vitamin qutusu|Tibb maskası|Müdir otağı
+Borc dəftəri|Boş cüzdan|Kredit kartı|İpoteka növbəsi|Bank növbəsi|İş müsahibəsi
+Ofis dedi-qodusu|Nahar arası|Tənbəl işçi|Yalançı satıcı|Bazar sövdələşməsi|Endirim növbəsi
+Pul kisəsi|Dəmir pul|Saxta pul|Bahalı hədiyyə|Pulsuz nahar|Qaz sayğacı
+İşıq pulu|Su kəsintisi|Kirayə ev|Ev yiyəsi|Təmir tozu|Sınıq kran
+Damcılayan tavan|Şimşək çaxması|İlk qar|Qar topu|Qar adamı|Buz üstündə
+Payız yarpağı|Yaz yağışı|Güclü külək|Tozlu yol|Dəniz ləpəsi|Isti qum
+Günəş yanığı|Ay tutulması|Düşən ulduz|Dağ zirvəsi|Qara bulud|Səhər şehi
+Qızıl payız|Şaxta babanın saqqalı|Meşə yanğını|Zəlzələ gecəsi|Quyu suyu|Palıd kölgəsi
+Kaktus tikanı|Qızılgül tikanı|Çobanyastığı çayı|Günəbaxan tarlası|Göbələk mövsümü|Meşədə azmaq
+Yalan maşını|Uçan xalça|Sehrli çıraq|Div anası|Qorxulu nağıl|Ruhlar evi
+Gizli qapı|Xəzinə sandığı|Taxta ayaq|Yadplanetli qonaq|Uçan boşqab|Super qəhrəman
+Kosmonavt yeməyi|Aya səyahət|Robot xidmətçi|Falçı fincanı|Kofe falı|Cadugər süpürgəsi
+Şeytan barmağı|Səhrada ilğım|İtmiş ada|Şüşədə məktub|Köhnə qəsr|Qara pişik
+Məşhur dələduz|Bank qarəti|Dilimin ucundadır|Ağzın bal dadsın|Əlin var olsun|Gözün aydın
+Yolun açıq olsun|Ayağın yüngül olsun|Gecən xeyrə qalsın|Üstünü ört|Qapını bağla|Ayaqqabını çıxart
+Səsini kəs|İşığı söndür|Mənə toxunma|Məni gözləmə|Haradasan indi|Beş dəqiqəyə çatıram
+Yoldayam gəlirəm|Bir stəkan su|Birini də iç|Doymamısan ye|Ac deyiləm|Heç nə olmayıb
+Sabah başlayacam|Axırıncı dəfədir|Şəklimi çək|Bura bax|Tələsmə yetişərsən|Pulum yoxdur
+Dəvədən böyük fil var|Ağac bar verəndə|Bir güllə ilə iki dovşan|Dovşana qaç deyir|İlan vuran ala çatıdan qorxar|İtlə pişik kimi
+Burnunu soxmaq|Quyruq bulamaq|Qulaq asmaq|Baş aparmaq|Dil tökmək|Dişini qıcamaq
+Göz qoymaq|Ürək yandırmaq|Can atmaq|Ağız büzmək|Qaş qabaq|Barmaq dişləmək
+Əldən düşmək|Yel qanadlı|Dərisinə sığmamaq|Ayağını yorğanına görə uzat|Damdan düşən kimi|Süddən ağzı yanan
+Köpüyə minmək|Suyu süzülə süzülə|Papağını qabağına qoy|Karaoke ulduzu|Səhnə qorxusu|Məşhur müğənni
+Film qəhrəmanı|Hind filmi sonluğu|Türk serialı davası|Kino bileti|Popkorn qoxusu|Komediya filmi
+Teatr pərdəsi|Sirk klounu|İp üstündə gəzən|Sehrbaz papağı|Dovşan çıxaran sehrbaz|Köhnə qramofon
+Zurna balaban|Nağara ritmi|Saz havası|Gitara teli|Radio aparıcısı|Hava proqnozu aparıcısı
+Reklam fasiləsi|Qırmızı xalça|Avtoqraf növbəsi|Rəssam fırçası|Muzey gözətçisi|Əl işi
+Köhnə fotoşəkil|Pozulmuş lift|Yuxarı qonşu|Səs salan qonşu|Beşinci mərtəbə|Açar dəliyi
+Qapı zəngi|İtmiş açar|Xalça çırpmaq|Qab yumaq növbəsi|Boş dolab|Divanın altı
+Tozlu çardaq|Zirzəmi siçanı|Balkonda paltar|Çarpayının altı|Sınıq stəkan|Güzgü qırığı
+Hörümçək toru|İşıq kəsilməsi|Şam işığında şam yeməyi|Dağınıq otaq|Yumşaq yastıq|Yastıq davası
+Yorğan altı|Köhnə xalça|Bağ evi|Qaynana dili|Gizli siyirmə|Qoşa şeş
+İllik abunə|Təkgöz quldur|Qızıl dişli dayı|Mərmər heykəl|Toy maşını|Çaypulu gözləyən taksi
+Əlini yumadan oturma|Tərs düşən zərlər|Süfrədən qalxmayan qonaq|Son qutab|Tək qalan corab|Yuxuda danışmaq
+Duş altında mahnı|Tualetdə telefon|Güzgüdə rəqs|Şəkil üçün gülümsəmək|Səhv qapını döymək|Zarafatı başa düşməyən
+Öz zarafatına gülən|Hər şeyi bilən dayı|Hamıya məsləhət verən bibi|Qapıda bitməyən söhbət|Liftdə yad adam|Xoruldayan qonaq
+Nənənin gizli konfeti|Babanın eynəyi|Dondurma beyni dondurdu|Limon yeyən körpə|Çətiri uçan qadın|Yağışda təzə saç
+Ağ köynəkdə ketçup|Qayışsız şalvar|Oğurlanmış kartof fri|Qızardılmış soğan iyi|Növbəyə soxulan adam|Son yer davası
+Avtobusda yatmaq|Saqqızdan şar|Buzda sürüşən müdir|Pişikdən qorxan it|İtdən qaçan poçtalyon|Balıqsız balıqçı
+Milçək ovlayan ata|Tısbağa ilə yarış|Dəvə belində selfi|Toyda yuxulayan uşaq|Tort oğrusu
+`;
   const KARTLAR = `
 Gilənar mürəbbəsi|Kartof qızartması|Pis qonşu|İşlənmiş telefon|Qış tətili
 Nahar fasiləsi|Qarabağ müharibəsi|Canın sağ olsun|Yuxu görürəm|Ailə səadəti
@@ -138,10 +231,11 @@ Xoş gəlmisiniz|Çay süfrəsi|Şor qoğal|Sabir kişi|Bal arısı
 Hörümçək yuvası|Çoban iti|Beton yol|Nisyə dəftəri|Kişi sözü
 Kəs səsini|Tualet kağızı|Su quyusu|Can həkimi|Domino daşı
 `;
-  const gorulen = new Set(), acar = (t) => t.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
-  // Eyni birləşmə bir neçə kartda ola bilər, oyuna bir dəfə düşür
-  const sozler = KARTLAR.trim().split(/[|\n]/).map((t) => t.trim()).filter((t) => t && !gorulen.has(acar(t)) && gorulen.add(acar(t)));
-  g.SOZLER.KATEQORIYALAR.unshift({ id: 'ifade', ad: 'Söz birləşmələri', ifade: true, sozler });
+  const acar = (t) => t.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim();
+  const gorulen = new Set(); // eyni birləşmə bir neçə kartda ola bilər, oyuna bir dəfə düşür
+  const ayir = (m) => m.trim().split(/[|\n]/).map((t) => t.trim()).filter((t) => t && !gorulen.has(acar(t)) && gorulen.add(acar(t)));
+  g.SOZLER.KARTLAR = ayir(KARTLAR);
+  g.SOZLER.KATEQORIYALAR.unshift({ id: 'ifade', ad: 'Söz birləşmələri', ifade: true, sozler: ayir(PROQRAM) });
   /* Şəkilçili sözlərin kökü: «gözümü aldadım» çıxanda «göz» və «aldatmaq» da qadağandır. «!» — fel kökü */
   g.IFADE_KOK = Object.fromEntries(`
 canın:can canı:can yaxamı:yaxa yaxanı:yaxa babalarımızdan:baba gözümü:göz gözüm:göz gözümə:göz gözlərim:göz gözdən:göz aldadım:alda! aldadım:alda! görürəm:gör! burax:burax! başına:baş başdan:baş başımı:baş başım:baş başında:baş
@@ -158,5 +252,9 @@ müxtəlifdir:müxtəlif bacarana:bacar! hisslərimlə:hiss bibimin:bibi gilası
 dərdimi:dərd dərdlərimlə:dərd təzələmə:təzələ! ağlamalı:ağla! ağlamayana:ağla! ağlayıram:ağla! qaytarma:qaytar! olduq:ol tükənmir:tükən! qaraçı:qaraçı dəmlənmiş:dəm mərifətin:mərifət başbaşa:baş iştaham:iştaha hədəfi:hədəf düymələ:düymə qozbel:qozbel dırmaş:dırmaş! nərdivana:nərdivan gicəllənir:gicəllən! qıdığım:qıdıq filmin:film necəsən:necə qurutdu:qurut çatdasın:çatda! çatmır:çat! təhsilli:təhsil topuqdan:topuq məsələnin:məsələ balasıyam:bala suyu:su alça:alça
 arabası:araba girib:gir! quluncumu:qulunc qarına:qarın taleyinlə:tale qəsdimə:qəsd durub:dur! gözlə:gözlə! ağıldan:ağıl qadağandır:qadağa haramdır:haram dişləməz:diş tikili:tik! pivəynən:pivə atalar:ata üçdən:üç səmirsiz:səmir ürəyim:ürək parçalanır:parçala! qoynunda:qoyun söyüş:söy! söymə:söy! dayanacaqda:dayan! sözünü:söz geri:geri havam:hava bazardüzü:bazardüzü xəzərin:xəzər kimdədir:kim yaşardı:yaşar! arvadların:arvad ruhu:ruh qaydalara:qayda xarici:xarici çığırtması:çığır!
 dədəmin:dədə natiqin:natiq hövsələm:hövsələ daralıb:daral! adını:ad çək:çək! çəkmək:çək! bur:bur! yaşın:yaş yıxılan:yıxıl! kəs:kəs! səsini:səs səssiz:səs vurma:vur! vur:vur! qur:qur! yoxdu:yox gündəsən:gün qoşa:qoşa yeməklərimiz:yemək ağıllı:ağıl
+qazmaq:qazmaq kitabxana:kitabxana işçi:iş oyunçu:oyun hamamçı:hamam xidmətçi:xidmət yoxlama:yoxla! güllə:güllə gündəlik:gündəlik şəkli:şəkil şəklimi:şəkil qanadlı:qanad atdı:at! gəzinti:gəz! sevgili:sevgili qobustan:qobustan beşinci:beş birinci:bir axırıncı:axır dedi:de! gözləmə:gözlə! gözləyən:gözlə! asılılığı:asılı damcılayan:damcı yanalma:yanal!
+qaçan:qaç! uçan:uç! uçuşur:uç! danışan:danış! bişməmiş:biş! turşumuş:turş doymaq:doy! doymamısan:doy! bilməyən:bil! bilən:bil! bükən:bük! yoğuran:yoğur! əriyən:əri! soyan:soy! itmiş:it! partlamış:partla! sındırılmış:sın! sınıq:sın! unudulmuş:unut! oxunmamış:oxu! cırılmış:cır! sökülmüş:sök! pozulmuş:poz! bitməyən:bit! xoruldayan:xorulda! qaşınan:qaşın! çəkən:çək! düşən:düş! verən:ver! verəndə:ver! vuran:vur! salan:sal! gəzən:gəz! yanan:yan! yanar:yan! batan:bat! qışqıran:qışqır! çıxaran:çıx! çıxart:çıx! ödəyir:ödə! deyir:de! deyiləm:deyil qorxar:qorx! çatıram:çat! gəlirəm:gəl! yetişərsən:yetiş! toxunma:toxun! başlayacam:başla! söndür:sön! ört:ört! bağla:bağla! uzat:uzan!
+dilimin:dil ucundadır:uc ağzın:ağız ağızda:ağız gözün:göz yolun:yol yoldayam:yol ayağın:ayaq ayağını:ayaq gecən:gecə üstünü:üst üstündə:üst üstə:üst qapını:qapı qapıda:qapı ayaqqabını:ayaqqabı işığı:işıq işığında:işıq pulum:pul dəqiqəyə:dəqiqə stəkan:stəkan dövədən:dəvə dəvədən:dəvə dovşana:dovşan damdan:dam süddən:süd dişini:diş burnunu:burun papağını:papaq yorğanına:yorğan köpüyə:köpük dərisinə:dəri dərisində:dəri qarşısında:qarşı balkonda:balkon divanın:divan çarpayının:çarpayı şüşədə:şüşə meşədə:meşə soyuducunun:soyuducu paltaryuyanın:paltaryuyan babanın:baba nənənin:nənə zərin:zər ruhlar:ruh yuxulu:yuxu yuxusuz:yuxu yuxuda:yuxu yuxulayan:yuxu
+gülümsəmək:gülümsə! gülən:gül! zarafatı:zarafat zarafatına:zarafat düşməyən:düş! döymək:döy! güzgüdə:güzgü tualetdə:tualet liftdə:lift çətiri:çətir yağışda:yağış köynəkdə:köynək qayışsız:qayış oğurlanmış:oğurla! qızardılmış:qızar! növbəyə:növbə soxulan:sox! soxmaq:sox! avtobusda:avtobus yatmaq:yat! saqqızdan:saqqız buzda:buz sürüşən:sürüş! pişikdən:pişik qorxan:qorx! itdən:it balıqsız:balıq balıqçı:balıq ovlayan:ov belində:bel yeyən:ye! beyni:beyin dondurdu:don! süfrədən:süfrə qalxmayan:qalx! dişli:diş təkgöz:təkgöz əlini:əl yumadan:yu! qalan:qal! oğrusu:oğru dağınıq:dağıt!
 `.trim().split(/\s+/).map((x) => x.split(':')));
 })(typeof window !== 'undefined' ? window : globalThis);

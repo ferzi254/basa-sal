@@ -2,7 +2,7 @@
 require('../js/sozler.js'); require('../js/ifadeler.js'); require('../js/cesaret.js'); require('../js/kok.js');
 const { SOZLER, CESARET, KOK } = globalThis; let pis = 0;
 const tekrar = (ad, l) => { const g = new Set(); for (const t of l) { const a = KOK.acar(t); if (!a || g.has(a)) { pis++; console.log('TƏKRAR', ad, t); } g.add(a); } return g.size; };
-SOZLER.KATEQORIYALAR.forEach((k) => tekrar(k.id, k.sozler));
+SOZLER.KATEQORIYALAR.forEach((k) => tekrar(k.id, k.sozler)); tekrar('kartlar', SOZLER.KARTLAR);
 const sin = tekrar('sinema', Object.values(SOZLER.SINEMA).flat());
 // Mənaca yaxın sual/tapşırıq: sözlərinin çoxu eynidirsə
 const d = tekrar('dogru', CESARET.dogru), c = tekrar('cesaret', CESARET.cesaret);
