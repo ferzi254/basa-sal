@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const VERSIYA = 5; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -83,7 +84,7 @@
 
   /* ---------- Oyunçular ---------- */
   const oyuncu = (id) => S.oyuncular.find((o) => o.id === id);
-  const komandada = () => S.bolgu === 'komanda';
+  const komandada = () => S.bolgu === 'komanda' && S.rejim !== 'cesaret'; // çarx oyununda komanda yoxdur
   const komanda = (id) => S.komandalar.find((k) => k.id === id);
   const uzvler = (id) => S.oyuncular.filter((o) => o.k === id);
   function komandaDuzelt() {
@@ -123,6 +124,11 @@
 
   /* ---------- Görünüşlər ---------- */
   const REJIM = { soz: ['Sözlə başa sal', 'Sözün özünü və kökünü demə'], sinema: ['Səssiz sinema', 'Yalnız hərəkətlə göstər'], cesaret: ['Doğru, yoxsa cəsarət', 'Çarx seçir, oyun soruşur'] };
+  const NISAN = {
+    soz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 5v2h10V8zm0 4v2h6v-2z"/></svg>',
+    sinema: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM2.600 7.200 20 2.900l.6 2.700L3.200 9.900zM10 12v6l5-3z" fill-rule="evenodd"/></svg>',
+    cesaret: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 2.100A8 8 0 0 1 19.900 11H13zM11 4.100V11H4.100A8 8 0 0 1 11 4.100zM4.100 13H11v6.900A8 8 0 0 1 4.100 13zM13 19.900V13h6.900a8 8 0 0 1-6.900 6.900z"/></svg>'
+  };
   const vaxtYaz = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const acarHtml = (ad, act, aciq, izah, v = '') => `<button class="acar" role="switch" aria-checked="${!!aciq}" data-act="${act}" data-v="${v}"><span><b>${ad}</b>${izah ? `<small>${izah}</small>` : ''}</span><i></i></button>`;
   const secim = (act, cari, secenek) => `<div class="secim" role="group">${secenek.map(([v, ad]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${v === cari}">${ad}</button>`).join('')}</div>`;
@@ -132,19 +138,20 @@
     const xana = (ad, v, b) => `<div class="xana"><button data-act="vaxt" data-v="-${b}" aria-label="${ad} azalt">−</button><label><input inputmode="numeric" data-vaxt="${b}" value="${String(v).padStart(2, '0')}" maxlength="2" aria-label="${ad}"><small>${ad}</small></label><button data-act="vaxt" data-v="${b}" aria-label="${ad} artır">+</button></div>`;
     return `<section><h2>${S.rejim === 'cesaret' ? 'Tapşırıq üçün vaxt' : 'Vaxt'}</h2><div class="vaxtlar">${xana('dəqiqə', Math.floor(s / 60), 60)}<em>:</em>${xana('saniyə', s % 60, 5)}</div></section>`;
   }
-  function oyuncuHtml() {
+  /* adlar: yalnız ad siyahısı (çarx üçün), komanda və növbə seçimi olmadan */
+  function oyuncuHtml(adlar = S.rejim === 'cesaret') {
     novbeDuzelt();
-    const o = S.oyuncular, kom = komandada();
+    const o = S.oyuncular, kom = !adlar && komandada();
     const op = (l, sec) => l.map((x) => `<option value="${x.id}" ${x.id === sec ? 'selected' : ''}>${h(x.ad)}</option>`).join('');
-    const setir = (x) => `<li><span>${h(x.ad)}</span>${kom ? `<select data-kecir="${x.id}" aria-label="${h(x.ad)} hansı komandadadır">${op(S.komandalar, x.k)}</select>` : `<b>${x.xal}</b>`}<button data-act="oyuncu-sil" data-v="${x.id}" aria-label="${h(x.ad)} adını sil">×</button></li>`;
+    const setir = (x) => `<li><span>${h(x.ad)}</span>${kom ? `<select data-kecir="${x.id}" aria-label="${h(x.ad)} hansı komandadadır">${op(S.komandalar, x.k)}</select>` : komandada() ? '' : `<b>${x.xal}</b>`}<button data-act="oyuncu-sil" data-v="${x.id}" aria-label="${h(x.ad)} adını sil">×</button></li>`;
     const izahEden = S.rejim === 'sinema' ? 'Göstərən' : 'İzah edən';
     return `<section><h2>Oyunçular</h2>
-      ${secim('bolgu', S.bolgu, [['tek', 'Hər kəs özü üçün'], ['komanda', 'Komandalar']])}
+      ${adlar ? '' : secim('bolgu', S.bolgu, [['tek', 'Hər kəs özü üçün'], ['komanda', 'Komandalar']])}
       <form class="sira ad-forma" data-form="oyuncu"><input name="ad" maxlength="20" placeholder="Oyunçunun adı" aria-label="Oyunçunun adı" autocomplete="off"><button class="d ikinci">Əlavə et</button></form>
       ${kom ? `${S.komandalar.map((k) => { const u = uzvler(k.id); return `<div class="komanda"><div class="kbas"><input data-komad="${k.id}" maxlength="20" value="${h(k.ad)}" aria-label="Komandanın adı"><b>${k.xal}</b>${S.komandalar.length > 2 ? `<button data-act="komanda-sil" data-v="${k.id}" aria-label="${h(k.ad)} komandasını sil">×</button>` : ''}</div>${u.length ? `<ul class="oyuncular">${u.map(setir).join('')}</ul>` : ''}${u.length < 2 ? `<p class="izah">${u.length ? 'Tapan olsun deyə daha bir nəfər lazımdır.' : 'Hələ oyunçu yoxdur.'}</p>` : ''}</div>`; }).join('')}
         <div class="sira"><button class="d ikinci" data-act="qarisdir" ${o.length < 2 ? 'disabled' : ''}>Təsadüfi böl</button>${S.komandalar.length < 6 ? '<button class="d ikinci" data-act="komanda-elave">Komanda əlavə et</button>' : ''}</div>`
       : o.length ? `<ul class="oyuncular">${o.map(setir).join('')}</ul>` : '<p class="izah">Ad yazmasanız da oynamaq olar, onda xal hesablanmır.</p>'}
-      ${o.length > 1 && S.rejim !== 'cesaret' ? `<div class="kimler"><label>${izahEden}<select data-novbe="e">${kom ? S.komandalar.map((k) => `<optgroup label="${h(k.ad)}">${op(uzvler(k.id), S.novbe.e)}</optgroup>`).join('') : op(o, S.novbe.e)}</select></label>${kom ? `<p>Tapan<b>${h(xalYeri(S.novbe.e).ad)}</b></p>` : `<label>Tapan<select data-novbe="g">${op(o, S.novbe.g)}</select></label>`}</div>` : ''}
+      ${o.length > 1 && !adlar ? `<div class="kimler"><label>${izahEden}<select data-novbe="e">${kom ? S.komandalar.map((k) => `<optgroup label="${h(k.ad)}">${op(uzvler(k.id), S.novbe.e)}</optgroup>`).join('') : op(o, S.novbe.e)}</select></label>${kom ? `<p>Tapan<b>${h(xalYeri(S.novbe.e).ad)}</b></p>` : `<label>Tapan<select data-novbe="g">${op(o, S.novbe.g)}</select></label>`}</div>` : ''}
       ${(kom ? S.komandalar : o).some((x) => x.xal) ? '<button class="link" data-act="xal-sifir">Xalları sıfırla</button>' : ''}</section>`;
   }
   function menbeHtml() {
@@ -164,13 +171,16 @@
   const V = {
     otaq: () => OTAQ.gorunus(),
     oyun() {
+      return `<header class="bas loqolu"><img src="icon.svg" alt="" width="60" height="60"><h1>Vurma başa sal <span aria-hidden="true">😊</span></h1></header>
+      <div class="oyunlar">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button class="o-${id}" data-act="oyunac" data-v="${id}">${NISAN[id]}<span><b>${ad}</b><small>${iz}</small></span><i>›</i></button>`).join('')}</div>
+      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Hərkəs öz telefonunda'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Otaq açın və ya koda qoşulun'}</small></span><i>›</i></button>`;
+    },
+    qur() {
       const [q, c] = qalanSay();
-      return `<header class="bas"><h1>Başa sal</h1></header>
-      <div class="rejimler">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button data-act="rejim" data-v="${id}" aria-pressed="${id === S.rejim}"><b>${ad}</b><small>${iz}</small></button>`).join('')}</div>
-      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Hərkəs öz telefonunda'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Otaq açın və ya koda qoşulun'}</small></span><i>›</i></button>
+      return `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>${REJIM[S.rejim][0]}</h1></header>
       <div class="tor">${vaxtHtml()}${oyuncuHtml()}${menbeHtml()}
       ${S.rejim === 'soz' ? `<section><h2>Səsli nəzarət</h2>${acarHtml('Mikrofon qadağan sözü tutsun', 'mikrofon', S.mikrofon, 'Söz və ya kökü deyilsə, ekran qızarır. Chrome və ya Edge, internet lazımdır; səs tanınmaq üçün brauzerin serverinə gedir')}
-        <button class="d ikinci" data-act="mik-sina">Mikrofonu sına</button><p id="miksina" class="izah" role="status"></p></section>` : ''}</div>
+        <button class="d ikinci" data-act="mik-sina">Mikrofonu sına</button><p id="miksina" class="izah" role="status"></p><p id="mikdiaq" class="diaq" hidden></p></section>` : ''}</div>
       <footer class="basla"><p>${S.rejim === 'cesaret' ? 'Qalan sual və tapşırıq' : 'Qalan söz'}: <b>${q}</b> / ${c} ${q < c ? '<button class="link" data-act="islenen-sifir">Sıfırla</button>' : ''}</p>
       <button class="d esas" data-act="basla">${S.rejim === 'cesaret' ? 'Çarxa keç' : 'Oyuna başla'}</button></footer>`;
     },
@@ -191,7 +201,7 @@
       return `<header class="bas"><h1>Çarx</h1></header><div class="carxyer">
       <div class="carx"><svg viewBox="-104 -104 208 208" role="img" aria-label="${n} dilimli çarx"><g id="disk" style="transform:rotate(${bucaq}deg)">${carxHtml()}</g><circle r="13" fill="#fff"/></svg><i class="ox"></i></div>
       <button class="d esas" data-act="firlat">Çarxı fırlat</button></div>
-      <div class="tor">${oyuncuHtml()}<section><h2>Dilimlər (${n})</h2>
+      <div class="tor">${oyuncuHtml(true)}<section><h2>Dilimlər (${n})</h2>
       ${S.oyuncular.length ? '<p class="izah">Dilim sayı oyunçu sayına bərabərdir, hər ad bir dəfə yazılır.</p>' : `<div class="vaxtlar"><div class="xana"><button data-act="dilim" data-v="-1" aria-label="Dilimi azalt">−</button><label><input inputmode="numeric" data-dilim value="${S.carx.say}" maxlength="2" aria-label="Dilim sayı"><small>dilim</small></label><button data-act="dilim" data-v="1" aria-label="Dilimi artır">+</button></div></div><p class="izah">Oyunçu əlavə edəndə rəqəmlərin yerinə adlar yazılacaq.</p>`}
       <form class="sira" data-form="dilim"><input name="t" maxlength="24" placeholder="Əlavə dilim, məsələn «Hamı rəqs etsin»" aria-label="Əlavə dilimin yazısı" autocomplete="off"><button class="d ikinci">Əlavə et</button></form>
       ${S.carx.elave.map((t, i) => `<div class="ozsetir"><span>${h(t)}</span><button data-act="dilim-sil" data-v="${i}" aria-label="${h(t)} dilimini sil">×</button></div>`).join('')}</section></div>`;
@@ -203,7 +213,7 @@
       <section><h2>Qayda pozulanda</h2>${secim('cerime', S.cerime, [['minus', '−1 xal, növbəti söz'], ['novbeti', 'Növbəti söz'], ['xeber', 'Yalnız xəbərdarlıq']])}</section>
       <section><h2>Təkliflər</h2>${acarHtml('Oxşar söz təklif et', 'teklif', S.teklif, 'Söz əlavə edəndə proqram ona bənzərlərini göstərir')}</section>
       <section><h2>Sıfırlama</h2><p class="izah">İndiyə qədər ${islenen.size} söz və sual işlənib. Sıfırlayana qədər təkrar çıxmır.</p>
-        <div class="sira"><button class="d ikinci" data-act="islenen-sifir">İşlənmişləri sıfırla</button><button class="d ikinci" data-act="xal-sifir">Xalları sıfırla</button></div></section></div>`;
+        <div class="sira"><button class="d ikinci" data-act="islenen-sifir">İşlənmişləri sıfırla</button><button class="d ikinci" data-act="xal-sifir">Xalları sıfırla</button></div></section></div><p class="versiya"><b>Powered by Elvin</b><br>Versiya ${VERSIYA}</p>`;
     }
   };
   function siyahiHtml() {
@@ -224,9 +234,9 @@
       <div class="sira"><button class="d ikinci" data-act="teklif-hamisi">Hamısını əlavə et</button><button class="d ikinci" data-act="teklif-basqa">Başqalarını göstər</button></div></section>`;
   }
   function ciz(yuxari) {
-    document.body.dataset.rejim = S.rejim;
+    document.body.dataset.rejim = gorunus === 'oyun' ? 'soz' : S.rejim;
     $('#ekran').className = 'v-' + gorunus; $('#ekran').innerHTML = V[gorunus]();
-    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === gorunus ? 'page' : 'false'));
+    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (gorunus === 'qur' ? 'oyun' : gorunus) ? 'page' : 'false'));
     if (yuxari) scrollTo(0, 0);
   }
   const get = (v) => { sinaqDayan(); gorunus = v; ciz(true); };
@@ -303,19 +313,38 @@
   let mikHal = '';
   const mikYaz = () => mikGoster($('#mik'), mikHal);
   const kulak = SES.dinleyici(esitdi, (k) => { mikHal = k; mikYaz(); });
-  function esitdi(variantlar, kohne, turkce) {
+  function esitdi(variantlar, kohne, turkce, yarimciq) {
     if (!G || G.hal !== 'gedir') return;
     const m = $('#mik'); if (m) { m.className = 'isleyir'; m.textContent = 'Eşitdim: ' + K.parcala(variantlar[0]).slice(-6).join(' '); }
-    const tap = (t) => K.yoxla(t, G.soz.t, G.soz.kok, turkce);
-    const evvel = Math.max(0, ...kohne.map((t) => tap(t).length));
-    for (const t of variantlar) { const x = tap(t); if (x.length > evvel) return faul(x[x.length - 1]); }
+    SES.yazildi(G.soz.t, variantlar[0]);
+    // Birinci variant əsasdır, qalanlarında oxşarlıq daha sərt yoxlanır
+    const tap = (t, i) => K.yoxla(t, G.soz.t, G.soz.kok, turkce ? (i ? 0.7 : 1) : 0, yarimciq);
+    const evvel = Math.max(0, ...kohne.map((t, i) => tap(t, i).length));
+    for (const [i, t] of variantlar.entries()) { const x = tap(t, i); if (x.length > evvel) return faul(x[x.length - 1]); }
   }
   /* Ayarlardakı sınaq: mikrofonun nə eşitdiyini göstərir */
-  let sinaqT = null;
-  const sinaqYaz = (t) => { const p = $('#miksina'); if (p) p.textContent = t; };
-  const sinaqci = SES.dinleyici((v) => sinaqYaz('Eşitdim: ' + v[0]), (k) => sinaqYaz(k === 'dinleyir' ? 'Danışın, eşitdiyimi burada yazacağam…' : MIK[k]));
+  let sinaqT = null, sinaqIcaze = '';
+  const sinaqYaz = (t, duyme) => { const p = $('#miksina'); if (p) p.innerHTML = h(t) + (duyme ? ' <button class="link" data-act="mik-basqa">Başqa yolla yoxla</button>' : ''); diaqYaz(); };
+  const diaqYaz = () => {
+    const p = $('#mikdiaq'); if (!p) return;
+    const u = navigator.userAgent, b = (u.match(/(CriOS|FxiOS|EdgiOS|EdgA?|SamsungBrowser|OPR|Chrome|Version)\/[\d.]+/) || ['naməlum'])[0], os = (u.match(/iPhone OS [\d_]+|Android [\d.]+|Mac OS X [\d_]+|Windows/) || [''])[0].replace(/_/g, '.');
+    p.textContent = `Versiya ${VERSIYA}, ${os}, ${b}${navigator.standalone ? ', ana ekran tətbiqi' : ''}. Yol ${SES.yol()}. ${sinaqIcaze}\n${SES.qeydler.join('\n')}${SES.yazilanlar().length ? '\nSon oyunda söz → mikrofonun yazdığı:\n' + SES.yazilanlar().join('\n') : ''}`;
+  };
+  /* Səs tanıma açılmırsa, günahın mikrofon icazəsində olub-olmadığını ayır */
+  async function icazeYoxla() {
+    try { const a = await navigator.mediaDevices.getUserMedia({ audio: true }); a.getTracks().forEach((x) => x.stop()); sinaqIcaze = 'Mikrofon icazəsi var.'; } catch (e) { sinaqIcaze = `Mikrofon icazəsi yoxdur (${e.name}).`; }
+    diaqYaz();
+  }
+  const sinaqci = SES.dinleyici((v) => sinaqYaz('Eşitdim: ' + v[0] + '. Mikrofon işləyir.'), (k) => {
+    if (k === 'dinleyir') return sinaqYaz('Danışın, eşitdiyimi burada yazacağam…', true);
+    sinaqYaz(MIK[k] + (SES.ALMA && ['gec', 'xidmet'].includes(k) ? ' Linki WhatsApp və ya başqa tətbiqdən açmısınızsa, onu Safari-nin özündə açın.' : ''), k !== 'yoxdur');
+    if (k === 'gec' && !sinaqIcaze) icazeYoxla();
+  });
+  SES.izle = diaqYaz;
   function sinaqDayan() { clearTimeout(sinaqT); sinaqT = null; sinaqci.dayan(); }
-  function mikSina() { sinaqDayan(); sinaqYaz('Mikrofon açılır…'); sinaqci.basla(); sinaqT = setTimeout(sinaqDayan, 15000); }
+  const sinaqVaxt = () => { clearTimeout(sinaqT); sinaqT = setTimeout(sinaqDayan, 30000); };
+  function mikSina() { sinaqDayan(); sinaqIcaze = ''; $('#mikdiaq').hidden = false; sinaqYaz('Mikrofon açılır…'); sinaqci.basla(); sinaqVaxt(); }
+  function mikBasqa() { sinaqYaz('Başqa yolla açılır…'); sinaqci.yenile(); sinaqVaxt(); }
   const qalan = () => G.hal === 'gedir' ? Math.max(0, G.son - Date.now()) : G.qaliq;
   function dondur(hal) { if (G.hal === 'gedir') G.qaliq = qalan(); G.hal = hal; }
   function davam() { G.son = Date.now() + G.qaliq; G.hal = 'gedir'; }
@@ -462,11 +491,12 @@
   const ACT = {
     get: (v) => { if (!firlanir) get(v); }, bagla,
     rejim: (v) => { S.rejim = v; yaz(); ciz(); },
+    oyunac: (v) => { S.rejim = v; yaz(); history.pushState({ qur: 1 }, ''); get('qur'); },
     vaxt: (v) => { const m = S.rejim; S.vaxt[m] = Math.max(5, Math.min(3600, S.vaxt[m] + +v)); yaz(); ciz(); },
     seviyye: (v) => { S.seviyye = v; yaz(); ciz(); }, sinemaOz: () => cevir('sinemaOz'),
     menbe: (v) => { S.menbe[v] = !S.menbe[v]; yaz(); ciz(); },
     kateq: (v) => { S.kateq = S.kateq.includes(v) ? S.kateq.filter((x) => x !== v) : [...S.kateq, v]; yaz(); ciz(); },
-    'mik-sina': mikSina,
+    'mik-sina': mikSina, 'mik-basqa': mikBasqa,
     'mik-yeniden': () => { const m = $('#mik'); if (m) { m.className = ''; m.textContent = 'Mikrofon açılır…'; } G ? kulak.yenile() : OTAQ.mikYenile(); },
     'mik-yandir': () => { if (!SES.varmi) return bildir(MIK.yoxdur); S.mikrofon = true; yaz(); $('#mik').textContent = 'Mikrofon açılır…'; kulak.basla(); },
     mikrofon: () => { sinaqDayan(); if (!S.mikrofon && !SES.varmi) return bildir('Bu brauzer səsi tanımır. Chrome və ya Edge ilə açın.'); cevir('mikrofon'); },
@@ -510,6 +540,8 @@
   };
   Object.assign(ACT, OTAQ.act);
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset.v, b); });
+  // Telefonun «geri» hərəkəti seçimlərdən oyun siyahısına qaytarsın
+  addEventListener('popstate', () => { if (gorunus === 'qur' && !G) get('oyun'); });
   document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target, d = new FormData(f), ad = f.dataset.form;
     if (OTAQ.form(ad, d, f)) return;
@@ -554,6 +586,11 @@
     e.preventDefault(); if (!e.repeat) f();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.hal === 'gedir') pauza(); });
-  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').then((r) => {
+      // Oyun arxa fonda qalıb qayıdanda yeni versiyanı yoxla (oyun və ya otaq gedirsə, toxunma)
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && !G && !OTAQ.icinde()) r.update().catch(() => {}); });
+    }).catch(() => {});
+  }
   if (!OTAQ.acilis()) ciz();
 })();

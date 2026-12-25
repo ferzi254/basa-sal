@@ -12,7 +12,7 @@ button:disabled { opacity: .55; cursor: default; }
 section :focus-visible, dialog :focus-visible { outline-color: var(--masa); }
 
 #ekran { max-width: 1040px; margin: 0 auto; padding: 20px 16px 110px; }
-#ekran.v-oyun, #ekran.v-otaq { padding-bottom: 190px; }
+#ekran.v-qur, #ekran.v-otaq { padding-bottom: 190px; }
 .bas h1 { color: #fff; font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
 .tor { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 section { background: var(--kart); border-radius: var(--yuvar); padding: 18px; min-width: 0; }
@@ -204,3 +204,37 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 @media (prefers-reduced-motion: reduce) { .olmaz, .olmaz > div, .gelir, .sinaq::after { animation: none; } }
 
 .neticeler button:disabled { opacity: 1; }
+
+.diaq { white-space: pre-line; font-size: 13px; color: var(--sakit); overflow-wrap: anywhere; margin-top: 8px; }
+.versiya { color: rgb(255 255 255 / .75); font-size: 14px; text-align: center; margin-top: 14px; }
+
+/* Əsas ekran: yalnız oyun seçimləri */
+.loqolu { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; } .loqolu h1 { margin: 0; } .loqolu img { border-radius: 14px; }
+#ekran.v-oyun { max-width: 620px; }
+.oyunlar { display: grid; gap: 12px; margin-bottom: 12px; }
+.oyunlar button { display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 16px 18px; border-radius: 20px; text-align: left; color: #fff; }
+.oyunlar button:active { transform: translateY(1px); }
+.oyunlar svg { width: 46px; height: 46px; fill: currentColor; flex: none; }
+.oyunlar span { flex: 1; min-width: 0; } .oyunlar b { display: block; font-size: 21px; line-height: 1.2; } .oyunlar small { color: inherit; font-size: 15px; }
+.oyunlar i { font-style: normal; font-size: 30px; line-height: 1; }
+.o-soz.o-soz { background: var(--sari); color: #2b1f00; } .o-sinema { background: #6a3d8f; } .o-cesaret { background: #2c50a8; }
+.v-oyun .otaqac { padding: 18px; border-radius: 20px; }
+.qurbas button { color: #fff; font-weight: 600; min-height: 44px; padding: 6px 12px 6px 0; } .qurbas h1 { font-size: 28px; }
+.loqolu h1 { font-size: clamp(24px, 7.4vw, 38px); }
+
+/* Otağın yazışması */
+#yazduyme { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 7; width: 52px; height: 52px; border-radius: 50%; background: #e6eeee; color: var(--masa); display: grid; place-items: center; }
+#yazduyme.kartda { top: calc(106px + env(safe-area-inset-top)); right: 26px; }
+#yazduyme svg { width: 28px; height: 28px; fill: currentColor; }
+#yazduyme b { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--qirmizi); color: #fff; font-size: 14px; line-height: 24px; text-align: center; }
+#yazpanel { position: fixed; left: 0; right: 0; bottom: 0; height: 62dvh; max-width: 640px; margin: 0 auto; z-index: 10; background: #fff; color: var(--yazi); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgb(4 24 27 / .45); }
+#yazpanel[style*=top] { bottom: auto; }
+#yazpanel header { display: flex; justify-content: space-between; align-items: center; } #yazpanel h2 { margin: 0; }
+#yazpanel header button { width: 44px; height: 44px; font-size: 28px; line-height: 1; color: var(--sakit); }
+#yazpanel ul { list-style: none; padding: 6px 0; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
+#yazpanel li { background: #e6eeee; border-radius: 14px; padding: 7px 12px; max-width: 84%; align-self: flex-start; overflow-wrap: anywhere; }
+#yazpanel li b { display: block; font-size: 13px; color: var(--masa); }
+#yazpanel li.oz { align-self: flex-end; background: #ffe9b0; }
+#yazpanel li.bos { background: none; color: var(--sakit); align-self: center; margin: auto; }
+#yazpanel form { flex-wrap: nowrap; } #yazpanel form .d { flex: none; }
+.v-otaq .bas { padding-right: 70px; }

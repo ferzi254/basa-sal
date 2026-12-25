@@ -24,21 +24,25 @@
 
   const SR = g.SpeechRecognition || g.webkitSpeechRecognition;
   // Azərbaycan dili dəstəklənmirsə, ən yaxın dil — türkcə ilə dinlə. Apple cihazlarında birbaşa türkcədən başla
-  const DILLER = ALMA ? ['tr-TR', 'az-AZ'] : ['az-AZ', 'tr-TR'];
-  let dilNo = 0;
+  // Hər sətir bir açılma yoludur: dil, fasiləsiz dinləmə, səs kanalını tam bağlamaq. Biri alınmasa, növbətisi yoxlanır, işləyən yol yadda qalır
+  const YOLLAR = ALMA ? [['tr-TR', true, false], ['tr-TR', false, true], [navigator.language || 'en-US', false, true], ['az-AZ', false, true]] : [['az-AZ', true, false], ['tr-TR', true, false]];
+  let dilNo = Math.min(YOLLAR.length - 1, Math.max(0, +localStorage.getItem('basa-sal-mik') || 0)), esidib = false;
+  const qeydler = []; let q0 = 0; // yoxlama pəncərəsi üçün: mikrofonda nə baş verdi
+  const qeyd = (t) => { qeydler.push(`${((Date.now() - q0) / 1000).toFixed(1)} ${t}`); if (qeydler.length > 14) qeydler.shift(); if (g.SES.izle) g.SES.izle(); };
   /* Dinləyici: `esit(variantlar, kohne, turkce)` — tanınan mətnin bütün variantları və kart açılanda artıq deyilmiş mətn;
      `veziyyet(kod)` — mikrofonun halı */
   function dinleyici(esit, veziyyet) {
-    let rec = null, istenir = false, metn = [], kesik = [], qisa = 0, basladi = 0, gozle = null, islayib = false;
-    const at = () => { clearTimeout(gozle); const r = rec; rec = null; if (r) try { r.abort(); } catch {} };
+    let rec = null, istenir = false, metn = [], kesik = [], qisa = 0, basladi = 0, gozle = null, sabit = null;
+    const at = () => { clearTimeout(gozle); clearTimeout(sabit); const r = rec; rec = null; if (r) try { r.abort(); } catch {} };
     function ac() {
-      if (ALMA && ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+      const [dil, fasilesiz, bagla] = YOLLAR[dilNo]; q0 = Date.now(); qeyd(`yol ${dilNo + 1}: ${dil}`);
+      if (ALMA && ctx) { if (bagla) { ctx.close().catch(() => {}); ctx = null; } else if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
       const r = rec = new SR();
       // Brauzer nə açır, nə də xəta verirsə, istifadəçi bunu görsün və toxunub yenidən açsın
-      clearTimeout(gozle); gozle = setTimeout(() => { if (r === rec && istenir) veziyyet('gec'); }, 5000);
-      r.lang = DILLER[dilNo]; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+      clearTimeout(gozle); gozle = setTimeout(() => { if (r === rec && istenir) { qeyd('cavab yoxdur'); veziyyet('gec'); } }, 5000);
+      r.lang = dil; r.continuous = fasilesiz; r.interimResults = true; r.maxAlternatives = 5;
       metn = []; kesik = [];
-      r.onstart = r.onaudiostart = () => { if (r !== rec) return; clearTimeout(gozle); if (basladi) return; basladi = Date.now(); islayib = true; veziyyet('dinleyir'); };
+      r.onstart = r.onaudiostart = () => { if (r !== rec) return; clearTimeout(gozle); if (basladi) return; basladi = Date.now(); qeyd('açıldı'); veziyyet('dinleyir'); };
       r.onresult = (e) => {
         if (r !== rec) return;
         clearTimeout(gozle);
@@ -53,16 +57,20 @@
           hisse.push(v);
         }
         if (!hisse.length) return;
+        if (!esidib) { esidib = true; qeyd('söz tanındı'); localStorage.setItem('basa-sal-mik', dilNo); }
         const n = Math.max(...hisse.map((v) => v.length));
         metn = Array.from({ length: n }, (_, k) => hisse.map((v) => v[k] || v[0]).join(' '));
-        esit(metn, kesik, DILLER[dilNo] === 'tr-TR');
+        // Son söz hələ deyilə bilər: oxşarlıqla müqayisəni danışıq bir az dayananda bütün mətnə tətbiq et
+        const turkce = !dil.startsWith('az'), bitib = e.results[e.results.length - 1].isFinal;
+        clearTimeout(sabit); esit(metn, kesik, turkce, !bitib);
+        if (turkce && !bitib) sabit = setTimeout(() => { if (r === rec) esit(metn, kesik, turkce, false); }, 550);
       };
       r.onerror = (e) => {
         if (r !== rec) return;
         clearTimeout(gozle);
-        const x = e.error;
+        const x = e.error; qeyd('xəta: ' + x);
         if (ALMA && x === 'service-not-allowed') { istenir = false; veziyyet('xidmet'); }
-        else if ((x === 'language-not-supported' || x === 'service-not-allowed') && dilNo < DILLER.length - 1) dilNo++; // onend yeni dillə açacaq
+        else if ((x === 'language-not-supported' || x === 'service-not-allowed') && dilNo < YOLLAR.length - 1) dilNo++; // onend yeni dillə açacaq
         else if (x === 'not-allowed' || x === 'service-not-allowed') { istenir = false; veziyyet('icaze'); }
         else if (x === 'language-not-supported') { istenir = false; veziyyet('dil'); }
         else if (x === 'audio-capture') { istenir = false; veziyyet('mikrofon'); }
@@ -71,7 +79,7 @@
       // Brauzer dinləməni özü kəsir — dərhal davam etdir, yalnız dalbadal alınmayanda aranı aç
       r.onend = () => {
         if (r !== rec) return;
-        clearTimeout(gozle); rec = null;
+        clearTimeout(gozle); rec = null; qeyd('bağlandı');
         if (!istenir) return;
         qisa = !basladi || Date.now() - basladi < 700 ? qisa + 1 : 0; basladi = 0;
         setTimeout(() => { if (istenir && !rec) ac(); }, qisa > 2 ? Math.min(4000, qisa * 500) : 60);
@@ -81,8 +89,8 @@
     const ozum = {
       basla() { if (!SR) return veziyyet('yoxdur'); istenir = true; dinleyen = ozum; if (!rec) { basladi = 0; ac(); } },
       dayan() { istenir = false; if (dinleyen === ozum) dinleyen = null; at(); },
-      /* İstifadəçi toxunub yenidən açır; indiyədək heç işləməyibsə, o biri dili də yoxla */
-      yenile() { at(); if (!islayib) dilNo = (dilNo + 1) % DILLER.length; ozum.basla(); },
+      /* İstifadəçi toxunub yenidən açır; indiyədək heç söz tanımayıbsa, növbəti yolu yoxla */
+      yenile() { at(); if (!esidib) dilNo = (dilNo + 1) % YOLLAR.length; ozum.basla(); },
       /* Apple: xəbərdarlıq çalınanda mikrofonu bağla, səs bitəndən sonra yenidən aç */
       fasile(ms) { at(); setTimeout(() => { if (istenir && !rec) { basladi = 0; ac(); } }, ms); },
       /* Yeni kart: indiyə qədər deyilənlər artıq sayılmır */
@@ -91,8 +99,13 @@
     return ozum;
   }
 
+  /* Hansı söz ekranda olanda mikrofon nə yazdı: yoxlama pəncərəsində göstərilir, yalnız bu telefonda qalır */
+  const eslik = new Map();
+  const yazildi = (soz, metn) => { eslik.delete(soz); eslik.set(soz, metn.slice(-70)); if (eslik.size > 12) eslik.delete(eslik.keys().next().value); };
+
   g.SES = {
-    oyat, dinleyici, varmi: !!SR,
+    yazildi, yazilanlar: () => [...eslik].map(([a, b]) => `${a} → ${b}`),
+    oyat, dinleyici, varmi: !!SR, ALMA, qeydler, yol: () => `${dilNo + 1}/${YOLLAR.length}`,
     cal(ad) { if (g.AYAR && !g.AYAR().ses) return;
       if (ALMA && dinleyen) { if (!['faul', 'bitdi', 'qalib'].includes(ad)) return; dinleyen.fasile(1100); } // xırda siqnallar mikrofonu pozmasın
       sesAc(); try { EFFEKT[ad](); } catch {}

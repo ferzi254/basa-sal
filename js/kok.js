@@ -131,18 +131,91 @@
     return false;
   }
 
-  /* Deyilən mətndə qadağan söz varmı? → [{deyilen, kok}] */
-  function yoxla(metn, soz, elle, turkce) {
+  /* ---- Səsə görə yaxınlıq (iPhone): Safari Azərbaycan sözünü türk sözü kimi yazır, bəzən ikiyə bölür: göyərçin → güvercin, qarpız → gar pus ---- */
+  const CUT = {}; // iki səsin fərqi: 0 eyni, 1 tam başqa
+  const cut = (q, x) => q.split(' ').forEach((s) => { CUT[s] = CUT[s[1] + s[0]] = x; });
+  cut('əe xh', 0.05); cut('ıi gk qk qg', 0.1); cut('oö uü bp dt cç çj cj', 0.15); cut('əa ıu iü zs ğy ğg ğq ğk', 0.25); cut('ou öü ei əi sş vf xk xq xg ğv ğx', 0.3);
+  cut('ae aı ao vb kç gc yg yv mn şç şj üi uı aə', 0.4); cut('hk əı əö ea', 0.45);
+  const ferq = (a, b) => a === b ? 0 : CUT[a + b] ?? (SAIT.test(a) && SAIT.test(b) ? 0.6 : 1);
+  const artiq = (s, i) => (s[i] === s[i - 1] ? 0.1 : i === 0 && s[i] === 'y' ? 0.2 : /[hğy]/.test(s[i]) ? 0.35 : SAIT.test(s[i]) ? 0.5 : 0.9);
+  /* k sözünün d-nin hər başlanğıcına məsafəsi: cavab[j] = d-nin ilk j hərfi ilə */
+  function mesafe(k, d) {
+    let a = [0]; for (let j = 1; j <= d.length; j++) a[j] = a[j - 1] + artiq(d, j - 1);
+    for (let i = 1; i <= k.length; i++) {
+      const b = [a[0] + artiq(k, i - 1)];
+      for (let j = 1; j <= d.length; j++) b[j] = Math.min(a[j - 1] + ferq(k[i - 1], d[j - 1]), a[j] + artiq(k, i - 1), b[j - 1] + artiq(d, j - 1));
+      a = b;
+    }
+    return a;
+  }
+  const hedd = (n) => (n < 3 ? 0 : n === 3 ? 0.2 : Math.min(1.5, 0.14 * n));
+  /* Kök + şəkilçi kimi ən yaxın oxunuş; hədd aşılırsa Infinity */
+  function yaxin(k, n, d, sixliq, ek = 0.05) {
+    const h = hedd(k.length) * sixliq; let en = Infinity;
+    if (d.length < k.length - 2) return en;
+    const m = mesafe(k, d);
+    for (let j = Math.max(2, k.length - 2); j <= d.length; j++) {
+      const q = d.slice(j); if (m[j] > (q ? h * 0.8 : h) || m[j] >= en) continue;
+      if (!q || ((n === 'feil' || k.length > 3) ? RXT.hamisi : RXT.ad).test(turk(q))) en = Math.min(en, m[j] + (q ? ek : 0));
+    }
+    return en;
+  }
+  // Danışıqda tez-tez keçən sözlər: qadağan sözə oxşasalar da, xəbərdarlıq verilmir
+  const ADI = `ben sen biz siz onlar bunlar şunlar var yok evet hayır hani yani şey şimdi sonra önce daha çok az gibi kadar için ama fakat çünkü eğer belki tamam peki hadi haydi bak bakın söyle söylüyorum diyor diyorum dedi dedim
+    gel geldi git gitti gidiyor kal kaldı ver verdi al aldı alıyor yap yaptı yapıyor yapıyoruz et ediyor eder oldu olur oluyor olan olsun ol istiyor biliyor biliyorsun gördü görüyor hangi nasıl neden nerede nereye kim kimse kime kaç bir iki üç dört beş altı yedi sekiz dokuz on yüz bin
+    bütün hepsi her herkes hiç bazı böyle öyle şöyle burada orada burası orası içinde üstünde altında yanında üzerinde arasında büyük küçük uzun kısa güzel kötü iyi yeni eski sarı kara beyaz ak kırmızı yeşil mavi siyah sıcak soğuk tatlı acı
+    insan adam kadın çocuk kız oğlan hayvan ev yer yol gün gece sabah akşam zaman saat dakika bugün dün yarın şehir ülke dünya para iş okul araba renk ses söz kelime harf başka aynı ilk son yarım tek çift geçti geç bul buldu bildi bilmiyorum bilmirəm
+    mən sən biz siz onlar bunlar var yox hə bəli xeyr yəni şey indi sonra əvvəl daha çox az kimi qədər üçün amma çünki əgər bəlkə yaxşı di bax baxın de deyir deyirəm dedim gəl gəldi get getdi gedir qal qaldı ver verdi al aldı alır et edir eləyir elə oldu olur olan olsun istəyir bilir bilirsən gördü görür
+    hansı necə niyə harada hara kim heç kəs neçə bütün hamı hər bəzi belə elə burada orada içində üstündə altında yanında böyük kiçik uzun qısa gözəl pis yeni köhnə adam qadın uşaq qız oğlan heyvan ev yer yol gün gecə səhər axşam vaxt zaman şəhər ölkə pul iş rəng səs söz hərf başqa eyni ilk son tək keç tap tapdı düşün işlədirlər işlənir oturur durur olar lazım deyil`.split(/\s+/);
+  const ADILER = [...new Set(ADI)].filter((x) => x.length > 1).map((x) => ({ k: x, n: 'ad' }));
+  let QONSU = null; // bazadakı bütün sözlər + adi danışıq sözləri
+  const qonsular = () => QONSU || (QONSU = [...[...LUGET].filter((x) => x.length > 2).map((k) => ({ k, n: 'ad' })), ...ADILER]);
+  const yad = new Map(); // eyni söz saniyədə bir neçə dəfə yoxlanır
+  function sesceOxsar(d, ks, acarSoz, sixliq) {
+    const ac = acarSoz + '|' + sixliq + '|' + d; if (yad.has(ac)) return yad.get(ac);
+    let en = Infinity, tapilan = null;
+    for (const x of ks) for (const k of [x.k, ...(/^avto/.test(x.k) ? ['o' + x.k.slice(2)] : []), ...(x.k === 'xəstə' ? ['hastane'] : [])]) { const m = yaxin(k, x.n, d, sixliq); if (m < en) { en = m; tapilan = x; } }
+    // Deyilən söz başqa bir sözə daha yaxındırsa, günahsızdır
+    if (tapilan) for (const { k, n } of qonsular()) {
+      if (Math.abs(k.length - d.length) > 6 || ks.some((x) => k.startsWith(x.k) || x.k.startsWith(k) && k.length > 3) || yaxin(k, n, d, 1, 0.35) > en) continue;
+      tapilan = null; break;
+    }
+    if (yad.size > 4000) yad.clear(); yad.set(ac, tapilan); return tapilan;
+  }
+
+  /* Deyilən mətndə qadağan söz varmı? → [{deyilen, kok}]
+     turkce: 0 — dəqiq müqayisə; 1 və ya az — türkcə tanıyıcı, rəqəm nə qədər kiçikdirsə, səs oxşarlığı bir o qədər sərtdir
+     yarimciq: son söz hələ deyilir, onu yalnız dəqiq müqayisə et */
+  const ADISET = new Set(ADI);
+  let TLUGET = null;
+  /* Türkcə yazılışda başqa, daha uzun söz: «kar» ↔ «kara» */
+  function basqaTurk(d, k, ks) {
+    TLUGET = TLUGET || new Set([...LUGET, ...ADI].filter((x) => !KOMEKCI.has(x)).map(turk));
+    const t = turk(k); if (d === t) return false;
+    for (let n = d.length; n > t.length; n--) { const b = d.slice(0, n); if (TLUGET.has(b) && RXT.ad.test(d.slice(n)) && !ks.some((x) => turk(x.k) === b) && ![...LUGET].some((L) => turk(L) === b && kokler(L).some((x) => x.k === k))) return true; }
+    return false;
+  }
+  function yoxla(metn, soz, elle, turkce, yarimciq) {
     const ks = kokler(soz, elle);
     const tam = parcala(soz).filter((p) => !KOMEKCI.has(p));
     const tapilan = [];
-    for (const d of parcala(metn)) {
+    const deyilenler = parcala(metn);
+    for (const [i, d] of deyilenler.entries()) {
       if (KOMEKCI.has(d) && !tam.includes(d)) continue;
       let h = tam.includes(d) ? { k: d } : null;
       if (!h) h = ks.find(({ k, n }) => uygun(d, k, n, null) && !basqaSoz(d, k, n));
       // diakritikasız yazılmış sözlər («seker» ↔ «şəkər») — yalnız uzun köklərdə
       if (!h) h = ks.find(({ k, n }) => k.length >= 5 && (sade(k) === k || sade(d) === d) && uygun(sade(d), k, n, sade) && !basqaSoz(d, k, n));
-      if (!h && turkce) h = ks.find(({ k, n }) => k.length >= 3 && uygun(turk(d), k, n, turk));
+      if (!h && turkce) h = ks.find(({ k, n }) => k.length >= 3 && uygun(turk(d), k, n, turk) && !basqaTurk(turk(d), k, ks));
+      if (!h && turkce && !(yarimciq && i === deyilenler.length - 1)) {
+        h = sesceOxsar(d, ks, ks.map((x) => x.k).join(), +turkce);
+        // Tanıyıcı uzun sözü iki-üç yerə bölübsə, birləşdirib bax
+        for (let n = 2; !h && n <= 3 && i + n <= deyilenler.length; n++) {
+          const b = deyilenler.slice(i, i + n), uzun = [{ k: tam.join(''), n: 'ad' }, ...ks].filter((x) => x.k.length >= 5);
+          if (yarimciq && i + n === deyilenler.length || b.every((x) => x.length > 2 && ADISET.has(x))) continue;
+          if (uzun.length && sesceOxsar(b.join(''), uzun, 'b' + uzun.map((x) => x.k).join(), +turkce * 0.85)) { tapilan.push({ deyilen: b.join(' '), kok: ks[0].k }); break; }
+        }
+      }
       if (h) tapilan.push({ deyilen: d, kok: h.k });
     }
     return tapilan;

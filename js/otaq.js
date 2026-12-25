@@ -13,7 +13,7 @@ window.OTAQ_QUR = function (d) {
   const saxla = () => { try { localStorage.setItem(YER, JSON.stringify({ rol, kod, ad, vaxt: Date.now(), R: rol === 'sahib' ? R : null })); } catch {} };
   const sahib = () => rol === 'sahib';
   const tap = (l, id) => l.find((x) => x.id === id);
-  const komandali = (r) => r.bolgu === 'komanda';
+  const komandali = (r) => r.bolgu === 'komanda' && r.rejim !== 'cesaret'; // çarx oyununda komanda yoxdur
 
   /* ================= Oyunun idarəsi (yalnız sahibin telefonunda) ================= */
   const onlayn = () => R.oy.filter((o) => o.on);
@@ -35,7 +35,7 @@ window.OTAQ_QUR = function (d) {
   function yay() {
     if (!R) return;
     R.n++; R.rejim = R.hal === 'lobbi' ? S.rejim : R.rejim;
-    if (R.hal === 'lobbi') { R.vaxt = S.vaxt[S.rejim]; R.sv = S.seviyye; }
+    if (R.hal === 'lobbi') { R.vaxt = S.vaxt[S.rejim]; R.sv = S.seviyye; if (komandali(R)) komandaDuzelt(); }
     const m = { ...R, t: 'hal', qaliq: qalan(), dcq: R.dc && E.dcSon ? Math.max(0, E.dcSon - Date.now()) : 0, oy: R.oy.map((o) => ({ ...o })), kom: R.kom.map((k) => ({ ...k })) };
     m.soz = E.soz && ['gedir', 'faul', 'pauza'].includes(R.hal) ? { kime: gorenler(), t: E.soz.t, kok: E.soz.kok || '' } : null;
     E.gonderildi = Date.now(); bag.gonder(m); saxla(); halGeldi(JSON.parse(JSON.stringify(m)));
@@ -108,6 +108,18 @@ window.OTAQ_QUR = function (d) {
       }
       R.mesaj = R.mesaj.slice(-8);
     }
+    else if (a === 'yazi') { // otağın yazışması: istənilən vaxt, hamı
+      const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200), son = R.yaz[R.yaz.length - 1];
+      if (!t || (son && son.id === id && Date.now() - (E.yazT || 0) < 300)) return;
+      if (E.soz && ['gedir', 'faul', 'pauza'].includes(R.hal)) {
+        // Yazışma ilə söz açılmasın: izah edən yazarsa, fauldur, tapan düz yazarsa, tapılmış sayılır
+        const x = gorenler().includes(id) ? K.yoxla(t, E.soz.t, E.soz.kok) : [];
+        if (izah && R.rejim === 'sinema') return;
+        if (x.length) { if (!izah || R.hal !== 'gedir') return; faul({ d: x[0].deyilen, k: x[0].kok }); return yay(); }
+        if (R.hal === 'gedir' && !gorenler().includes(id) && dogruTexmin(t, E.soz.t)) { tapildi(id); return yay(); }
+      }
+      E.yazT = Date.now(); R.yazNo++; R.yaz = [...R.yaz, { no: R.yazNo, id, ad: o.ad, t }].slice(-30);
+    }
     else if (a === 'pauza' && R.hal === 'gedir' && (izah || sah)) { dayan(); R.hal = 'pauza'; }
     else if (a === 'davam' && R.hal === 'pauza' && (izah || sah)) davam();
     else if (a === 'bitir' && R.hal === 'pauza' && (izah || sah)) { qeyd('kec'); bitir('Növbə bitdi'); }
@@ -176,6 +188,7 @@ window.OTAQ_QUR = function (d) {
     if (sahib()) {
       R = evvelki || { ep: kimlik(), n: 0, hal: 'lobbi', oy: [], kom: [], bolgu: 'tek', e: '', nov: '', netice: [], mesaj: [], qov: [], kart: 0, qaliq: 0, carx: null, dc: null, faul: null };
       if (evvelki) { R.n += 1000; R.oy.forEach((o) => { o.on = o.id === men; }); if (['say', 'gedir', 'faul', 'pauza'].includes(R.hal)) { R.hal = 'hazir'; R.netice = []; R.faul = null; R.qaliq = R.vaxt * 1000; } if (['firlanir', 'secim', 'dc'].includes(R.hal)) { R.hal = 'carx'; R.dc = null; } }
+      R.yaz = R.yaz || []; R.yazNo = R.yazNo || 0;
       if (!tap(R.oy, men)) R.oy.unshift({ id: men, ad, xal: 0, k: '', on: true });
       yay();
     } else bag.gonder({ t: 'salam', id: men, ad });
@@ -186,6 +199,7 @@ window.OTAQ_QUR = function (d) {
   }
   function cix(sebeb) {
     if (bag && bag.gonder) { const b = bag; (sahib() ? b.gonder({ t: 'hal', bagli: true, ep: R.ep, n: R.n + 1 }) : b.gonder({ t: 'cix', id: men })).then(() => setTimeout(() => b.bagla(), 400)); }
+    yazPanel.hidden = yazDuyme.hidden = true; yazGorulen = -1; deyis(yazSiyahi, '');
     bag = null; clearInterval(saatT); saatT = null; kulak.dayan(); R = D = null; rol = kod = ''; acarCari = ''; localStorage.removeItem(YER);
     if (oyaq) { oyaq.release().catch(() => {}); oyaq = null; }
     O.hidden = true; O.innerHTML = ''; document.body.classList.remove('oyunda'); get('oyun'); if (sebeb) bildir(sebeb);
@@ -195,11 +209,12 @@ window.OTAQ_QUR = function (d) {
   let acarCari = '', bucaq = 0, sonNo = 0, sonSan = -1, mikHal = '', mikGonderildi = false, sayT = 0, sonReqem = 0, dcSan = -1;
   const mikYaz = () => d.mikGoster($('#mik'), mikHal);
   let mikToxunus = 0; // Safari mikrofonu yalnız toxunuş anında açır, ona görə düymədə açılır, sahibin cavabı gözlənmir
-  const kulak = SES.dinleyici((v, kohne, turkce) => {
+  const kulak = SES.dinleyici((v, kohne, turkce, yarimciq) => {
     if (!D || D.hal !== 'gedir' || D.e !== men || !D.soz || mikGonderildi) return;
     const m = $('#mik'); if (m) { m.className = 'isleyir'; m.textContent = 'Eşitdim: ' + K.parcala(v[0]).slice(-6).join(' '); }
-    const yox = (t) => K.yoxla(t, D.soz.t, D.soz.kok, turkce), evvel = Math.max(0, ...kohne.map((t) => yox(t).length));
-    for (const t of v) { const x = yox(t); if (x.length > evvel) { mikGonderildi = true; const s = x[x.length - 1]; return et('mikfaul', { d: s.deyilen, k: s.kok }); } }
+    SES.yazildi(D.soz.t, v[0]);
+    const yox = (t, i) => K.yoxla(t, D.soz.t, D.soz.kok, turkce ? (i ? 0.7 : 1) : 0, yarimciq), evvel = Math.max(0, ...kohne.map((t, i) => yox(t, i).length));
+    for (const [i, t] of v.entries()) { const x = yox(t, i); if (x.length > evvel) { mikGonderildi = true; const s = x[x.length - 1]; return et('mikfaul', { d: s.deyilen, k: s.kok }); } }
   }, (k) => { mikHal = k; mikYaz(); });
 
   function halGeldi(m) {
@@ -212,6 +227,7 @@ window.OTAQ_QUR = function (d) {
     if (kecid('faul')) { SES.cal('faul'); SES.titre([300, 100, 300, 100, 500]); }
     else if (evvel && say(D) > say(evvel) && D.hal !== 'son') { SES.cal('tapdi'); SES.titre(40); }
     if (kecid('son') && evvel) { SES.cal('bitdi'); SES.titre([200, 100, 200, 100, 400]); }
+    if (D.e === men && (kecid('hazir') || kecid('say') || kecid('faul'))) yazPanel.hidden = true; // öz növbəsində ekran açıq olsun
     if (kecid('hazir') && D.e === men) SES.titre([150, 80, 150]);
     if (kecid('secim')) { SES.cal('qalib'); if (D.carx.id === men) SES.titre([150, 80, 150]); }
     if (kecid('say')) { sayT = Date.now(); sonReqem = 0; }
@@ -227,8 +243,31 @@ window.OTAQ_QUR = function (d) {
   const adi = (id) => h((tap(D.oy, id) || { ad: '?' }).ad);
   const deyis = (el, html) => { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } };
 
+  /* ---- Yazışma: ekranlar dəyişəndə yazılan mətn itməsin deyə ayrıca paneldədir ---- */
+  document.body.insertAdjacentHTML('beforeend', `<button id="yazduyme" data-act="o-yazac" aria-label="Yazışma" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8zm0 4v2h7v-2z"/></svg><b hidden></b></button>
+    <div id="yazpanel" role="dialog" aria-label="Yazışma" hidden><header><h2>Yazışma</h2><button data-act="o-yazbagla" aria-label="Yazışmanı bağla">×</button></header><ul aria-live="polite"></ul><form class="sira" data-form="o-yazi"><input name="t" maxlength="200" autocomplete="off" placeholder="Mesaj yazın" aria-label="Mesaj" enterkeyhint="send"><button class="d esas">Göndər</button></form></div>`);
+  const yazDuyme = $('#yazduyme'), yazPanel = $('#yazpanel'), yazSiyahi = $('#yazpanel ul');
+  let yazGorulen = -1; // -1: otağa indi girib, əvvəlki mesajlar yeni sayılmır
+  function yazYenile() {
+    const l = D.yaz || [], son = l.length ? l[l.length - 1].no : 0, evvelki = yazGorulen;
+    if (yazGorulen < 0) yazGorulen = son;
+    yazDuyme.hidden = !yazPanel.hidden; yazDuyme.classList.toggle('kartda', ['gedir', 'faul', 'pauza'].includes(D.hal));
+    const altda = yazSiyahi.scrollHeight - yazSiyahi.scrollTop - yazSiyahi.clientHeight < 60, html = l.map((x) => `<li class="${x.id === men ? 'oz' : ''}">${x.id === men ? '' : `<b>${h(x.ad)}</b>`}<span>${h(x.t)}</span></li>`).join('') || '<li class="bos">Hələ mesaj yoxdur. İlk siz yazın.</li>';
+    if (yazSiyahi._h !== html) { deyis(yazSiyahi, html); if (altda || (l.length && l[l.length - 1].id === men)) yazSiyahi.scrollTop = 1e6; }
+    if (!yazPanel.hidden) yazGorulen = son;
+    const yeni = l.filter((x) => x.no > yazGorulen && x.id !== men).length, b = $('b', yazDuyme); b.hidden = !yeni; b.textContent = yeni > 9 ? '9+' : yeni;
+    const x = l[l.length - 1]; // oyun gedərkən ekranı bağlamasın deyə yalnız say göstərilir
+    if (x && evvelki >= 0 && x.no > yazBildir && x.no > yazGorulen && x.id !== men && !['say', 'gedir', 'faul'].includes(D.hal)) bildir(`${x.ad}: ${x.t.slice(0, 80)}`);
+    yazBildir = Math.max(yazBildir, son);
+  }
+  let yazBildir = 0;
+  /* Klaviatura açılanda panel onun üstündə qalsın */
+  const vv = window.visualViewport;
+  const yazYer = () => { if (yazPanel.hidden || !vv) return; const kl = innerHeight - vv.height > 120, hh = kl ? vv.height : Math.min(vv.height * 0.62, 520); yazPanel.style.height = hh + 'px'; yazPanel.style.top = vv.offsetTop + vv.height - hh + 'px'; };
+  if (vv) { vv.addEventListener('resize', yazYer); vv.addEventListener('scroll', yazYer); }
+
   function goster() {
-    document.body.dataset.rejim = D.rejim;
+    document.body.dataset.rejim = D.rejim; yazYenile();
     if (D.hal === 'lobbi') {
       acarCari = '';
       if (!O.hidden) { O.hidden = true; O.innerHTML = ''; document.body.classList.remove('oyunda'); get('otaq'); } else if (d.gorunus() === 'otaq') { if ($('#ooy')) lobbiYenile(); else ciz(); }
@@ -347,7 +386,7 @@ window.OTAQ_QUR = function (d) {
     if (!D) return '<p class="izah">Otağa qoşulur…</p>';
     const kom = komandali(D), s = sahib();
     const setir = (o) => `<li class="${o.on ? '' : 'yoxdur'}"><span>${h(o.ad)}${o.id === men ? ' (sən)' : ''}${o.on ? '' : '<small>əlaqə yoxdur</small>'}</span>${kom ? (s ? `<select data-okecir="${h(o.id)}" aria-label="${h(o.ad)} hansı komandadadır">${D.kom.map((k) => `<option value="${h(k.id)}" ${k.id === o.k ? 'selected' : ''}>${h(k.ad)}</option>`).join('')}</select>` : '') : `<b>${+o.xal}</b>`}${s && o.id !== men ? `<button data-act="o-qov" data-v="${h(o.id)}" aria-label="${h(o.ad)} otaqdan çıxsın">×</button>` : ''}</li>`;
-    return `<h2>Otaqdakılar (${D.oy.filter((o) => o.on).length})</h2>${s ? secim('o-bolgu', D.bolgu, [['tek', 'Hər kəs özü üçün'], ['komanda', 'Komandalar']]) : ''}
+    return `<h2>Otaqdakılar (${D.oy.filter((o) => o.on).length})</h2>${s && D.rejim !== 'cesaret' ? secim('o-bolgu', D.bolgu, [['tek', 'Hər kəs özü üçün'], ['komanda', 'Komandalar']]) : ''}
       ${kom ? D.kom.map((k) => `<div class="komanda"><div class="kbas">${s ? `<input data-okomad="${h(k.id)}" maxlength="20" value="${h(k.ad)}" aria-label="Komandanın adı">` : `<strong>${h(k.ad)}</strong>`}<b>${+k.xal}</b>${s && D.kom.length > 2 ? `<button data-act="o-komsil" data-v="${h(k.id)}" aria-label="${h(k.ad)} komandasını sil">×</button>` : ''}</div><ul class="oyuncular">${D.oy.filter((o) => o.k === k.id).map(setir).join('')}</ul></div>`).join('') : `<ul class="oyuncular">${D.oy.map(setir).join('')}</ul>`}
       ${s && kom ? `<div class="sira ust10"><button class="d ikinci" data-act="o-qaris">Təsadüfi böl</button>${D.kom.length < 6 ? '<button class="d ikinci" data-act="o-komelave">Komanda əlavə et</button>' : ''}</div>` : ''}
       ${s && [...D.oy, ...D.kom].some((x) => x.xal) ? '<button class="link" data-act="o-xal">Xalları sıfırla</button>' : ''}`;
@@ -380,10 +419,11 @@ window.OTAQ_QUR = function (d) {
   const adAl = () => { const t = ($('#oad').value || '').replace(/\s+/g, ' ').trim(); if (!t) { bildir('Əvvəl adınızı yazın.'); $('#oad').focus(); return ''; } localStorage.setItem('basa-sal-ad', t); return t; };
   const ist = (fn) => (v) => { if (sahib() && R.hal === 'lobbi') { fn(v); yay(); } };
   const act = {
+    'o-yazac': () => { if (!D) return; yazPanel.hidden = false; yazYenile(); yazYer(); yazSiyahi.scrollTop = 1e6; }, 'o-yazbagla': () => { yazPanel.hidden = true; if (D) yazYenile(); },
     'o-ac': () => { const a = adAl(); if (a) { SES.oyat(); gir('sahib', Array.from({ length: 6 }, () => HERF[tesaduf(HERF.length)]).join(''), a); ciz(true); } },
     'o-et': (v) => { if ((v === 'hazir' || v === 'davam') && D && D.e === men && D.rejim === 'soz' && S.mikrofon) { mikToxunus = Date.now(); mikHal = ''; kulak.basla(); } et(v); }, 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
     'o-cix': async () => { const s = sahib(); if (await sor(s ? 'Otaq bağlansın? Hamı oyundan çıxacaq.' : 'Otaqdan çıxırsınız?', s ? 'Bağla' : 'Çıx')) cix(); },
-    'o-paylas': async () => { const m = { title: 'Başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
+    'o-paylas': async () => { const m = { title: 'Vurma başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
     'o-bolgu': ist((v) => { R.bolgu = v; if (v === 'komanda') komandaDuzelt(); }),
     'o-qaris': ist(() => { const l = [...R.oy]; for (let i = l.length - 1; i > 0; i--) { const j = tesaduf(i + 1); [l[i], l[j]] = [l[j], l[i]]; } l.forEach((o, i) => { o.k = R.kom[i % R.kom.length].id; }); }),
     'o-komelave': ist(() => { R.kom.push({ id: kimlik(), ad: `${R.kom.length + 1}-ci komanda`, xal: 0, son: '' }); }),
@@ -392,6 +432,13 @@ window.OTAQ_QUR = function (d) {
     'o-xal': ist(() => { [...R.oy, ...R.kom].forEach((x) => { x.xal = 0; }); })
   };
   function form(adi_, fd, f) {
+    if (adi_ === 'o-yazi') {
+      const t = fd.get('t').trim(), oynanir = D && D.soz && ['gedir', 'faul', 'pauza'].includes(D.hal); if (!t || !D) return true;
+      if (oynanir && D.e === men && D.rejim === 'sinema') bildir('Göstərən oyunçu növbəsi bitənə qədər yaza bilməz.');
+      else if (oynanir && (D.e !== men || D.hal !== 'gedir') && rolum() !== 'tapan' && K.yoxla(t, D.soz.t, D.soz.kok).length) bildir('Oynanan sözü yazmaq olmaz.');
+      else { et('yazi', t); $('input', f).value = ''; }
+      return true;
+    }
     if (adi_ === 'o-mesaj') { const t = fd.get('t').trim(); if (t) { SES.oyat(); et('mesaj', t); $('input', f).value = ''; } return true; }
     if (adi_ === 'o-qos') {
       const k = fd.get('kod').toUpperCase().replace(/[^A-Z0-9]/g, ''), a = adAl(); if (!a) return true;
