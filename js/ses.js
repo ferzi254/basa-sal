@@ -198,7 +198,7 @@
 
   g.SES = {
     yazildi, yazilanlar: () => [...eslik].map(([a, b]) => `${a} → ${b}`),
-    oyat, dinleyici, varmi: !!SR, ALMA, qeydler, yol: () => `${dilNo + 1}/${YOLLAR.length}`,
+    kontekst() { sesAc(); return ctx; }, oyat, dinleyici, varmi: !!SR, ALMA, qeydler, yol: () => `${dilNo + 1}/${YOLLAR.length}`,
     cal(ad) { if (g.AYAR && !g.AYAR().ses) return;
       if (ALMA && dinleyen && !['faul', 'bitdi', 'qalib'].includes(ad)) return; // dinləyəndə xırda siqnallar lazım deyil
       sesAc(); try { EFFEKT[ad](); } catch {}
