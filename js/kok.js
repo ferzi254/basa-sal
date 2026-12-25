@@ -4,6 +4,8 @@
   const kicik = (t) => String(t).replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFC').replace(/̇/g, '');
   const sade = (t) => t.replace(/ə/g, 'e').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ü/g, 'u')
     .replace(/ğ/g, 'g').replace(/ş/g, 's').replace(/ç/g, 'c');
+  // Türkcə tanıyıcının yazdığı kimi: qapı → kapı, xalça → halça
+  const turk = (t) => sade(t).replace(/q/g, 'k').replace(/x/g, 'h');
   const parcala = (t) => kicik(t).match(/\p{L}+/gu) || [];
   const acar = (t) => parcala(t).join(' ');
 
@@ -15,10 +17,10 @@
   const FEIL = 'mA[qkğy] mA mI mAz Ir yIr Ar yAr r dI mIş A[cç]A[qkğy] yAcA[qkğy] Ib yIb An yAn dI[qkğy] ArAq ArA[qk] yArA[qk] Il In Iş dIr t It sIn sInlAr Im yIm Aq A[qk] yA[qk] A yA Am sAn lAr I[qk] IcI yIcI mAlI sA ArkAn IncA yIncA Iş yIş n l ş'.split(' ');
   const yay = (x, sd) => {
     const r = x.replace(/A/g, sd ? '[ae]' : '[aə]').replace(/I/g, sd ? '[iu]' : '[ıiuü]');
-    return sd ? sade(r) : r;
+    return sd ? sd(r) : r;
   };
   const qur = (sd) => {
-    const N = AD.map((x) => yay(x, sd)).join('|');
+    const N = (sd === turk ? [...AD, 'yI'] : AD).map((x) => yay(x, sd)).join('|');
     const V = FEIL.map((x) => yay(x, sd)).join('|');
     return {
       ad: new RegExp(`^(?:${N})*$`),
@@ -26,7 +28,7 @@
       feil: new RegExp(`^(?:(?:${V})(?:${N}|${V})*)?$`)
     };
   };
-  const RX = qur(false), RXS = qur(true);
+  const RX = qur(null), RXS = qur(sade), RXT = qur(turk);
 
   // Sonluğu şəkilçiyə oxşayan, amma bölünməyən sözlər
   const BOLUNMEZ = new Set('barmaq qaymaq çaxmaq toxmaq qarmaq ilmək oymaq kömək əmək çaqqal kəklik təsəlli sancı xalça dəniz balıq qızıl aslan palto tərcümə zorxana meyxana qardaş tarla qızılbalıq yaylıq qayçı qaranlıq'.split(' '));
@@ -106,10 +108,10 @@
     return v;
   }
   const uygun = (d, k, n, sd) => {
-    const R = sd ? RXS : RX;
+    const R = sd === turk ? RXT : sd ? RXS : RX;
     const rx = n === 'feil' ? R.feil : (n === 'elle' || k.length > 3) ? R.hamisi : R.ad;
     return variantlar(k, n).some(([v, sait]) => {
-      if (sd) v = sade(v);
+      if (sd) v = sd(v);
       if (!d.startsWith(v)) return false;
       const q = d.slice(v.length);
       if (sait && !SAIT.test(q[0] || '')) return false;
@@ -122,7 +124,7 @@
     for (let n = d.length; n > k.length; n--) {
       const b = d.slice(0, n);
       for (const L of [b, b.replace(/ğ$/, 'q'), b.replace(/y$/, 'k')]) {
-        if (!LUGET.has(L) || !uygun(d, L, 'ad', false)) continue;
+        if (!LUGET.has(L) || !uygun(d, L, 'ad', null)) continue;
         return !kokler(L).some((x) => x.k === k && (x.n === tip || tip === 'elle'));
       }
     }
@@ -130,16 +132,17 @@
   }
 
   /* Deyilən mətndə qadağan söz varmı? → [{deyilen, kok}] */
-  function yoxla(metn, soz, elle) {
+  function yoxla(metn, soz, elle, turkce) {
     const ks = kokler(soz, elle);
     const tam = parcala(soz).filter((p) => !KOMEKCI.has(p));
     const tapilan = [];
     for (const d of parcala(metn)) {
       if (KOMEKCI.has(d) && !tam.includes(d)) continue;
       let h = tam.includes(d) ? { k: d } : null;
-      if (!h) h = ks.find(({ k, n }) => uygun(d, k, n, false) && !basqaSoz(d, k, n));
+      if (!h) h = ks.find(({ k, n }) => uygun(d, k, n, null) && !basqaSoz(d, k, n));
       // diakritikasız yazılmış sözlər («seker» ↔ «şəkər») — yalnız uzun köklərdə
-      if (!h) h = ks.find(({ k, n }) => k.length >= 5 && (sade(k) === k || sade(d) === d) && uygun(sade(d), k, n, true) && !basqaSoz(d, k, n));
+      if (!h) h = ks.find(({ k, n }) => k.length >= 5 && (sade(k) === k || sade(d) === d) && uygun(sade(d), k, n, sade) && !basqaSoz(d, k, n));
+      if (!h && turkce) h = ks.find(({ k, n }) => k.length >= 3 && uygun(turk(d), k, n, turk));
       if (h) tapilan.push({ deyilen: d, kok: h.k });
     }
     return tapilan;

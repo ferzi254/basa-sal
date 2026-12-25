@@ -73,6 +73,16 @@ section .acar + .d, section .secim + .acar { margin-top: 10px; }
 .ozsetir span { font-weight: 400; }
 .oyuncular b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .oyuncular button, .ozsetir button { width: 44px; height: 44px; font-size: 24px; color: var(--sakit); }
+.ad-forma { margin-top: 12px; }
+.komanda { border: 1.5px solid var(--xett); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+.komanda .izah { margin: 8px 0 0; }
+.komanda + .sira { margin-top: 10px; }
+.kbas { display: flex; align-items: center; gap: 10px; }
+.kbas input { font-weight: 700; flex: 1; min-width: 0; } .kbas b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.kbas button { width: 44px; height: 44px; font-size: 24px; color: var(--sakit); }
+.oyuncular select { flex: 0 1 140px; width: auto; min-width: 0; min-height: 44px; padding: 6px 8px; }
+.komanda .oyuncular { margin-top: 4px; } .komanda .oyuncular li:last-child { border-bottom: 0; }
+.kimler p { font-size: 14px; font-weight: 600; display: grid; gap: 4px; align-content: start; } .kimler p b { font-size: 17px; min-height: 48px; display: flex; align-items: center; overflow-wrap: anywhere; }
 .kimler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .kimler label, form > label, .yan { font-size: 14px; font-weight: 600; display: grid; gap: 4px; }
 .yan { margin-top: 12px; }
@@ -92,7 +102,7 @@ section .acar + .d, section .secim + .acar { margin-top: 10px; }
 .carx text { font-weight: 700; fill: #10292c; }
 .ox { position: absolute; top: -4px; left: 50%; width: 34px; height: 40px; transform: translateX(-50%); background: var(--qirmizi); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .carxyer .d { min-height: 60px; font-size: 20px; width: min(100%, 460px); }
-.dilimler { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.vaxtlar + .izah { margin-top: 12px; }
 
 dialog { border: 0; border-radius: 22px; padding: 24px; width: min(94vw, 460px); max-height: 92dvh; margin: auto; color: var(--yazi); overflow: auto; }
 dialog.genis { width: min(94vw, 680px); }

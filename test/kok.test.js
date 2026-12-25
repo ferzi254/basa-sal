@@ -19,6 +19,9 @@ const POZMUR = [
 let sehv = 0;
 for (const [s, d] of POZUR) if (!yoxla(d, s).length) { sehv++; console.log('TUTULMADI:', s, '←', d, JSON.stringify(kokler(s))); }
 for (const [s, d] of POZMUR) { const r = yoxla(d, s); if (r.length) { sehv++; console.log('YANLIŞ XƏBƏRDARLIQ:', s, '←', d, JSON.stringify(r)); } }
+// Türkcə tanıyıcı ilə (iPhone): qapı → kapı
+for (const [s, d, g] of [['qapı', 'kapıyı', 1], ['balıq', 'balık', 1], ['qırmızı', 'kırmızı', 1], ['xəstəxana', 'hastane', 0], ['kitab', 'kitabı', 1], ['dəniz', 'denizde', 1], ['qapı', 'masa', 0], ['göz', 'gel', 0]])
+  if (!!yoxla(d, s, '', true).length !== !!g) { sehv++; console.log('TÜRKCƏ:', s, '←', d); }
 // Baza sözləri arasında yalançı uyğunluqlar
 const hamisi = globalThis.SOZLER.KATEQORIYALAR.flatMap((k) => k.sozler);
 const capraz = [];

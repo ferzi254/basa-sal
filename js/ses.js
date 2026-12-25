@@ -20,39 +20,57 @@
   };
 
   const SR = g.SpeechRecognition || g.webkitSpeechRecognition;
-  /* Dinləyici: yeni sözləri `esit(metn)` ilə, vəziyyəti `veziyyet(kod)` ilə bildirir */
+  // Azərbaycan dili dəstəklənmirsə (məsələn, iPhone), ən yaxın dil — türkcə ilə dinlə
+  const DILLER = ['az-AZ', 'tr-TR'];
+  let dilNo = 0;
+  /* Dinləyici: `esit(variantlar, kohne, turkce)` — tanınan mətnin bütün variantları və kart açılanda artıq deyilmiş mətn;
+     `veziyyet(kod)` — mikrofonun halı */
   function dinleyici(esit, veziyyet) {
-    let rec = null, istenir = false, son = { i: -1, n: 0 }, kesik = { i: -1, n: 0 }, sus = 0, qisa = 0, basladi = 0;
+    let rec = null, istenir = false, metn = [], kesik = [], qisa = 0, basladi = 0;
     function ac() {
-      rec = new SR();
-      rec.lang = 'az-AZ'; rec.continuous = true; rec.interimResults = true;
-      son = { i: -1, n: 0 }; kesik = { i: -1, n: 0 };
-      rec.onstart = () => { basladi = Date.now(); veziyyet('dinleyir'); };
-      rec.onresult = (e) => {
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const p = g.KOK.parcala(e.results[i][0].transcript);
-          son = { i, n: p.length };
-          if (i < kesik.i || Date.now() < sus) continue;
-          const yeni = i === kesik.i ? p.slice(kesik.n) : p;
-          if (yeni.length) esit(yeni.join(' '));
+      const r = rec = new SR();
+      r.lang = DILLER[dilNo]; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+      metn = []; kesik = [];
+      r.onstart = () => { basladi = Date.now(); veziyyet('dinleyir'); };
+      r.onresult = (e) => {
+        if (r !== rec) return;
+        // Hissələrin nömrəsi və mətni sonradan dəyişir, ona görə həmişə bütün mətnə baxılır
+        const hisse = [];
+        for (const x of Array.from(e.results)) {
+          const v = Array.from(x, (a) => a.transcript.trim()).filter(Boolean);
+          if (!v.length) continue;
+          const son = hisse[hisse.length - 1];
+          // Android eyni cümləni uzadıb yeni hissə kimi təkrar göndərir
+          if (son && g.KOK.acar(v[0]).startsWith(g.KOK.acar(son[0]))) hisse.pop();
+          hisse.push(v);
         }
-        if (Date.now() < sus) kesik = { ...son };
+        if (!hisse.length) return;
+        const n = Math.max(...hisse.map((v) => v.length));
+        metn = Array.from({ length: n }, (_, k) => hisse.map((v) => v[k] || v[0]).join(' '));
+        esit(metn, kesik, dilNo > 0);
       };
-      rec.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { istenir = false; veziyyet('icaze'); }
-        else if (e.error === 'language-not-supported') { istenir = false; veziyyet('dil'); }
-        else if (e.error === 'audio-capture') { istenir = false; veziyyet('mikrofon'); }
-        else if (e.error === 'network') veziyyet('internet');
+      r.onerror = (e) => {
+        const x = e.error;
+        if ((x === 'language-not-supported' || x === 'service-not-allowed') && dilNo < DILLER.length - 1) dilNo++; // onend yeni dillə açacaq
+        else if (x === 'not-allowed' || x === 'service-not-allowed') { istenir = false; veziyyet('icaze'); }
+        else if (x === 'language-not-supported') { istenir = false; veziyyet('dil'); }
+        else if (x === 'audio-capture') { istenir = false; veziyyet('mikrofon'); }
+        else if (x === 'network') veziyyet('internet');
       };
-      // Brauzer dinləməni özü kəsir — davam etdir, dalbadal tez kəsilirsə aranı aç
-      rec.onend = () => { rec = null; if (!istenir) return; qisa = Date.now() - basladi < 1000 ? qisa + 1 : 0; setTimeout(() => { if (istenir && !rec) ac(); }, Math.min(5000, 150 + qisa * 600)); };
-      try { rec.start(); } catch { rec = null; }
+      // Brauzer dinləməni özü kəsir — dərhal davam etdir, yalnız dalbadal alınmayanda aranı aç
+      r.onend = () => {
+        if (r === rec) rec = null;
+        if (!istenir || rec) return;
+        qisa = !basladi || Date.now() - basladi < 700 ? qisa + 1 : 0; basladi = 0;
+        setTimeout(() => { if (istenir && !rec) ac(); }, qisa > 2 ? Math.min(4000, qisa * 500) : 60);
+      };
+      try { r.start(); } catch { rec = null; veziyyet('icaze'); }
     }
     return {
       basla() { if (!SR) return veziyyet('yoxdur'); istenir = true; if (!rec) ac(); },
       dayan() { istenir = false; if (rec) { try { rec.abort(); } catch {} } },
       /* Yeni kart: indiyə qədər deyilənlər artıq sayılmır */
-      kes(ms = 0) { kesik = { ...son }; sus = Date.now() + ms; }
+      kes() { kesik = metn; }
     };
   }
 
