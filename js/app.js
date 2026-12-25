@@ -297,9 +297,11 @@
   /* ---------- Oyun gedişi ---------- */
   const O = $('#oyunsahesi');
   let G = null, saatT = null, oyaq = null;
-  const MIK = { dinleyir: 'Mikrofon dinləyir', icaze: 'Mikrofona icazə verilməyib, «Faul» düyməsini işlədin', dil: 'Brauzer Azərbaycan dilini tanımır, «Faul» düyməsini işlədin', mikrofon: 'Mikrofon tapılmadı, «Faul» düyməsini işlədin', internet: 'Mikrofon üçün internet lazımdır', yoxdur: 'Bu brauzer səsi tanımır, «Faul» düyməsini işlədin' };
+  const MIK = { dinleyir: 'Mikrofon dinləyir', icaze: 'Mikrofona icazə verilməyib, «Faul» düyməsini işlədin', dil: 'Brauzer Azərbaycan dilini tanımır, «Faul» düyməsini işlədin', mikrofon: 'Mikrofon tapılmadı, «Faul» düyməsini işlədin', internet: 'Mikrofon üçün internet lazımdır', yoxdur: 'Bu brauzer səsi tanımır, «Faul» düyməsini işlədin',
+    gec: 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
+  const mikGoster = (m, k) => { if (!m || !k) return; m.textContent = MIK[k] + ' '; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; if (['gec', 'xidmet', 'icaze', 'mikrofon'].includes(k)) m.insertAdjacentHTML('beforeend', '<button class="link" data-act="mik-yeniden">Toxun, yenidən aç</button>'); };
   let mikHal = '';
-  const mikYaz = () => { const k = mikHal, m = $('#mik'); if (m && k) { m.textContent = MIK[k]; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; } };
+  const mikYaz = () => mikGoster($('#mik'), mikHal);
   const kulak = SES.dinleyici(esitdi, (k) => { mikHal = k; mikYaz(); });
   function esitdi(variantlar, kohne, turkce) {
     if (!G || G.hal !== 'gedir') return;
@@ -454,7 +456,7 @@
   const elaveOldu = (n, teze) => { teklifTeze = n ? teze : null; teklifNov = 0; get('sozler'); bildir(n ? `${n} söz əlavə olundu` : 'Bu sözlər artıq siyahıdadır'); };
   const cevir = (k) => { S[k] = !S[k]; yaz(); ciz(); };
 
-  const OTAQ = window.OTAQ_QUR({ S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtHtml, menbeHtml, vaxtYaz, tesaduf, kimlik, REJIM, MIK, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
+  const OTAQ = window.OTAQ_QUR({ S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtHtml, menbeHtml, vaxtYaz, tesaduf, kimlik, REJIM, mikGoster, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
 
   /* ---------- Hadisələr ---------- */
   const ACT = {
@@ -465,6 +467,7 @@
     menbe: (v) => { S.menbe[v] = !S.menbe[v]; yaz(); ciz(); },
     kateq: (v) => { S.kateq = S.kateq.includes(v) ? S.kateq.filter((x) => x !== v) : [...S.kateq, v]; yaz(); ciz(); },
     'mik-sina': mikSina,
+    'mik-yeniden': () => { const m = $('#mik'); if (m) { m.className = ''; m.textContent = 'Mikrofon açılır…'; } G ? kulak.yenile() : OTAQ.mikYenile(); },
     'mik-yandir': () => { if (!SES.varmi) return bildir(MIK.yoxdur); S.mikrofon = true; yaz(); $('#mik').textContent = 'Mikrofon açılır…'; kulak.basla(); },
     mikrofon: () => { sinaqDayan(); if (!S.mikrofon && !SES.varmi) return bildir('Bu brauzer səsi tanımır. Chrome və ya Edge ilə açın.'); cevir('mikrofon'); },
     ses: () => cevir('ses'), vib: () => cevir('vib'), teklif: () => cevir('teklif'),

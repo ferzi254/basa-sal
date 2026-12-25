@@ -1,7 +1,7 @@
 /* Otaq rejimi: hər kəs öz telefonunda. Otağı açan telefon oyunu idarə edir (sahib), qalanları əmr göndərir və vəziyyəti göstərir. */
 window.OTAQ_QUR = function (d) {
   'use strict';
-  const { S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtYaz, tesaduf, kimlik, REJIM, MIK } = d;
+  const { S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtYaz, tesaduf, kimlik, REJIM } = d;
   const YER = 'basa-sal-otaq', HERF = 'ABCDEFGHKMNPQRSTUVXYZ23456789';
   let men = localStorage.getItem('basa-sal-men');
   if (!men) { men = kimlik() + kimlik(); localStorage.setItem('basa-sal-men', men); }
@@ -193,7 +193,8 @@ window.OTAQ_QUR = function (d) {
 
   /* ================= Ekran (hamıda) ================= */
   let acarCari = '', bucaq = 0, sonNo = 0, sonSan = -1, mikHal = '', mikGonderildi = false, sayT = 0, sonReqem = 0, dcSan = -1;
-  const mikYaz = () => { const m = $('#mik'); if (m && mikHal) { m.textContent = MIK[mikHal]; m.className = mikHal === 'dinleyir' ? 'isleyir' : 'xeta'; } };
+  const mikYaz = () => d.mikGoster($('#mik'), mikHal);
+  let mikToxunus = 0; // Safari mikrofonu yalnız toxunuş anında açır, ona görə düymədə açılır, sahibin cavabı gözlənmir
   const kulak = SES.dinleyici((v, kohne, turkce) => {
     if (!D || D.hal !== 'gedir' || D.e !== men || !D.soz || mikGonderildi) return;
     const m = $('#mik'); if (m) { m.className = 'isleyir'; m.textContent = 'Eşitdim: ' + K.parcala(v[0]).slice(-6).join(' '); }
@@ -218,7 +219,7 @@ window.OTAQ_QUR = function (d) {
     if (D.e === men && D.rejim === 'soz' && S.mikrofon && ['say', 'gedir', 'faul'].includes(D.hal)) {
       if (!evvel || !['say', 'gedir', 'faul'].includes(evvel.hal)) kulak.basla();
       if (!evvel || evvel.kart !== D.kart || (evvel.hal === 'faul' && D.hal === 'gedir')) { kulak.kes(); mikGonderildi = false; }
-    } else kulak.dayan();
+    } else if (!(D.e === men && ['hazir', 'pauza'].includes(D.hal) && Date.now() - mikToxunus < 5000)) kulak.dayan();
     goster();
   }
   const rolum = () => (D.e === men ? 'izah' : D.soz && D.soz.kime.includes(men) ? 'reqib' : 'tapan');
@@ -380,7 +381,7 @@ window.OTAQ_QUR = function (d) {
   const ist = (fn) => (v) => { if (sahib() && R.hal === 'lobbi') { fn(v); yay(); } };
   const act = {
     'o-ac': () => { const a = adAl(); if (a) { SES.oyat(); gir('sahib', Array.from({ length: 6 }, () => HERF[tesaduf(HERF.length)]).join(''), a); ciz(true); } },
-    'o-et': (v) => et(v), 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
+    'o-et': (v) => { if ((v === 'hazir' || v === 'davam') && D && D.e === men && D.rejim === 'soz' && S.mikrofon) { mikToxunus = Date.now(); mikHal = ''; kulak.basla(); } et(v); }, 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
     'o-cix': async () => { const s = sahib(); if (await sor(s ? 'Otaq bağlansın? Hamı oyundan çıxacaq.' : 'Otaqdan çıxırsınız?', s ? 'Bağla' : 'Çıx')) cix(); },
     'o-paylas': async () => { const m = { title: 'Başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
     'o-bolgu': ist((v) => { R.bolgu = v; if (v === 'komanda') komandaDuzelt(); }),
@@ -416,5 +417,5 @@ window.OTAQ_QUR = function (d) {
     return false;
   }
   window.addEventListener('hashchange', () => { if (!bag && location.hash.startsWith('#otaq=')) acilis(); });
-  return { act, form, deyisdi, gorunus, acilis, icinde: () => !!bag, kod: () => kod };
+  return { act, form, deyisdi, gorunus, acilis, mikYenile: () => kulak.yenile(), icinde: () => !!bag, kod: () => kod };
 };
