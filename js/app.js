@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 11; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 12; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -370,8 +370,8 @@
   const O = $('#oyunsahesi');
   let G = null, saatT = null, oyaq = null;
   const MIK = { dinleyir: 'Mikrofon dinləyir', icaze: 'Mikrofona icazə verilməyib, «Faul» düyməsini işlədin', dil: 'Brauzer Azərbaycan dilini tanımır, «Faul» düyməsini işlədin', mikrofon: 'Mikrofon tapılmadı, «Faul» düyməsini işlədin', internet: 'Mikrofon üçün internet lazımdır', yoxdur: 'Bu brauzer səsi tanımır, «Faul» düyməsini işlədin',
-    gec: navigator.standalone ? 'Ana ekran tətbiqində mikrofon açılmır, oyunu Safari-də açın.' : 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
-  const mikGoster = (m, k) => { if (!m || !k) return; m.textContent = MIK[k] + ' '; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; if (['gec', 'xidmet', 'icaze', 'mikrofon'].includes(k)) m.insertAdjacentHTML('beforeend', '<button class="link" data-act="mik-yeniden">Toxun, yenidən aç</button>'); };
+    susub: 'Səs eşidilmir.', gec: navigator.standalone ? 'Ana ekran tətbiqində mikrofon açılmır, oyunu Safari-də açın.' : 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
+  const mikGoster = (m, k) => { if (!m || !k) return; m.textContent = MIK[k] + ' '; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; if (['susub', 'gec', 'xidmet', 'icaze', 'mikrofon'].includes(k)) m.insertAdjacentHTML('beforeend', '<button class="link" data-act="mik-yeniden">Toxun, yenidən aç</button>'); };
   let mikHal = '';
   const mikYaz = () => mikGoster($('#mik'), mikHal);
   const kulak = SES.dinleyici(esitdi, (k) => { mikHal = k; mikYaz(); });
@@ -385,7 +385,7 @@
     for (const [i, t] of variantlar.entries()) { const x = tap(t, i); if (x.length > evvel) return faul(x[x.length - 1]); }
   }
   /* Ayarlardakı sınaq: mikrofonun nə eşitdiyini göstərir */
-  let sinaqT = null, sinaqIcaze = '';
+  let sinaqT = null, sinaqIcaze = '', sinaqEsitdi = false;
   const sinaqYaz = (t, duyme) => { const p = $('#miksina'); if (p) p.innerHTML = h(t) + (duyme ? ' <button class="link" data-act="mik-basqa">Başqa yolla yoxla</button>' : ''); diaqYaz(); };
   const diaqYaz = () => {
     const p = $('#mikdiaq'); if (!p) return;
@@ -397,7 +397,8 @@
     try { const a = await navigator.mediaDevices.getUserMedia({ audio: true }); a.getTracks().forEach((x) => x.stop()); sinaqIcaze = 'Mikrofon icazəsi var.'; } catch (e) { sinaqIcaze = `Mikrofon icazəsi yoxdur (${e.name}).`; }
     diaqYaz();
   }
-  const sinaqci = SES.dinleyici((v) => sinaqYaz('Eşitdim: ' + v[0] + '. Mikrofon işləyir.'), (k) => {
+  const sinaqci = SES.dinleyici((v) => { sinaqEsitdi = true; sinaqYaz('Eşitdim: ' + v[0] + '. Mikrofon işləyir.'); }, (k) => {
+    if (sinaqEsitdi && ['dinleyir', 'susub'].includes(k)) return; // tanınan mətn ekranda qalsın
     if (k === 'dinleyir') return sinaqYaz('Danışın, eşitdiyimi burada yazacağam…', true);
     sinaqYaz(MIK[k] + (SES.ALMA && ['gec', 'xidmet'].includes(k) ? ' Linki WhatsApp və ya başqa tətbiqdən açmısınızsa, onu Safari-nin özündə açın.' : ''), k !== 'yoxdur');
     if (k === 'gec' && !sinaqIcaze) icazeYoxla();
@@ -405,7 +406,7 @@
   SES.izle = diaqYaz;
   function sinaqDayan() { clearTimeout(sinaqT); sinaqT = null; sinaqci.dayan(); }
   const sinaqVaxt = () => { clearTimeout(sinaqT); sinaqT = setTimeout(sinaqDayan, 30000); };
-  function mikSina() { sinaqDayan(); sinaqIcaze = ''; $('#mikdiaq').hidden = false; sinaqYaz('Mikrofon açılır…'); sinaqci.basla(); sinaqVaxt(); }
+  function mikSina() { sinaqDayan(); sinaqIcaze = ''; sinaqEsitdi = false; $('#mikdiaq').hidden = false; sinaqYaz('Mikrofon açılır…'); sinaqci.basla(); sinaqVaxt(); }
   function mikBasqa() { sinaqYaz('Başqa yolla açılır…'); sinaqci.yenile(); sinaqVaxt(); }
   const qalan = () => G.hal === 'gedir' ? Math.max(0, G.son - Date.now()) : G.qaliq;
   function dondur(hal) { if (G.hal === 'gedir') G.qaliq = qalan(); G.hal = hal; }
