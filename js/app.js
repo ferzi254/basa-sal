@@ -12,7 +12,7 @@
   const ILKIN = {
     rejim: 'soz', sozler: [], islenen: [], oyuncular: [], bolgu: 'tek', komandalar: [], novbe: { e: '', g: '' }, elave: { dogru: [], cesaret: [] },
     vaxt: { soz: 60, sinema: 90, cesaret: 60 }, menbe: { oz: true, oxsar: true, baza: true }, kateq: KATEQORIYALAR.map((k) => k.id),
-    seviyye: 'sade', sinemaOz: false, mikrofon: true, mikYeni: false, ifadeYeni: false, ses: true, vib: true, cerime: 'minus', teklif: true, dil: 'aze',
+    seviyye: 'sade', sinemaOz: false, mikrofon: true, mikYeni: false, ifadeYeni: false, veren: { soz: 'proqram', sinema: 'proqram', cesaret: 'proqram' }, verilen: [], ses: true, vib: true, cerime: 'minus', teklif: true, dil: 'aze',
     carx: { say: 8, elave: [] }
   };
   // icon.svg-nin özü, göz bəbəkləri style.css-də sola-sağa baxır
@@ -73,7 +73,13 @@
   const seviyyeTap = (w) => { if (w.sv) return w.sv; const p = K.parcala(w.t); return p.length >= 3 ? 'cetin' : p.length === 2 || /m[aə][qk]$/.test(p[0] || '') ? 'orta' : 'sade'; };
 
   /* Oyuna düşə bilən bütün sözlər (təkrarsız) */
+  function verilenler() {
+    novbeDuzelt();
+    const { e, g } = S.novbe, x = oyuncu(e), l = S.verilen.filter((v) => !v.kim || v.kim === e || (komandada() ? !x || (oyuncu(v.kim) || {}).k !== x.k : v.kim !== g)), b = l.filter((v) => v.kim !== e);
+    return (b.length ? b : l).map((v) => ({ a: A(v.t), t: v.t, v })); // öz yazdığı söz yalnız başqası qalmayanda
+  }
   function hovuz(hamisi) {
+    if (S.rejim !== 'cesaret' && ozVerir()) return hamisi ? S.verilen : verilenler();
     const x = new Map(), qoy = (t, kok) => { const a = A(t); if (a && !x.has(a)) x.set(a, { t, kok }); };
     if (S.rejim === 'sinema') {
       if (S.sinemaOz) S.sozler.forEach((w) => { if (S.seviyye === 'qarisiq' || seviyyeTap(w) === S.seviyye) qoy(w.t); });
@@ -128,7 +134,7 @@
   const xalYeri = (id) => { const o = oyuncu(id); return o && komandada() ? komanda(o.k) : o; };
 
   /* ---------- Görünüşlər ---------- */
-  const REJIM = { soz: ['Sözlə başa sal', 'Sözün özünü və kökünü demə'], sinema: ['Səssiz sinema', 'Yalnız hərəkətlə göstər'], cesaret: ['Doğru, yoxsa cəsarət', 'Çarx seçir, oyun soruşur'] };
+  const REJIM = { soz: ['Sözlə başa sal', 'Sözün özünü və kökünü demə'], sinema: ['Səssiz sinema', 'Yalnız hərəkətlə göstər'], cesaret: ['Doğru, yoxsa cəsarət', 'Çarx kimə düşsə, o cavab verir'] };
   const NISAN = {
     soz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 5v2h10V8zm0 4v2h6v-2z"/></svg>',
     sinema: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM2.600 7.200 20 2.900l.6 2.700L3.200 9.900zM10 12v6l5-3z" fill-rule="evenodd"/></svg>',
@@ -159,7 +165,20 @@
       ${o.length > 1 && !adlar ? `<div class="kimler"><label>${izahEden}<select data-novbe="e">${kom ? S.komandalar.map((k) => `<optgroup label="${h(k.ad)}">${op(uzvler(k.id), S.novbe.e)}</optgroup>`).join('') : op(o, S.novbe.e)}</select></label>${kom ? `<p>Tapan<b>${h(xalYeri(S.novbe.e).ad)}</b></p>` : `<label>Tapan<select data-novbe="g">${op(o, S.novbe.g)}</select></label>`}</div>` : ''}
       ${(kom ? S.komandalar : o).some((x) => x.xal) ? '<button class="link" data-act="xal-sifir">Xalları sıfırla</button>' : ''}</section>`;
   }
-  function menbeHtml() {
+  /* Sözü (sualı) proqram, yoxsa oyunçular verir: hər oyun üçün ayrıca seçilir */
+  const ozVerir = () => S.veren[S.rejim] === 'oyuncu';
+  const verenHtml = () => {
+    const c = S.rejim === 'cesaret', oz = ozVerir();
+    return `<section><h2>${c ? 'Sualı və tapşırığı' : 'Sözü'} kim versin</h2>${secim('veren', S.veren[S.rejim], [['proqram', 'Proqram'], ['oyuncu', 'Oyunçular']])}
+      <p class="izah ust10">${c ? 'Çarx adamı seçir, sualı və ya tapşırığı ' + (oz ? 'siz özünüz fikirləşirsiniz.' : 'proqram göstərir.') : oz ? 'Sözləri özünüz yazırsınız, proqramın sözləri çıxmır.' : 'Sözləri proqram seçir.'}</p></section>`;
+  };
+  const qalanHtml = ([q, c]) => ozVerir() ? '' : `<p>${S.rejim === 'cesaret' ? 'Qalan sual və tapşırıq' : 'Qalan söz'}: <b>${q}</b> / ${c} ${q < c ? '<button class="link" data-act="islenen-sifir">Sıfırla</button>' : ''}</p>`;
+  /* Oyunçuların yazdığı sözlər: ekranda yalnız sayı görünür */
+  const verilenSay = () => S.verilen.length ? `Hazır söz: <b>${S.verilen.length}</b> <button type="button" class="link" data-act="verilen-sil">Hamısını sil</button>` : 'Hələ söz yazılmayıb.';
+  const verilenHtml = () => `<h2>Sözləri yazın</h2><p class="izah">Telefonu növbə ilə bir-birinizə verin. Yazılan söz gizlənir${S.oyuncular.length > 1 ? ', yazan adam öz sözünü tapan olmur' : ''}.</p>
+      <form data-form="verilen">${S.oyuncular.length > 1 ? `<div class="sira"><label class="yazan">Kim yazır <select name="kim">${S.oyuncular.map((o) => `<option value="${h(o.id)}">${h(o.ad)}</option>`).join('')}</select></label></div>` : ''}<div class="sira"><input name="t" maxlength="60" placeholder="Söz və ya söz birləşməsi" aria-label="Söz" autocomplete="off" enterkeyhint="done"><button class="d ikinci">Əlavə et</button></div></form><p class="verilensay" role="status">${verilenSay()}</p>`;
+  function menbeHtml(otaqda) {
+    if (ozVerir()) return S.rejim === 'cesaret' || otaqda ? '' : `<section>${verilenHtml()}</section>`;
     if (S.rejim === 'sinema') return `<section><h2>Çətinlik</h2>${secim('seviyye', S.seviyye, [['sade', 'Sadə'], ['orta', 'Orta'], ['cetin', 'Çətin'], ['qarisiq', 'Qarışıq']])}
       ${acarHtml('Mənim sözlərimi də qat', 'sinemaOz', S.sinemaOz, 'Səviyyəni proqram özü təyin edir, «Sözlər» bölməsində dəyişmək olar')}</section>`;
     if (S.rejim === 'cesaret') return `<section><h2>Öz sual və tapşırığın</h2>
@@ -181,12 +200,11 @@
       <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>`;
     },
     qur() {
-      const [q, c] = qalanSay();
       return `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>${REJIM[S.rejim][0]}</h1></header>
-      <div class="tor">${vaxtHtml()}${oyuncuHtml()}${menbeHtml()}
+      <div class="tor">${verenHtml()}${vaxtHtml()}${oyuncuHtml()}${menbeHtml()}
       ${S.rejim === 'soz' ? `<section><h2>Səsli nəzarət</h2>${acarHtml('Mikrofon qadağan sözü tutsun', 'mikrofon', S.mikrofon, 'Söz və ya kökü deyilsə, ekran qızarır. Chrome və ya Edge, internet lazımdır; səs tanınmaq üçün brauzerin serverinə gedir')}
         <button class="d ikinci" data-act="mik-sina">Mikrofonu sına</button><p id="miksina" class="izah" role="status"></p><p id="mikdiaq" class="diaq" hidden></p></section>` : ''}</div>
-      <footer class="basla"><p>${S.rejim === 'cesaret' ? 'Qalan sual və tapşırıq' : 'Qalan söz'}: <b>${q}</b> / ${c} ${q < c ? '<button class="link" data-act="islenen-sifir">Sıfırla</button>' : ''}</p>
+      <footer class="basla">${qalanHtml(qalanSay())}
       <button class="d esas" data-act="basla">${S.rejim === 'cesaret' ? 'Çarxa keç' : 'Oyuna başla'}</button></footer>`;
     },
     sozler() {
@@ -291,12 +309,13 @@
   let dcVaxt = null;
   function dcVer(nov) {
     clearInterval(dcVaxt); dcVaxt = null;
-    const hv = cesaretHovuz(nov);
-    if (!hv.length) return pencere(`<h2>${nov === 'dogru' ? 'Suallar' : 'Tapşırıqlar'} bitdi</h2><p class="izah">Hamısı işlənib. Sıfırlasanız, yenidən çıxacaq.</p><div class="sutun"><button class="d esas" data-act="dc-sifir" data-v="${nov}">Sıfırla və davam et</button><button class="link" data-act="bagla">Bağla</button></div>`, 'netice');
-    const x = hv[tesaduf(hv.length)]; islenen.add(x.a); yaz();
-    pencere(`<p class="ust">${h(carxOyuncu.ad)}: ${nov === 'dogru' ? 'doğru' : 'cəsarət'}</p><h2 class="tapsiriq">${h(x.t)}</h2>
+    const ozu = ozVerir(), hv = ozu ? [] : cesaretHovuz(nov);
+    if (!ozu && !hv.length) return pencere(`<h2>${nov === 'dogru' ? 'Suallar' : 'Tapşırıqlar'} bitdi</h2><p class="izah">Hamısı işlənib. Sıfırlasanız, yenidən çıxacaq.</p><div class="sutun"><button class="d esas" data-act="dc-sifir" data-v="${nov}">Sıfırla və davam et</button><button class="link" data-act="bagla">Bağla</button></div>`, 'netice');
+    const x = ozu ? { t: nov === 'dogru' ? 'Sualı siz verin' : 'Tapşırığı siz verin' } : hv[tesaduf(hv.length)];
+    if (!ozu) { islenen.add(x.a); yaz(); }
+    pencere(`<p class="ust">${h(carxOyuncu.ad)}: ${nov === 'dogru' ? 'doğru' : 'cəsarət'}</p><h2 class="tapsiriq">${h(x.t)}</h2>${ozu ? `<p class="izah">${nov === 'dogru' ? 'Fikirləşin və ucadan soruşun.' : 'Nə edəcəyini fikirləşin və ucadan deyin.'}</p>` : ''}
       ${nov === 'cesaret' ? `<button class="d ikinci saat" data-act="dc-vaxt">Vaxtı başlat (${vaxtYaz(S.vaxt.cesaret)})</button>` : ''}
-      <div class="sutun"><button class="d esas" data-act="dc-oldu">${nov === 'dogru' ? 'Cavab verdi' : 'Yerinə yetirdi'}${carxOyuncu.id ? ' (+1)' : ''}</button><div class="sira"><button class="link" data-act="dc" data-v="${nov}">Başqasını ver</button><button class="link" data-act="dc-imtina">İmtina etdi</button></div></div>`, 'netice ' + nov);
+      <div class="sutun"><button class="d esas" data-act="dc-oldu">${nov === 'dogru' ? 'Cavab verdi' : 'Yerinə yetirdi'}${carxOyuncu.id ? ' (+1)' : ''}</button><div class="sira">${ozu ? '' : `<button class="link" data-act="dc" data-v="${nov}">Başqasını ver</button>`}<button class="link" data-act="dc-imtina">İmtina etdi</button></div></div>`, 'netice ' + nov);
   }
   function dcSaat(b) {
     if (dcVaxt) return; const son = Date.now() + S.vaxt.cesaret * 1000; let evvel = -1; b.disabled = true;
@@ -355,6 +374,7 @@
   function davam() { G.son = Date.now() + G.qaliq; G.hal = 'gedir'; }
 
   function basla() {
+    if (ozVerir() && !hovuz().length) return pencere(`${S.verilen.length ? '<p class="ust">Qalan sözləri tapan özü yazıb. Başqası söz yazsın.</p>' : ''}${verilenHtml()}<div class="sutun ust10"><button class="d esas" data-act="basla">Oyuna başla</button><button class="link" data-act="bagla">Bağla</button></div>`);
     if (!hovuz().length) {
       const c = hovuz(true).length;
       return pencere(`<h2>${c ? 'Sözlər bitdi' : 'Söz seçilməyib'}</h2><p class="izah">${c ? 'Bütün sözlər işlənib. Sıfırlasanız, yenidən çıxacaq.' : 'Söz əlavə edin və ya proqramın bazasını yandırın.'}</p><div class="sutun">${c ? '<button class="d esas" data-act="sifirla-basla">Sıfırla və başla</button>' : ''}<button class="d ikinci" data-act="soz-elave">Söz əlavə et</button><button class="link" data-act="bagla">Bağla</button></div>`);
@@ -392,7 +412,9 @@
   const sozOlcu = (el, t) => el.style.setProperty('--u', Math.max(...t.split(' ').map((x) => x.length), Math.sqrt(t.length) * 2.1, 5).toFixed(1));
   function novbetiSoz() {
     const hv = hovuz(); if (!hv.length) return bitir('Sözlər bitdi');
-    G.soz = hv[tesaduf(hv.length)]; islenen.add(G.soz.a); yaz(); kulak.kes();
+    G.soz = hv[tesaduf(hv.length)];
+    if (G.soz.v) S.verilen = S.verilen.filter((x) => x !== G.soz.v); else islenen.add(G.soz.a);
+    yaz(); kulak.kes();
     const el = $('#soz'); el.textContent = G.soz.t; sozOlcu(el, G.soz.t);
     $('#kok').textContent = G.sin ? '' : 'Demək olmaz: ' + [...new Set(K.kokler(G.soz.t, G.soz.kok).map((x) => x.k))].map((k) => k + '…').join(', ');
     const c = $('.kart'); c.classList.remove('gelir'); void c.offsetWidth; c.classList.add('gelir');
@@ -490,7 +512,7 @@
   const elaveOldu = (n, teze) => { teklifTeze = n ? teze : null; teklifNov = 0; get('sozler'); bildir(n ? `${n} söz əlavə olundu` : 'Bu sözlər artıq siyahıdadır'); };
   const cevir = (k) => { S[k] = !S[k]; yaz(); ciz(); };
 
-  const OTAQ = window.OTAQ_QUR({ S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtHtml, menbeHtml, vaxtYaz, tesaduf, kimlik, REJIM, mikGoster, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
+  const OTAQ = window.OTAQ_QUR({ S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtHtml, menbeHtml, verenHtml, qalanHtml, vaxtYaz, tesaduf, kimlik, REJIM, mikGoster, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
 
   /* ---------- Hadisələr ---------- */
   const ACT = {
@@ -529,7 +551,8 @@
     'dilim-sil': (v) => { if (firlanir) return; S.carx.elave.splice(+v, 1); yaz(); ciz(); }, firlat,
     'carx-e': () => { S.novbe.e = carxOyuncu.id; if (S.novbe.g === S.novbe.e) S.novbe.g = ''; yaz(); basla(); },
     'carx-g': () => { S.novbe.g = carxOyuncu.id; if (S.novbe.e === S.novbe.g) S.novbe.e = S.oyuncular.find((o) => o.id !== carxOyuncu.id).id; yaz(); bagla(); ciz(); bildir(`${carxOyuncu.ad} tapacaq. İzah edəni də fırladın.`); },
-    dc: dcVer, 'dc-vaxt': (v, b) => dcSaat(b), 'dc-imtina': () => { bagla(); ciz(); },
+    veren: (v) => { S.veren[S.rejim] = v; yaz(); ciz(); }, dc: dcVer,
+    'verilen-sil': async () => { const acik = P.open; if (await sor('Yazılan sözlərin hamısı silinsin?', 'Sil')) { S.verilen = []; yaz(); } if (acik) basla(); else ciz(); }, 'dc-vaxt': (v, b) => dcSaat(b), 'dc-imtina': () => { bagla(); ciz(); },
     'dc-oldu': () => { const x = xalYeri(carxOyuncu.id); if (x) { x.xal++; yaz(); } SES.cal('tapdi'); bagla(); ciz(); },
     'dc-sifir': (v) => { cesaretHovuz(v, true).forEach((x) => islenen.delete(x.a)); yaz(); dcVer(v); },
     sekil: () => $('#fayl').click(), kamera: () => $('#kamera').click(),
@@ -560,6 +583,11 @@
       if (firlanir) return;
       S.oyuncular.push({ id: kimlik(), ad: t, xal: 0 });
       yaz(); ciz(); const i = $('[data-form=oyuncu] input'); if (i) i.focus({ preventScroll: true });
+    }
+    if (ad === 'verilen') {
+      const i = f.querySelector('input'), t = d.get('t').replace(/\s+/g, ' ').trim(); if (!A(t)) return;
+      if (S.verilen.some((x) => A(x.t) === A(t))) bildir('Bu söz artıq yazılıb.'); else { S.verilen.push({ t, kim: d.get('kim') || '' }); yaz(); bildir('Söz əlavə olundu'); }
+      i.value = ''; i.focus({ preventScroll: true }); $$('.verilensay').forEach((x) => { x.innerHTML = verilenSay(); });
     }
     if (ad === 'dilim') { const t = d.get('t').replace(/\s+/g, ' ').trim(); if (t && !firlanir) { S.carx.elave.push(t); yaz(); ciz(); } }
     if (ad === 'soz') { const t = d.get('t').split(/[\n,;]+/).filter((x) => x.trim()); if (t.length) elaveOldu(sozElave(t), t); }

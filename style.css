@@ -113,7 +113,8 @@ dialog form { display: grid; gap: 14px; }
 .netice .sira { justify-content: center; }
 .ust { font-weight: 600; color: var(--sakit); }
 .boyuk { font-size: 44px !important; font-weight: 800; overflow-wrap: anywhere; line-height: 1.1; margin: 6px 0 20px; }
-.tapsiriq { font-size: 26px !important; line-height: 1.3; margin: 12px 0 22px; }
+.tapsiriq { font-size: 26px !important; line-height: 1.3; margin: 12px 0 22px; } .tapsiriq + .izah { margin: -12px 0 20px; } .ozsual { margin-bottom: 20px; }
+.veryer { width: min(100%, 420px); font-size: 16px; } .veryer p { margin-top: 8px; } .yazan { display: flex; align-items: center; gap: 10px; width: 100%; } .yazan select { flex: 1; } .verform .d { min-width: 0 !important; min-height: 48px !important; }
 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ikili .d { min-height: 92px; font-size: 22px; }
 .dogru.d { background: #1f3a7d; color: #fff; } .cesaret.d { background: #ff8a5c; color: #331100; }
