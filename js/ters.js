@@ -39,7 +39,7 @@
     if (yazan) yazan.legv();
     if (!g.MediaRecorder || !navigator.mediaDevices) throw Object.assign(new Error('yoxdur'), { name: 'NotSupportedError' });
     let legv = false; const oz = yazan = { legv() { legv = true; }, dayan() {} };
-    const axin = await navigator.mediaDevices.getUserMedia({ audio: true }), bagla = () => { axin.getTracks().forEach((x) => x.stop()); if (yazan === oz) yazan = null; };
+    const suret = g.CANLI && g.CANLI.axinVer(), axin = suret ? suret.axin : await navigator.mediaDevices.getUserMedia({ audio: true }), bagla = () => { if (suret) suret.son(); axin.getTracks().forEach((x) => x.stop()); if (yazan === oz) yazan = null; };
     if (legv) { bagla(); throw Object.assign(new Error('legv'), { name: 'AbortError' }); }
     const r = new MediaRecorder(axin), hisse = [], bas = Date.now(); let t = 0;
     r.ondataavailable = (e) => { if (e.data.size) hisse.push(e.data); };

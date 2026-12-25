@@ -1,0 +1,10 @@
+/* «Gəmi döyüşü» qaydaları */
+require('../js/gemi.js'); const G = globalThis.GEMI; let r = 0; const say = (ok, m, x = '') => { console.log(ok ? 'ok  ' : 'SƏHV', m, x); if (!ok) r = 1; };
+say(Array.from({ length: 2000 }, G.tesadufi).every(G.duzgun), '2000 təsadüfi düzülüş qaydaya uyğundur');
+const l = [[0, 1, 2], [16, 17, 18], [32, 33], [48, 49], [7], [23], [39]]; say(G.duzgun(l), 'əl ilə düzülüş'); const d = (i, k) => { const y = l.map((x) => x.slice()); y[i] = k; return y; };
+say(![d(0, [6, 7, 8]), d(4, [3]), d(4, [11]), d(1, [16, 17, 19]), d(4, [64]), d(4, [-1]), d(4, ['7']), d(4, null), l.slice(1), null, d(0, [0, 1])].some(G.duzgun), 'sətirdən keçən, toxunan, qırıq, kənar düzülüş qəbul edilmir');
+const R = { hal: 'lobbi', oy: [{ id: 'a', xal: 0 }, { id: 'b', xal: 0 }], gm: null }, y = { sah: true, on: R.oy, bildir() {} }, e = (id, a, v) => G.emr(R, id, a, v, { ...y, sah: id === 'a' });
+e('a', 'gemi'); say(R.gm.hal === 'duz' && !e('a', 'gemihazir', d(4, [3])), 'səhv düzülüşlə hazır olmur'); e('a', 'gemihazir', l); e('b', 'gemihazir', l); say(R.gm.hal === 'gedir', 'hər ikisi hazır olanda başlayır'); R.gm.nov = 0;
+say(!e('b', 'gemivur', 0), 'növbəsi olmayan vura bilmir'); e('a', 'gemivur', 0); say(R.gm.nov === 0 && R.gm.son.n === 'vur', 'dəyəndə həmin oyunçu davam edir'); say(!e('a', 'gemivur', 0), 'eyni xana iki dəfə vurulmur');
+e('a', 'gemivur', 1); e('a', 'gemivur', 2); say(R.gm.son.n === 'bat' && R.gm.nov === 0 && R.gm.l[1].v.slice(0, 4) === '###o' && R.gm.l[1].v[8] === 'o', 'batanda partlayır, ətrafı açılır'); e('a', 'gemivur', 63); say(R.gm.son.n === 'bos' && R.gm.nov === 1, 'boşa gedəndə növbə keçir');
+e('b', 'gemivur', 60); say(R.gm.nov === 0, 'o da boşa atanda növbə qayıdır'); for (const x of l.slice(1).flat()) e('a', 'gemivur', x); say(R.gm.hal === 'son' && R.gm.qalib === 0 && R.oy[0].xal === G.XAL, 'hamısı batanda oyun bitir, xal yazılır'); e('b', 'gemiyeni'); say(R.gm.hal === 'duz' && R.gm.nov === 1, 'yenidən oynayanda uduzan başlayır'); process.exit(r);

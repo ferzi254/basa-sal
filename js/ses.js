@@ -12,12 +12,19 @@
     q.gain.setValueAtTime(0.0001, t); q.gain.exponentialRampToValueAtTime(guc, t + 0.01); q.gain.exponentialRampToValueAtTime(0.0001, t + muddet);
     o.connect(q).connect(ctx.destination); o.start(t); o.stop(t + muddet + 0.02);
   }
+  function kuy(muddet, guc) { // partlayış səsi: sönən küy
+    if (!ctx) return; const n = Math.floor(ctx.sampleRate * muddet), b = ctx.createBuffer(1, n, ctx.sampleRate), l = b.getChannelData(0); for (let i = 0; i < n; i++) l[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), q = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(1800, ctx.currentTime); f.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + muddet); q.gain.value = guc; s.connect(f).connect(q).connect(ctx.destination); s.start();
+  }
   const EFFEKT = {
     faul() { for (let i = 0; i < 3; i++) { ton(150, i * 0.22, 0.18, 'sawtooth', 0.45); ton(158, i * 0.22, 0.18, 'square', 0.3); } },
     tapdi() { ton(660, 0, 0.12, 'triangle', 0.3); ton(990, 0.1, 0.22, 'triangle', 0.3); },
     kec() { ton(330, 0, 0.1, 'triangle', 0.2); },
     saniye() { ton(880, 0, 0.06, 'square', 0.08); },
     bitdi() { [523, 415, 330, 262].forEach((f, i) => ton(f, i * 0.16, 0.3, 'square', 0.18)); },
+    su() { ton(420, 0, 0.09, 'sine', 0.2); ton(240, 0.07, 0.22, 'sine', 0.22); },
+    deydi() { kuy(0.3, 0.5); ton(120, 0, 0.25, 'square', 0.22); },
+    partlayis() { kuy(0.95, 0.8); ton(90, 0, 0.5, 'sawtooth', 0.35); ton(55, 0.1, 0.7, 'square', 0.25); },
     tiq() { ton(1500, 0, 0.025, 'square', 0.07); },
     qalib() { [523, 659, 784, 1047].forEach((f, i) => ton(f, i * 0.1, 0.25, 'triangle', 0.28)); }
   };
