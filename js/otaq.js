@@ -79,7 +79,8 @@ window.OTAQ_QUR = function (d) {
   /* Yazılan təxmin sözün özüdürmü? Şəkilçi və hərf işarəsi (ə/e, ş/s) fərqi keçir, kök kifayət etmir */
   function dogruTexmin(metn, soz) {
     const ds = K.parcala(metn).map(K.sade), ps = K.parcala(soz).filter((p) => !K.KOMEKCI.has(p)).map(K.sade);
-    return ps.length > 0 && ps.every((p) => ds.some((x) => x === p || (p.length > 2 && x.startsWith(p) && x.length - p.length <= 4) || (p.length > 4 && x.length >= p.length - 2 && p.startsWith(x))));
+    if (ds.join('') && ds.join('') === K.parcala(soz).map(K.sade).join('')) return true; // bitişik və ya olduğu kimi yazılıb
+    return ps.length > 0 && ps.every((p) => ds.some((x) => x === p || (p.length > 2 && x.startsWith(p) && x.length - p.length <= 4) || (p.length > 4 && x.length >= Math.max(3, p.length - (ps.length > 1 ? 3 : 2)) && p.startsWith(x))));
   }
 
   function emr(id, a, v, kart) {

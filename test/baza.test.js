@@ -1,5 +1,5 @@
 // Bazada təkrar varmı? node test/baza.test.js
-require('../js/sozler.js'); require('../js/cesaret.js'); require('../js/kok.js');
+require('../js/sozler.js'); require('../js/ifadeler.js'); require('../js/cesaret.js'); require('../js/kok.js');
 const { SOZLER, CESARET, KOK } = globalThis; let pis = 0;
 const tekrar = (ad, l) => { const g = new Set(); for (const t of l) { const a = KOK.acar(t); if (!a || g.has(a)) { pis++; console.log('TƏKRAR', ad, t); } g.add(a); } return g.size; };
 SOZLER.KATEQORIYALAR.forEach((k) => tekrar(k.id, k.sozler));

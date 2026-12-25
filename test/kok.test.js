@@ -1,5 +1,5 @@
 // İşə salmaq: node test/kok.test.js
-require('../js/sozler.js'); require('../js/kok.js');
+require('../js/sozler.js'); require('../js/ifadeler.js'); require('../js/kok.js');
 const { yoxla, kokler } = globalThis.KOK;
 const POZUR = [
   ['kitabxana', 'kitab'], ['kitabxana', 'kitablar'], ['kitabxana', 'kitabxanada'], ['kitabxana', 'kitabxanaçı'], ['dənizçi', 'dənizdə'], ['dəniz', 'dənizçi'],
@@ -25,7 +25,7 @@ for (const [s, d, g] of [['qapı', 'kapıyı', 1], ['balıq', 'balık', 1], ['q�
 // Baza sözləri arasında yalançı uyğunluqlar
 const hamisi = globalThis.SOZLER.KATEQORIYALAR.flatMap((k) => k.sozler);
 const capraz = [];
-for (const a of hamisi) for (const b of [...hamisi, ...globalThis.SOZLER.UMUMI]) if (a !== b) { const r = yoxla(b, a); if (r.length) capraz.push(`${a}←${b}`); }
+if (process.argv.includes('-v')) for (const a of hamisi) for (const b of [...hamisi, ...globalThis.SOZLER.UMUMI]) if (a !== b) { const r = yoxla(b, a); if (r.length) capraz.push(`${a}←${b}`); }
 if (process.argv.includes('-v')) { console.log('Çarpaz:', capraz.length, capraz.join(' | ')); console.log(hamisi.map((h) => h + ':' + kokler(h).map((x) => x.k).join('/')).join('  ')); }
 console.log(`${POZUR.length + POZMUR.length - sehv}/${POZUR.length + POZMUR.length} keçdi, bazada ${hamisi.length} söz`);
 process.exit(sehv ? 1 : 0);

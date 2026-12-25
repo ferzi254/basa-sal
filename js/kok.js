@@ -49,9 +49,14 @@
   const SAITDUSUMU = new Set('burun ağız boyun alın beyin oğul ağıl çiyin könül qarın sinif şəkil fikir isim ətir ömür sətir eyib nəsil izin səbir qəbir'.split(' '));
   const KOMEKCI = new Set('və ilə və ya üçün bir bu o etmək olmaq da də ki the and of'.split(' '));
 
+  // Birləşmədə başqa söz varsa, bunları demək olar: «canın sağ olsun», «evdə kim var»
+  const ZEIFSOZ = new Set('nə mən mənə məni mənim sən sənə onun bizə bizim kim var yox yoxdur yoxdu idi al et edin edir edirik edirəm etmirəm elə eləmə etmə de ol olsun olun olaq olma olmaz olmur olduq olasan kimi görə hər daha'.split(' '));
+  const esasSozler = (ps) => { for (const F of [(p) => !KOMEKCI.has(p) && !ZEIFSOZ.has(p), (p) => !KOMEKCI.has(p)]) { const q = ps.filter(F); if (q.length) return q; } return ps; };
+  const IFADE_KOK = g.IFADE_KOK || {};
+
   const LUGET = new Set();
   const doldur = (sozler) => sozler.forEach((x) => parcala(x).forEach((p, i) => { if (!i || !/[ıiuü]$/.test(p)) LUGET.add(p); }));
-  if (g.SOZLER) { g.SOZLER.KATEQORIYALAR.forEach((k) => doldur(k.sozler)); doldur(g.SOZLER.UMUMI); }
+  if (g.SOZLER) { g.SOZLER.KATEQORIYALAR.forEach((k) => k.ifade || doldur(k.sozler)); doldur(g.SOZLER.UMUMI); }
 
   const GUCLU = [[/(xana)$/, 3], [/(l[ıiuü][qk])$/, 3], [/(ç[ıiuü])$/, 3], [/(s[ıiuü]z)$/, 3], [/(stan)$/, 3], [/(şünas)$/, 3], [/(l[aə]r)$/, 3], [/(c[ıiuü])$/, 4], [/(m[aə])$/, 5]];
   const ZEIF = /(l[ıiuü]|l[aə]|l[aə]n|l[aə]ş|ç[aə]|c[aə]|c[ıiuü]q|daş|dar|saz|kar)$/;
@@ -75,17 +80,17 @@
   }
   // Bazada təkbaşına söz kimi olanlar (birləşmənin içindən gələnlər yox)
   const LUGET_TEK = new Set();
-  if (g.SOZLER) [...g.SOZLER.KATEQORIYALAR.flatMap((k) => k.sozler), ...g.SOZLER.UMUMI].forEach((x) => { const p = parcala(x); if (p.length === 1) LUGET_TEK.add(p[0]); });
+  if (g.SOZLER) [...g.SOZLER.KATEQORIYALAR.flatMap((k) => (k.ifade ? [] : k.sozler)), ...g.SOZLER.UMUMI].forEach((x) => { const p = parcala(x); if (p.length === 1) LUGET_TEK.add(p[0]); });
 
   /* Sözün qadağan kökləri: [{k:'kitab', n:'ad'|'feil'}] */
   function kokler(soz, elle) {
     const cavab = [];
     const qoy = (k, n) => { if (k && k.length > 1 && !cavab.some((c) => c.k === k && c.n === n)) cavab.push({ k, n }); };
     if (elle && elle.trim()) { parcala(elle).forEach((k) => qoy(k, k.length > 3 ? 'ad' : 'elle')); return cavab; }
-    let ps = parcala(soz);
-    const esas = ps.filter((p) => !KOMEKCI.has(p));
-    if (esas.length) ps = esas;
+    const ps = esasSozler(parcala(soz));
+    const coxlu = parcala(soz).length > 1;
     ps.forEach((p, i) => {
+      if (coxlu && Object.hasOwn(IFADE_KOK, p)) { const [, k, f] = IFADE_KOK[p].match(/^(.+?)(!?)$/); return qoy(k, f ? 'feil' : 'ad'); }
       const f = p.match(/^(.{2,})m[aə][qk]$/);
       if (f && !BOLUNMEZ.has(p)) {
         qoy(f[1], 'feil');
@@ -197,7 +202,7 @@
   }
   function yoxla(metn, soz, elle, turkce, yarimciq) {
     const ks = kokler(soz, elle);
-    const tam = parcala(soz).filter((p) => !KOMEKCI.has(p));
+    const tam = esasSozler(parcala(soz));
     const tapilan = [];
     const deyilenler = parcala(metn);
     for (const [i, d] of deyilenler.entries()) {

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 6; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 7; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,9 +12,11 @@
   const ILKIN = {
     rejim: 'soz', sozler: [], islenen: [], oyuncular: [], bolgu: 'tek', komandalar: [], novbe: { e: '', g: '' }, elave: { dogru: [], cesaret: [] },
     vaxt: { soz: 60, sinema: 90, cesaret: 60 }, menbe: { oz: true, oxsar: true, baza: true }, kateq: KATEQORIYALAR.map((k) => k.id),
-    seviyye: 'sade', sinemaOz: false, mikrofon: true, mikYeni: false, ses: true, vib: true, cerime: 'minus', teklif: true, dil: 'aze',
+    seviyye: 'sade', sinemaOz: false, mikrofon: true, mikYeni: false, ifadeYeni: false, ses: true, vib: true, cerime: 'minus', teklif: true, dil: 'aze',
     carx: { say: 8, elave: [] }
   };
+  // icon.svg-nin özü, göz bəbəkləri style.css-də sola-sağa baxır
+  const LOQO = '<svg class="loqo" aria-hidden="true" width="60" height="60" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b4f55"/><path d="M168 108h176a66 66 0 0 1 66 66v122a66 66 0 0 1-66 66h-78l-72 62c-7 6-17 1-17-8v-54h-9a66 66 0 0 1-66-66V174a66 66 0 0 1 66-66z" fill="#ffc02e"/><ellipse cx="200" cy="186" rx="35" ry="41" fill="#fff"/><ellipse cx="312" cy="186" rx="35" ry="41" fill="#fff"/><g class="bebek"><circle cx="214" cy="192" r="19" fill="#10292c"/><circle cx="326" cy="192" r="19" fill="#10292c"/></g><g fill="#d81f2a"><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(32 256 293)"/><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(-32 256 293)"/></g></svg>';
   let S = structuredClone(ILKIN);
   try {
     const o = JSON.parse(localStorage.getItem(ACAR) || '{}');
@@ -22,6 +24,8 @@
   } catch {}
   // Əvvəlki versiyada mikrofon ilkin söndürülü idi: bir dəfə yandır, sonra istifadəçinin seçimi qalır
   if (!S.mikYeni) { S.mikrofon = true; S.mikYeni = true; }
+  // Söz birləşmələri mövzusu sonradan əlavə olunub: əvvəlki seçimi olan telefonlarda bir dəfə yandır
+  if (!S.ifadeYeni) { if (!S.kateq.includes('ifade')) S.kateq = ['ifade', ...S.kateq]; S.ifadeYeni = true; }
   if (!SES.varmi) S.mikrofon = false;
   let islenen = new Set(S.islenen);
   const yaz = () => { S.islenen = [...islenen]; try { localStorage.setItem(ACAR, JSON.stringify(S)); } catch { bildir('Yaddaş doludur, dəyişiklik saxlanmadı.'); } };
@@ -51,13 +55,14 @@
     yaz(); return n;
   }
   const kokSet = (t) => new Set(K.kokler(t).map((x) => x.k));
-  const KAT_KOK = KATEQORIYALAR.map((k) => ({ id: k.id, tam: new Set(k.sozler.map(A)), kok: new Set(k.sozler.flatMap((s) => [...kokSet(s)])) }));
+  const KAT_KOK = KATEQORIYALAR.map((k) => ({ id: k.id, tam: new Set(k.sozler.map(A)), kok: new Set(k.ifade ? [] : k.sozler.flatMap((s) => [...kokSet(s)])) }));
   /* Sözün mövzusu: əvvəl tam uyğunluq, sonra kök */
   function movzu(t) {
     const a = A(t), x = KAT_KOK.filter((k) => k.tam.has(a));
     if (x.length) return x.map((k) => k.id);
     const ks = [...kokSet(t)];
-    return KAT_KOK.filter((k) => ks.some((q) => k.kok.has(q))).map((k) => k.id);
+    const y = KAT_KOK.filter((k) => ks.some((q) => k.kok.has(q))).map((k) => k.id);
+    return K.parcala(t).length > 1 ? ['ifade', ...y] : y; // istifadəçinin öz birləşməsinə birləşmələr də təklif olunur
   }
   function oxsarlar(menbe = S.sozler.map((w) => w.t)) {
     const say = {};
@@ -171,9 +176,9 @@
   const V = {
     otaq: () => OTAQ.gorunus(),
     oyun() {
-      return `<header class="bas loqolu"><img src="icon.svg" alt="" width="60" height="60"><h1>Vurma başa sal <span aria-hidden="true">😊</span></h1></header>
+      return `<header class="bas loqolu">${LOQO}<h1>Vurma başa sal</h1></header>
       <div class="oyunlar">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button class="o-${id}" data-act="oyunac" data-v="${id}">${NISAN[id]}<span><b>${ad}</b><small>${iz}</small></span><i>›</i></button>`).join('')}</div>
-      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Hərkəs öz telefonunda'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Otaq açın və ya koda qoşulun'}</small></span><i>›</i></button>`;
+      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>`;
     },
     qur() {
       const [q, c] = qalanSay();

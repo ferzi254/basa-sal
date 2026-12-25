@@ -201,7 +201,7 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 #bildiris.ac { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 760px) { .tor { grid-template-columns: 1fr 1fr; align-items: start; } .genis { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .xana { display: grid; grid-template-columns: 1fr 1fr; width: 124px; } .xana label { grid-area: 1 / 1 / 2 / 3; } .xana input { width: 100%; } .xana > button { width: auto; height: 46px; } .rejimler { grid-template-columns: 1fr; } .rejimler button { padding: 11px 14px; } }
-@media (prefers-reduced-motion: reduce) { .olmaz, .olmaz > div, .gelir, .sinaq::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .olmaz, .olmaz > div, .gelir, .sinaq::after, .bebek { animation: none; } }
 
 .neticeler button:disabled { opacity: 1; }
 
@@ -209,7 +209,9 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 .versiya { color: rgb(255 255 255 / .75); font-size: 14px; text-align: center; margin-top: 14px; }
 
 /* Əsas ekran: yalnız oyun seçimləri */
-.loqolu { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; } .loqolu h1 { margin: 0; } .loqolu img { border-radius: 14px; }
+.loqolu { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; } .loqolu h1 { margin: 0; } .loqo { border-radius: 14px; flex: none; }
+.bebek { animation: baxir 4.5s ease-in-out .5s infinite; }
+@keyframes baxir { 0%, 8% { transform: none; } 16%, 34% { transform: translateX(-28px); } 42%, 60% { transform: none; } 68%, 80% { transform: translateX(-28px); } 88%, 100% { transform: none; } }
 #ekran.v-oyun { max-width: 620px; }
 .oyunlar { display: grid; gap: 12px; margin-bottom: 12px; }
 .oyunlar button { display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 16px 18px; border-radius: 20px; text-align: left; color: #fff; }

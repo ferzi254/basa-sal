@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 globalThis.window = globalThis;
-for (const f of ['kok', 'sozler', 'sekil']) (0, eval)(readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8'));
+for (const f of ['sozler', 'ifadeler', 'kok', 'sekil']) (0, eval)(readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8'));
 const { duzelt, sozler, rejimTap } = globalThis.SEKIL, d = (t, e) => duzelt({ t, e });
 
 // əmin oxunan, bazada olmayan söz dəyişmir

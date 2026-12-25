@@ -1,6 +1,6 @@
 // Türkcə tanıyıcının (iPhone Safari) Azərbaycan sözlərini necə yaza biləcəyi. İşə salmaq: node test/ses.test.js [-v]
 // Yazılışlar təxminidir, həqiqi telefondan götürülməyib.
-require('../js/sozler.js'); require('../js/cesaret.js'); require('../js/kok.js');
+require('../js/sozler.js'); require('../js/ifadeler.js'); require('../js/cesaret.js'); require('../js/kok.js');
 const { yoxla, parcala } = globalThis.KOK, V = process.argv.includes('-v');
 const A = `göyərçin=güvercin qatır=gatır qarpız=karpuz,gar pus xoruz=horoz dovşan=tavşan,dovşan ilan=yılan ulduz=yıldız,ulus üzük=yüzük ürək=yürek ildırım=yıldırım xəstəxana=hastane,hasta hana,hastahane avtobus=otobüs müəllim=muallim,mellim
 çörək=çörek,çöreğ qaşıq=kaşık,gaşık çəngəl=çengel,çangal pəncərə=pencere soyuducu=soyuducu,soyudu cu televizor=televizör,televizyon kərgədan=gergedan,kergedan ayaqqabı=ayakkabı,ayak kabı şalvar=şalvar papaq=papak,babak köynək=köynek,göynek
