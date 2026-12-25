@@ -298,7 +298,7 @@
   const O = $('#oyunsahesi');
   let G = null, saatT = null, oyaq = null;
   const MIK = { dinleyir: 'Mikrofon dinləyir', icaze: 'Mikrofona icazə verilməyib, «Faul» düyməsini işlədin', dil: 'Brauzer Azərbaycan dilini tanımır, «Faul» düyməsini işlədin', mikrofon: 'Mikrofon tapılmadı, «Faul» düyməsini işlədin', internet: 'Mikrofon üçün internet lazımdır', yoxdur: 'Bu brauzer səsi tanımır, «Faul» düyməsini işlədin',
-    gec: 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
+    gec: navigator.standalone ? 'Ana ekran tətbiqində mikrofon açılmır, oyunu Safari-də açın.' : 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
   const mikGoster = (m, k) => { if (!m || !k) return; m.textContent = MIK[k] + ' '; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; if (['gec', 'xidmet', 'icaze', 'mikrofon'].includes(k)) m.insertAdjacentHTML('beforeend', '<button class="link" data-act="mik-yeniden">Toxun, yenidən aç</button>'); };
   let mikHal = '';
   const mikYaz = () => mikGoster($('#mik'), mikHal);

@@ -1,8 +1,8 @@
 // Sadə yerli server: node server.js  → http://localhost:5178
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const PORT = process.env.PORT || 5178;
-const TIP = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const ICAZE = /^(index\.html|style\.css|sw\.js|icon\.svg|manifest\.webmanifest|js\/[a-z]+\.js)$/;
+const TIP = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const ICAZE = /^(index\.html|style\.css|sw\.js|icon\.svg|ikon-\d+\.png|manifest(-ios)?\.webmanifest|js\/[a-z]+\.js)$/;
 const ac = () => process.argv.includes('--ac') && require('child_process').exec(`start "" http://localhost:${PORT}`);
 http.createServer((q, c) => {
   let y = 'index.html';

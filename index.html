@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Başa sal: söz oyunu</title>
 <meta name="theme-color" content="#0b4f55">
+<meta name="apple-mobile-web-app-title" content="Başa sal">
+<link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* iPhone: ana ekran tətbiqində mikrofon işləmir, ona görə ikon oyunu adi Safari-də açsın */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.querySelector('[rel=manifest]').href = 'manifest-ios.webmanifest';</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
