@@ -200,20 +200,14 @@
   }
   const qalanSay = () => S.rejim === 'cesaret' ? [cesaretHovuz('dogru').length + cesaretHovuz('cesaret').length, cesaretHovuz('dogru', 1).length + cesaretHovuz('cesaret', 1).length] : [hovuz().length, hovuz(true).length];
 
-  /* Android-də oyunu proqram kimi quraşdırmaq: brauzer icazə verirsə birbaşa, vermirsə addımları göstər */
-  const QURULU = 'basa-sal-qurulu', tetbiqdir = matchMedia('(display-mode: standalone)').matches;
-  const qurulu = (v) => { try { if (v === undefined) return !!localStorage.getItem(QURULU); if (v) localStorage.setItem(QURULU, '1'); else localStorage.removeItem(QURULU); } catch {} return false; };
-  if (tetbiqdir) qurulu(true); // tətbiq kimi açılıbsa, brauzerdə də düymə lazım deyil
-  const qurOlar = () => !tetbiqdir && !qurulu() && (!!window.QURASDIR || /Android/.test(navigator.userAgent));
+  /* Oyunu proqram kimi quraşdırmaq: düymə yalnız brauzer quraşdırmağa icazə verəndə görünür və birbaşa onun təsdiq pəncərəsini açır */
+  const qurOlar = () => !!window.QURASDIR && !matchMedia('(display-mode: standalone)').matches;
   const qurYenile = () => { const x = $('.qurasdir'); if (x) x.hidden = !qurOlar(); };
-  window.addEventListener('beforeinstallprompt', () => { qurulu(false); qurYenile(); }); // təklif gəlirsə, tətbiq quraşdırılmayıb və ya silinib
-  window.addEventListener('appinstalled', () => { window.QURASDIR = null; qurulu(true); qurYenile(); bildir('Quraşdırıldı. Proqramlar menyusunda «Vurma başa sal»ı açın.'); });
+  window.addEventListener('beforeinstallprompt', qurYenile);
+  window.addEventListener('appinstalled', () => { window.QURASDIR = null; qurYenile(); bildir('Quraşdırıldı. Proqramlar menyusunda «Vurma başa sal»ı açın.'); });
   async function qurasdir() {
-    const t = window.QURASDIR;
-    if (t) { window.QURASDIR = null; try { await t.prompt(); if ((await t.userChoice).outcome === 'accepted') qurulu(true); } catch {} return qurYenile(); }
-    const samsung = /SamsungBrowser/.test(navigator.userAgent);
-    pencere(`<h2>Telefona quraşdır</h2><ol class="addim">${(samsung ? ['Aşağıda <b>☰</b> düyməsinə basın.', '<b>Səhifəni əlavə et</b> (Add page to) seçin.', '<b>Ana ekran</b> (Home screen) seçin.'] : ['Brauzerdə <b>⋮</b> düyməsinə basın.', '<b>Tətbiqi quraşdırın</b> və ya <b>Ana ekrana əlavə edin</b> seçin.', '<b>Quraşdır</b> (Install) basın.']).map((x) => `<li>${x}</li>`).join('')}</ol>
-      <p class="izah">Belə seçim yoxdursa, linki Chrome-un özündə açın. Artıq quraşdırmısınızsa, proqramlar menyusunda «Vurma» axtarın.</p><div class="sutun ust10"><button class="d esas" data-act="bagla">Aydındır</button></div>`);
+    const t = window.QURASDIR; window.QURASDIR = null; qurYenile(); // bir təklif bir dəfə işləyir, imtina ediləndə brauzer yenisini göndərir
+    if (t) try { await t.prompt(); } catch {}
   }
   /* «Sözlər» bölməsindəki iki siyahı: proqramın birləşmələri və istifadəçinin öz sözləri */
   let acikSiyahi = '';

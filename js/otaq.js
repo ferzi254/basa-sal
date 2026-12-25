@@ -99,7 +99,7 @@ window.OTAQ_QUR = function (d) {
     return ps.length > 0 && ps.every((p) => ds.some((x) => x === p || (p.length > 2 && x.startsWith(p) && x.length - p.length <= 4) || (p.length > 4 && x.length >= Math.max(3, p.length - (ps.length > 1 ? 3 : 2)) && p.startsWith(x))));
   }
 
-  function emr(id, a, v, kart) {
+  function emr(id, a, v, kart, mid) {
     if (!R) return;
     const o = tap(R.oy, id), sah = id === men, izah = id === R.e; if (!o) return;
     const gedir = R.hal === 'gedir' && kart === R.kart, secilen = R.carx && id === R.carx.id;
@@ -131,16 +131,18 @@ window.OTAQ_QUR = function (d) {
       R.mesaj = R.mesaj.slice(-8);
     }
     else if (a === 'yazi') { // otağın yazışması: istənilən vaxt, hamı
-      const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200), son = R.yaz[R.yaz.length - 1];
-      if (!t || (son && son.id === id && Date.now() - (E.yazT || 0) < 300)) return;
+      const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200), indi = Date.now(), m = typeof mid === 'string' ? mid.slice(0, 40) : '';
+      if (m && (R.yazQ.includes(m) || R.yaz.some((x) => x.m === m))) return yay(); // təkrar gələn mesaj: çatdığını yenidən bildir
+      const tez = E.yazS = E.yazS || {}; tez[id] = (tez[id] || []).filter((x) => indi - x < 4000); if (!t || tez[id].length >= 14) return; // həddən tez yazılanı telefon özü sonra təkrar göndərir
+      tez[id].push(indi); if (m) R.yazQ = [...R.yazQ, m].slice(-30);
       if (E.soz && ['gedir', 'faul', 'pauza'].includes(R.hal)) {
         // Yazışma ilə söz açılmasın: izah edən yazarsa, fauldur, tapan düz yazarsa, tapılmış sayılır
         const x = gorenler().includes(id) ? K.yoxla(SM.metn(t, true), E.soz.t, E.soz.kok) : [];
-        if (izah && R.rejim === 'sinema') return;
-        if (x.length) { if (!izah || R.hal !== 'gedir') return; faul({ d: x[0].deyilen, k: x[0].kok }); return yay(); }
+        if (izah && R.rejim === 'sinema') return yay();
+        if (x.length) { if (!izah || R.hal !== 'gedir') return yay(); faul({ d: x[0].deyilen, k: x[0].kok }); return yay(); }
         if (R.hal === 'gedir' && !gorenler().includes(id) && !SM.tap(t) && dogruTexmin(t, E.soz.t)) { tapildi(id); return yay(); }
       }
-      E.yazT = Date.now(); R.yazNo++; R.yaz = [...R.yaz, { no: R.yazNo, id, ad: o.ad, t }].slice(-30);
+      R.yazNo++; R.yaz = [...R.yaz, { no: R.yazNo, id, ad: o.ad, t, m }].slice(-50);
     }
     else if (a === 'pauza' && R.hal === 'gedir' && (izah || sah)) { dayan(); R.hal = 'pauza'; }
     else if (a === 'davam' && R.hal === 'pauza' && (izah || sah)) davam();
@@ -187,7 +189,7 @@ window.OTAQ_QUR = function (d) {
       o.on = true; E.gorulen[m.id] = Date.now();
       if (!evvel || m.t === 'salam') yay();
     } else if (m.t === 'cix' && o) { if (R.hal === 'lobbi') { R.oy = R.oy.filter((x) => x.id !== m.id); (E.getden = E.getden || {})[m.id] = o; } else o.on = false; yay(); }
-    else if (m.t === 'et' && o) { E.gorulen[m.id] = Date.now(); emr(m.id, m.a, m.v, m.kart); }
+    else if (m.t === 'et' && o) { E.gorulen[m.id] = Date.now(); emr(m.id, m.a, m.v, m.kart, m.m); }
   }
   function sahibTik() {
     const t = Date.now(); let deyis = false;
@@ -201,7 +203,7 @@ window.OTAQ_QUR = function (d) {
   }
 
   /* ================= Qoşulma ================= */
-  const et = (a, v) => { const kart = D ? D.kart : 0; if (sahib()) emr(men, a, v, kart); else if (bag) bag.gonder({ t: 'et', id: men, a, v, kart }); };
+  const et = (a, v, m) => { const kart = D ? D.kart : 0; if (sahib()) emr(men, a, v, kart, m); else if (bag) bag.gonder({ t: 'et', id: men, a, v, kart, m }); };
   async function oyaqSaxla() { try { if (navigator.wakeLock && !document.hidden && bag) oyaq = await navigator.wakeLock.request('screen'); } catch {} }
   async function gir(yeniRol, yeniKod, yeniAd, evvelki) {
     if (!window.BAGLANTI.varmi) return bildir('Otaq yalnız https ünvanda işləyir. Oyunun internetdəki ünvanını açın.');
@@ -217,7 +219,7 @@ window.OTAQ_QUR = function (d) {
     if (sahib()) {
       R = evvelki || { ep: kimlik(), n: 0, hal: 'lobbi', oy: [], kom: [], bolgu: 'tek', e: '', nov: '', netice: [], mesaj: [], qov: [], kart: 0, qaliq: 0, carx: null, dc: null, faul: null };
       if (evvelki) { R.n += 1000; R.oy.forEach((o) => { o.on = o.id === men; }); if (['say', 'gedir', 'faul', 'pauza'].includes(R.hal)) { R.hal = 'hazir'; R.netice = []; R.faul = null; R.qaliq = R.vaxt * 1000; } if (['firlanir', 'secim', 'dc'].includes(R.hal)) { R.hal = 'carx'; R.dc = null; } }
-      R.yaz = R.yaz || []; R.yazNo = R.yazNo || 0;
+      R.yaz = R.yaz || []; R.yazQ = R.yazQ || []; R.yazNo = R.yazNo || 0;
       if (!tap(R.oy, men)) R.oy.unshift({ id: men, ad, xal: 0, k: '', on: true });
       yay();
     } else bag.gonder({ t: 'salam', id: men, ad });
@@ -230,7 +232,7 @@ window.OTAQ_QUR = function (d) {
     // Səhv yazılmış kod yadda qalmasın: yalnız həqiqətən qoşulduğu otaq saxlanır
     if (qovulub) { const x = sonOtaq(); if (x && x.kod === kod) localStorage.removeItem(SONYER); } else if (D) sonYaz({ rol, kod, ad, R: sahib() ? { ...R, hal: 'lobbi', faul: null, dc: null, carx: null } : null }, D.oy);
     if (bag && bag.gonder) { const b = bag; (sahib() ? b.gonder({ t: 'hal', bagli: true, ep: R.ep, n: R.n + 1 }) : b.gonder({ t: 'cix', id: men })).then(() => setTimeout(() => b.bagla(), 400)); }
-    yazPanel.hidden = yazDuyme.hidden = true; yazGorulen = -1; deyis(yazSiyahi, '');
+    smAc(false); yazPanel.hidden = yazDuyme.hidden = true; yazGorulen = -1; yazBildir = 0; yazNovbe = []; sonAcar = ''; $('input', yazPanel).value = ''; deyis(yazSiyahi, '');
     bag = null; clearInterval(saatT); saatT = null; kulak.dayan(); R = D = null; rol = kod = ''; acarCari = ''; localStorage.removeItem(YER);
     if (oyaq) { oyaq.release().catch(() => {}); oyaq = null; }
     O.hidden = true; O.innerHTML = ''; document.body.classList.remove('oyunda'); get('oyun'); if (sebeb) bildir(sebeb);
@@ -297,7 +299,7 @@ window.OTAQ_QUR = function (d) {
   function smAc(ac) {
     if (smPanel.hidden === !ac) return; if (ac) smCiz(smNo);
     smPanel.hidden = !ac; yazPanel.classList.toggle('smacik', ac); $('.smac').setAttribute('aria-expanded', ac); yazYer(); yazSiyahi.scrollTop = 1e6;
-    if (ac && yazIcinde()) { document.body.classList.toggle('sahibdir', sahib()); yazPanel.scrollIntoView({ block: 'end' }); }
+    if (ac && yazIcinde()) { yazPanel.scrollIntoView({ block: 'end' }); }
   }
   $('input', yazPanel).addEventListener('focus', () => smAc(false)); // klaviatura ilə birlikdə yer qalmır
   /* Otağın səhifəsində yazışma bölmə kimi açıqdır, oyunda və başqa bölmələrdə isə düymə ilə açılan panel olur. Eyni element köçürülür ki, yazılan mətn itməsin */
@@ -305,19 +307,36 @@ window.OTAQ_QUR = function (d) {
   function yerlesdir() {
     const y = D && D.hal === 'lobbi' && $('#oyazyer');
     if (y) {
-      if (yazPanel.parentNode !== y) { yazPanel.classList.add('icinde'); yazPanel.removeAttribute('style'); yazPanel.hidden = y.hidden = false; y.append(yazPanel); yazSiyahi.scrollTop = 1e6; }
+      if (yazPanel.parentNode !== y) { yazPanel.classList.add('icinde'); document.body.classList.toggle('sahibdir', sahib()); yazPanel.removeAttribute('style'); yazPanel.hidden = y.hidden = false; y.append(yazPanel); yazSiyahi.scrollTop = 1e6; }
       yazYenile();
     } else if (yazIcinde()) { yazPanel.classList.remove('icinde'); yazPanel.hidden = true; document.body.append(yazPanel); if (D) yazYenile(); }
   }
   const yazGorunur = () => { if (yazPanel.hidden) return false; if (!yazIcinde()) return true; const r = yazSiyahi.getBoundingClientRect(); return r.bottom > 60 && r.bottom < innerHeight - (sahib() ? 150 : 60); };
   addEventListener('scroll', () => { if (D && yazIcinde()) yazYenile(); }, { passive: true });
+  /* Göndərilən mesaj sahibdən «çatdı» cavabı gələnə qədər növbədə qalır və təkrar göndərilir: internet kəsiləndə yazı itmir */
+  let yazNovbe = [], yazVaxt = [], sonAcar = '';
+  function yazCek() {
+    if (!D || !yazNovbe.length) return; const indi = Date.now();
+    yazNovbe = yazNovbe.filter((x) => !(D.yazQ || []).includes(x.m) && !D.yaz.some((y) => y.m === x.m));
+    for (const x of [...yazNovbe]) {
+      if (x.xeta || (!sahib() && !xett) || indi - x.son < 2500) continue;
+      if (x.say >= 8) { x.xeta = true; continue; }
+      yazVaxt = yazVaxt.filter((v) => indi - v < 4500); if (yazVaxt.length >= 10) break; // sıra pozulmasın: çox sürətli yazılan növbəsini gözləyir
+      yazVaxt.push(indi);
+      x.say++; x.son = indi; if (!D.yazQ) yazNovbe = yazNovbe.filter((y) => y !== x); // köhnə versiyalı sahib cavab vermir
+      et('yazi', x.t, x.m);
+    }
+    yazNovbe = yazNovbe.filter((x) => !(D.yazQ || []).includes(x.m)); yazYenile();
+  }
   let yazGorulen = -1; // -1: otağa indi girib, əvvəlki mesajlar yeni sayılmır
+  const mesajHtml = (x, oz, alt = '') => { const sm = SM.tap(x.t); return `<li class="${oz ? 'oz' : ''}${sm ? ' sm' : ''}${alt ? ' gozleyir' : ''}">${oz ? '' : `<b>${h(x.ad)}</b>`}${sm ? sm.svg : ''}<span>${h(sm ? sm.ad : x.t)}</span>${alt}</li>`; };
   function yazYenile() {
     const l = D.yaz || [], son = l.length ? l[l.length - 1].no : 0, evvelki = yazGorulen;
     if (yazGorulen < 0) yazGorulen = son;
     const gorunur = yazGorunur(); yazDuyme.hidden = gorunur; yazDuyme.classList.toggle('kartda', ['gedir', 'faul', 'pauza'].includes(D.hal));
-    const altda = yazSiyahi.scrollHeight - yazSiyahi.scrollTop - yazSiyahi.clientHeight < 60, html = l.map((x) => { const sm = SM.tap(x.t); return `<li class="${x.id === men ? 'oz' : ''}${sm ? ' sm' : ''}">${x.id === men ? '' : `<b>${h(x.ad)}</b>`}${sm ? sm.svg : ''}<span>${h(sm ? sm.ad : x.t)}</span></li>`; }).join('') || '<li class="bos">Hələ mesaj yoxdur. İlk siz yazın.</li>';
-    if (yazSiyahi._h !== html) { deyis(yazSiyahi, html); if (altda || (l.length && l[l.length - 1].id === men)) yazSiyahi.scrollTop = 1e6; }
+    const altda = yazSiyahi.scrollHeight - yazSiyahi.scrollTop - yazSiyahi.clientHeight < 60, html = l.map((x) => mesajHtml(x, x.id === men)).join('') + yazNovbe.map((x) => mesajHtml(x, true, x.xeta ? `<button class="link" data-act="o-yaztekrar" data-v="${x.m}">Göndərilmədi. Yenidən göndər</button>` : Date.now() - x.vaxt > 1200 ? '<small>göndərilir…</small>' : ' ')).join('') || '<li class="bos">Hələ mesaj yoxdur. İlk siz yazın.</li>';
+    if (yazSiyahi._h !== html) { deyis(yazSiyahi, html); if (altda || yazNovbe.length || (l.length && l[l.length - 1].id === men)) yazSiyahi.scrollTop = 1e6;
+      const s = yazNovbe[yazNovbe.length - 1] || l[l.length - 1], a = s ? s.m || 'n' + s.no : ''; if (a && a !== sonAcar && yazSiyahi.lastElementChild) yazSiyahi.lastElementChild.classList.add('gelen'); sonAcar = a; }
     if (gorunur) yazGorulen = son;
     const yeni = l.filter((x) => x.no > yazGorulen && x.id !== men).length, b = $('b', yazDuyme); b.hidden = !yeni; b.textContent = yeni > 9 ? '9+' : yeni;
     const x = l[l.length - 1]; // oyun gedərkən ekranı bağlamasın deyə yalnız say göstərilir
@@ -435,6 +454,7 @@ window.OTAQ_QUR = function (d) {
   }
   function tik() {
     if (!D) { xettYaz(); return; }
+    yazCek();
     if (D.hal === 'say') { const r = 3 - Math.min(2, Math.floor((Date.now() - sayT) / 850)); if (r !== sonReqem) { sonReqem = r; const e = $('#oreqem'); if (e) e.textContent = r; SES.cal('saniye'); } }
     const s = $('#saat');
     if (s && ['gedir', 'faul', 'pauza'].includes(D.hal)) {
@@ -495,7 +515,7 @@ window.OTAQ_QUR = function (d) {
   const adAl = () => { const t = ($('#oad').value || '').replace(/\s+/g, ' ').trim(); if (!t) { bildir('Əvvəl adınızı yazın.'); $('#oad').focus(); return ''; } localStorage.setItem('basa-sal-ad', t); return t; };
   const ist = (fn) => (v) => { if (sahib() && R.hal === 'lobbi') { fn(v); yay(); } };
   const act = {
-    'o-yazac': () => { if (!D) return; if (yazIcinde()) { yazPanel.scrollIntoView({ block: 'center' }); return yazYenile(); } yazPanel.hidden = false; yazYenile(); yazYer(); yazSiyahi.scrollTop = 1e6; }, 'o-smac': () => { const ac = smPanel.hidden; if (ac) $('input', yazPanel).blur(); smAc(ac); }, 'o-smtab': (v) => smCiz(+v), 'o-sm': (v) => { yazGonder(v); },
+    'o-yazac': () => { if (!D) return; if (yazIcinde()) { yazPanel.scrollIntoView({ block: 'end' }); return yazYenile(); } yazPanel.hidden = false; yazYenile(); yazYer(); yazSiyahi.scrollTop = 1e6; }, 'o-smac': () => { const ac = smPanel.hidden; if (ac) $('input', yazPanel).blur(); smAc(ac); }, 'o-yaztekrar': (v) => { const x = yazNovbe.find((y) => y.m === v); if (x) { x.xeta = false; x.say = x.son = 0; x.vaxt = Date.now(); yazCek(); } }, 'o-smtab': (v) => smCiz(+v), 'o-sm': (v) => { yazGonder(v); },
     'o-yazbagla': () => { smAc(false); yazPanel.hidden = true; if (D) yazYenile(); },
     'o-ac': () => { const a = adAl(); if (a) { SES.oyat(); gir('sahib', Array.from({ length: 6 }, () => HERF[tesaduf(HERF.length)]).join(''), a); ciz(true); } },
     'o-qayit': () => { const x = sonOtaq(), a = x && adAl(); if (a) { SES.oyat(); gir(x.rol, x.kod, a, x.R); ciz(true); } },
@@ -515,7 +535,7 @@ window.OTAQ_QUR = function (d) {
     if (!D) return false; const oynanir = D.soz && ['gedir', 'faul', 'pauza'].includes(D.hal), sm = SM.tap(t);
     if (oynanir && D.e === men && D.rejim === 'sinema') return bildir('Göstərən oyunçu növbəsi bitənə qədər yaza bilməz.'), false;
     if (oynanir && (sm || D.e !== men || D.hal !== 'gedir') && rolum() !== 'tapan' && K.yoxla(SM.metn(t, true), D.soz.t, D.soz.kok).length) return bildir(sm ? 'Bu smaylik oynanan sözü açır.' : 'Oynanan sözü yazmaq olmaz.'), false;
-    et('yazi', t); return true;
+    yazNovbe.push({ m: kimlik() + kimlik(), t, say: 0, son: 0, vaxt: Date.now() }); yazCek(); return true;
   }
   function form(adi_, fd, f) {
     if (adi_ === 'o-yazi') {

@@ -240,10 +240,11 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 #yazpanel[style*=top] { bottom: auto; }
 #yazpanel header { display: flex; justify-content: space-between; align-items: center; } #yazpanel h2 { margin: 0; }
 #yazpanel header button { width: 44px; height: 44px; font-size: 28px; line-height: 1; color: var(--sakit); }
-#yazpanel ul { list-style: none; padding: 6px 0; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
+#yazpanel ul { list-style: none; padding: 6px 8px 6px 0; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
 #yazpanel li { background: #e6eeee; border-radius: 14px; padding: 7px 12px; max-width: 84%; align-self: flex-start; overflow-wrap: anywhere; }
 #yazpanel li b { display: block; font-size: 13px; color: var(--masa); }
 #yazpanel li.oz { align-self: flex-end; background: #ffe9b0; }
+#yazpanel li small, #yazpanel li .link { display: block; font-size: 12px; } #yazpanel li .link { color: var(--qirmizi); min-height: 32px; }
 #yazpanel li.bos { background: none; color: var(--sakit); align-self: center; margin: auto; }
 #yazpanel form { flex-wrap: nowrap; } #yazpanel form .d { flex: none; }
 .v-otaq .bas { padding-right: 70px; }
@@ -252,16 +253,16 @@ progress { width: 100%; height: 14px; margin-top: 12px; accent-color: var(--masa
 #yazpanel.icinde header button { display: none; }
 #yazpanel.icinde ul { margin: 6px 0; }
 .ifadeler { list-style: none; padding: 0; margin-top: 10px; max-height: 60vh; overflow: auto; columns: 260px; } .ifadeler li { padding: 9px 0; border-bottom: 1px solid var(--xett); break-inside: avoid; }
-.qurasdir { width: 100%; margin-bottom: 12px; background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .45); } .addim { padding-left: 24px; margin: 10px 0 14px; } .addim li { padding: 6px 0; }
+.qurasdir { width: 100%; margin-bottom: 12px; background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .45); }
 /* Yazışmanın öz smaylikləri */
-#yazpanel.icinde.smacik { height: 480px; scroll-margin-bottom: 90px; } .sahibdir #yazpanel.icinde.smacik { scroll-margin-bottom: 176px; } #yazpanel.smacik ul { flex: 1 1 90px; }
+#yazpanel.icinde.smacik { height: 480px; } #yazpanel.icinde { scroll-margin-bottom: 90px; } .sahibdir #yazpanel.icinde { scroll-margin-bottom: 176px; } #yazpanel.smacik ul { flex: 1 1 90px; }
 .smac { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; } .smac svg { width: 42px; height: 42px; } .smac[aria-expanded=true] { background: #e6eeee; }
 #smpanel { flex: none; height: 262px; display: flex; flex-direction: column; border-top: 1px solid var(--xett); margin-bottom: 8px; }
 .smtab { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px 0; } .smtab button { height: 46px; border-radius: 12px; display: grid; place-items: center; } .smtab svg { width: 38px; height: 38px; } .smtab [aria-selected=true] { background: #ffe9b0; }
 .smler { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); align-content: start; gap: 4px; }
 .smler button { padding: 6px 2px; border-radius: 12px; display: grid; justify-items: center; align-content: start; gap: 2px; } .smler button:active { background: #e6eeee; } .smler svg { width: 76px; height: 77px; } .smler span { font-size: 12px; line-height: 1.25; text-align: center; }
 #yazpanel li.sm { background: none; padding: 2px 4px; text-align: center; } #yazpanel li.sm b { text-align: left; } #yazpanel li.sm svg { display: block; width: 112px; height: 114px; margin: 0 auto; } #yazpanel li.sm span { font-size: 13px; font-weight: 700; color: var(--yazi); }
-#yazpanel li.sm:last-child svg { animation: smgel .5s ease-out; transform-origin: 50% 90%; }
+#yazpanel li.sm.gelen svg { animation: smgel .5s ease-out; transform-origin: 50% 90%; }
 @keyframes smgel { 0% { transform: scale(.3) rotate(-14deg); } 60% { transform: scale(1.12) rotate(6deg); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { #yazpanel li.sm:last-child svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #yazpanel li.sm.gelen svg { animation: none; } }
 .sonotaq p { margin-bottom: 12px; overflow-wrap: anywhere; } .sonotaq p b { font-size: 22px; letter-spacing: .08em; margin-right: 8px; } .sonotaq p span { color: var(--sakit); }
