@@ -153,7 +153,7 @@ window.OTAQ_QUR = function (d) {
       if (R.veren === 'oyuncu') { R.dc = { nov, t: '', oz: true, no: Date.now() }; R.hal = 'dc'; E.dcSon = 0; return yay(); }
       const hv = d.cesaretHovuz(nov);
       if (!hv.length) { d.cesaretHovuz(nov, true).forEach((x) => d.islenen().delete(x.a)); return emr(id, a, v, kart); }
-      const x = hv[tesaduf(hv.length)]; d.islenen().add(x.a); yaz(); R.dc = { nov, t: x.t, no: Date.now() }; R.hal = 'dc'; E.dcSon = 0;
+      const x = hv[tesaduf(hv.length)]; d.islenen().add(x.a); yaz(); R.dc = { nov, t: window.CESARET_METN(x.t, R.oy.filter((y) => y.on && y.id !== R.carx.id).map((y) => y.ad)), no: Date.now() }; R.hal = 'dc'; E.dcSon = 0;
     }
     else if (a === 'dcyaz' && R.hal === 'dc' && R.dc.oz && !R.dc.t && id !== R.carx.id) { // sualı oyunçulardan biri yazdı
       const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200); if (!t) return;

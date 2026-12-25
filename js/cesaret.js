@@ -1,8 +1,181 @@
-/* «Doğru, yoxsa cəsarət» — hər sətir bir sual / tapşırıq. */
+/* «Doğru, yoxsa cəsarət» — hər sətir bir sual / tapşırıq.
+   {o} yerinə başqa bir oyunçunun adı düşür (ona görə yalnız şəkilçisiz: «{o} ilə», «{o} üçün»). */
 (function (g) {
   const s = (t) => t.trim().split('\n').map((x) => x.trim()).filter(Boolean);
   g.CESARET = {
     dogru: s(`
+      Qonşunun toyundan gələn musiqiyə mətbəxdə oynamısan? Kim gördü?
+      Hansı sadə işi YouTube-a baxa-baxa edib daha da korlamısan?
+      Kiməsə yol göstərəndə bilmədiyini demək əvəzinə hara göndərmisən?
+      Ayağına dəyən stulla necə söhbət edirsən? Senzura ilə de.
+      Anan zəng edəndə səsin neçə yaş kiçilir? İndi göstər.
+      Evdə «mən yemirəm» deyib sonra qazanın dibini kim sıyırıb?
+      Kreditlə aldığın ən mənasız şey nədir?
+      Toyda pul salanda zərfin içinə az qoyub adını yazmamısan?
+      Qonaq gedəndə qapıda ən uzun neçə dəqiqə söhbət etmisən?
+      Taksi sürücüsünə uydurduğun ən qəribə peşə hansı olub?
+      Dolma, plov, kabab: birini ömürlük itirməlisən. Hansını və kim ağlayacaq?
+      Heç yad adamın toyuna girib yemək yemisənmi? Bəy tərəfdən idin, yoxsa gəlin?
+      Zəng gələndə telefona baxıb özü sönənə qədər gözləyirsən? Axırıncı kimi belə gözlədin?
+      Ən son kimin statusuna baxıb «buna bax!» demisən?
+      Sevgilinə və ya dostuna yazdığın mesajı ananın telefonuna göndərmisən?
+      Hesabı ödəmək istəyirmiş kimi əlini cibinə neçə saniyə gec salırsan?
+      Fotonu paylaşandan sonra bəyənmələri neçə dəqiqədən bir yoxlayırsan?
+      Kimin adını telefonunda elə yazmısan ki, özü görsə inciyər?
+      Dişini çəkdirməkdən qorxub həkimdən qaçmısan?
+      Plovun qazmağı üçün ailədə kiminlə müharibə aparırsan?
+      Heç toyuqdan, qazdan və ya xoruzdan qaçmısan? Kim qalib gəldi?
+      Evdən zibili atmağa çıxıb zibillə birlikdə işə getmisən?
+      Pijamada küçəyə çıxmağının ən uzaq məsafəsi neçə metrdir?
+      Kiminsə pişiyinə salam verib sahibinə salam verməyi unutmusan?
+      Ən son nə vaxt öz atdığın addımdan büdrəyib yerə günahkar kimi baxmısan?
+      Duşda uydurduğun ən ağıllı cavab nə olub və kimə lazım idi?
+      Bir manat üçün kiminləsə nə qədər mübahisə etmisən?
+      Yeni ayaqqabı ayağını sıxanda «rahatdır» deyib neçə saat əzab çəkmisən?
+      Qohumların arasında adını heç vaxt yadda saxlaya bilmədiyin kimdir?
+      Hansı yeməyi bişirəndə qonşular pəncərəni bağlayır?
+      Dostunla göz-gözə gəlib gülməmək üçün nə düşünürsən?
+      Hansı mahnı çalanda ayaqların səndən icazə almadan oynayır?
+      Uşaq vaxtı evdən qaçmaq qərarına gəlib hara qədər gedib çıxmısan?
+      Televizora baxa-baxa futbolçuya məsləhət verirsən? Səni eşidirmi?
+      Əl yazını özün oxuya bilməyəndə nə edirsən?
+      Evdə pulta görə aparılan ən böyük savaş necə bitib?
+      Mağazada endirimdən aldığın və hələ də etiketi üstündə qalan nədir?
+      Nahar vaxtı «bir tikə dadım» deyib kimin boşqabını boşaltmısan?
+      Heç güzgüdə özünə göz vurmusan? Güzgü nə cavab verdi?
+      Xəstə olanda neçə dərəcə hərarətdə vəsiyyət yazmağa başlayırsan?
+      Özün yıxılanda, yoxsa telefonun yerə düşəndə daha çox qışqırırsan?
+      Görüşə gedəndə evdən gizlicə neçə dəfə ətir vurmusan? Taksiçi pəncərəni açdımı?
+      Tostda «çox danışmayacağam» deyib neçə dəqiqə danışmısan?
+      Yalandan ağlamağı bacarırsan? On saniyən var, sübut et.
+      Ən son kimdən qisas almısan, özü də xırda-xırda?
+      «Mən acmamışam» deyəndən neçə dəqiqə sonra yemisən?
+      Heç kimsə görmədən tortun kremini barmaqla götürmüsən? İzini necə itirdin?
+      Saç düzümünü hansı məşhura oxşatmaq istəyib kimə oxşamısan?
+      Nərddə uduzanda zərləri günahlandırırsan, yoxsa stolu?
+      Bir gecəlik qonşunun Wi-Fi şifrəsini necə ələ keçirərdin?
+      Adın başqa olsaydı, hansı ad sənə heç yaraşmazdı? Hamı bir dəfə çağırsın.
+      Hansı yaşa qədər qaranlıqdan qorxmusan? Düzünü de, dünən sayılır.
+      Uşaq vaxtı kimi «böyüyəndə səninlə evlənəcəyəm» deyib aldatmısan?
+      Özün haqqında uydurduğun ən qəhrəman əhvalat hansıdır?
+      Səhər işə, dərsə getməmək üçün hava haqqında yalan demisən?
+      Kimin bişirdiyi çay sənə su dadı verir?
+      Hansı əşyanı itirmisən, üç gün axtarmısan və əlində tapmısan?
+      İtə, pişiyə və ya balığa verdiyin ən gülünc ad nə olub?
+      Heç eskalatorda, fırlanan qapıda və ya turniketdə ilişmisən? Kim xilas etdi?
+      İdmana başladığın gün neçənci dəqiqədə peşman oldun?
+      Kassada «paket lazımdır?» deyəndə iyirmi əşyanı qucağında aparmısan?
+      Uşaqlıqda oğurladığın ən dadlı meyvə hansı ağacdan olub?
+      Qrup şəklində yalnız özünə baxıb «əla çıxıb» demisən? Qalanların gözü açıq idimi?
+      Hansı sualın cavabını bilmirsən, amma «əlbəttə bilirəm» deyirsən?
+      Müəllimin «kim cavab verər?» deyəndə gözünü hara gizlədirdin? Göstər.
+      Birinin yaşını səhv təxmin edib onu incitmisən? Neçə yaş artıq dedin?
+      Səhər yuxudan duranda saçınla kimə oxşayırsan?
+      Bərabər bölünmüş hesabda yalnız çay içib steyk pulu ödəmisən?
+      Hansı qohumun gələndə telefonunu, konfetini və özünü gizlədirsən?
+      Ən uzun neçə müddət WhatsApp-da mesajı oxumadığını göstərmisən, amma oxumusan?
+      Hansı yeməyi yeyəndə mütləq üstünə tökürsən? Üstündəki ləkə nədəndir?
+      Lətifə danışanda axırını unudub nə uydurmusan?
+      Uşaq oyun meydançasında sürüşkəndə ilişmisən? Neçə yaşında?
+      Ən çox nəyi «axırıncı dəfədir» deyib yenə etmisən?
+      Yad adamın alış səbətini öz səbətin bilib aparmısan? İçində nə var idi?
+      Səsini diktofonda eşidəndə özün haqqında nə düşünürsən?
+      Bir gün buradakıların hamısının telefon parolu sənə açılsa, kimdən başlayardın?
+      Hansı reklamdakı adama inanıb telefonla sifariş vermisən?
+      Sənə görə buradakılardan kim zəngli saatla yox, yemək iyi ilə oyanır?
+      Kimin çəkdiyi şəkildə həmişə başın və ya ayağın kəsilir?
+      Buradakılardan kim maşında yatsa, onu evə qədər oyatmazdın?
+      Bu otaqda kim çay süfrəsində ən çox konfet yeyib kağızını başqasının qabağına qoyur?
+      Buradakılardan kim restoranda bir saat menyuya baxıb yenə eyni şeyi sifariş verir?
+      Kim buradakılardan «on dəqiqəyə çatıram» deyəndə hələ yataqdadır?
+      Buradakılardan kim yeddi nəfərlik sirri yeddi dəqiqəyə yayar?
+      Bu otaqda kim borcunu unudur, sən unutmursan? Rəqəmi də de.
+      Buradakılardan kim film boyu «bu kimdir, indi nə olacaq?» deyə soruşur?
+      Kim buradakılardan qorxulu filmə baxanda əslində yastığa baxır?
+      Hansınız selfi çəkəndə ən çox vaxt itirir? Barmaqla göstər.
+      Buradakılardan kimi toyda sağlıq deməyə buraxmaq təhlükəlidir?
+      Kim buradakılardan pişiklə danışır və cavab gözləyir?
+      Buradakılardan kiminlə mebel yığsan, axırda üç vint artıq qalar və dost azalar?
+      Səni on manata hansı biabırçı işə razı salmaq olar? Bəs yüz manata?
+      Bir ay yalnız soğan yeyirsən, yoxsa bir ay yalnız pıçıltı ilə danışırsan?
+      Hər dəfə güləndə at kimi kişnəyirsən, yoxsa hər asqıranda bir addım geri tullanırsan?
+      Ayaqlarının yerinə əl, yoxsa əllərinin yerinə ayaq? Kababı necə yeyəcəksən?
+      Ömürlük toy musiqisi ilə yeriyirsən, yoxsa ömürlük xoruz səsi ilə danışırsan?
+      Hamı fikrini eşitsin, yoxsa hamı axtarış tarixçəni görsün? Niyə belə tez seçdin?
+      Qaynanan ilə bir ay kosmosda, yoxsa bir həftə liftdə? Hələ yoxdursa, xəyal et.
+      Bütün paltarların bir ölçü kiçik, yoxsa bütün ayaqqabıların iki ölçü böyük?
+      Hər gün saat üçdə hönkür-hönkür ağlayırsan, yoxsa hər iclasda qəhqəhə çəkirsən?
+      Barmaqların kolbasa, yoxsa saçın makaron? Hansını birinci yeyərdin?
+      Bir günlük prezident olsan, ilk hansı axmaq qanunu verərdin?
+      Sənin adına küçə versələr, o küçədə nə satılardı?
+      Muzeydə mumdan heykəlin olsa, hansı pozada dayanardı? Göstər.
+      Yadplanetlilər səni aparsa, neçə saatdan sonra geri qaytararlar və niyə?
+      Sənin üçün hazırlanan təlimatın birinci bəndi nə olardı: «Diqqət!..»
+      Qulluqçu robotun olsa, onun ilk istefa səbəbi nə olardı?
+      Oğru evinə girsə, onu ən çox nə məyus edərdi?
+      Telefonun danışa bilsəydi, sənin haqqında polisə nə deyərdi?
+      Yastığın kitab yazsaydı, adı nə olardı?
+      Soyuducun səni müzakirəyə çağırsa, ilk şikayəti nə olardı?
+      Corabların həmkarlar ittifaqı qursa, səndən nə tələb edərdilər?
+      Səni sirkə götürsələr, hansı nömrə ilə çıxış edərdin?
+      Bir kəlmə ilə hamını evdən qova bilsən, o kəlmə nə olardı?
+      Gələcəkdən gələn nəvən səndən nə üçün hesab istəyər?
+      Sənin qəbul etdiyin qonaqlıqda qonaqlar neçənci dəqiqədə pizza sifariş verər?
+      Yarışma olsa, hansı mənasız işdə dünya çempionu olardın?
+      Sənin haqqında lətifə danışılsa, o nə ilə başlayar? İndi uydur.
+      İtmiş adam elanında özünü necə təsvir edərdin?
+      Bir heyvanın ağlını götürə bilsən, hansını alardın və kimə bağışlayardın?
+      Sənin gülüşünü bir əşyanın səsi ilə müqayisə et. Hamı razıdırmı?
+      Zalım padşah olsan, soğan doğrayanda ağlayanlara nə cəza verərdin?
+      Növbəti həyatda hansı mətbəx əşyası olmaq istərdin? Səbəbini ciddi üzlə de.
+      Hansı süni təbəssümün var: şəkil üçün, müdir üçün, qaynana üçün? Üçünü də göstər.
+      Qorxanda çıxardığın səsi indi çıxar. Yenə. Kim gülmədi?
+      Sevdiyin adamı görəndə ağlın hara gedir, ayaqların hara gedir?
+      Ən romantik cəhdin necə komediyaya çevrilib?
+      İlk qazandığın pulu hansı mənasız şeyə xərcləmisən?
+      Birinə «səni görən kimi tanıdım» deyib başqasını qucaqlamısan?
+      Marşrutda «saxla!» deməyə utanıb neçə dayanacaq artıq getmisən?
+      Uşaqlıqda hansı həşəratı ev heyvanı kimi saxlamısan? Adı nə idi?
+      Nənən səni qonşuya necə tərifləyir, əslində isə necəsən?
+      Kiminsə evində ayaqqabını çıxaranda corabındakı deşiyi necə gizlətmisən?
+      Çörək almağa gedib çörəkdən başqa hər şey alıb gəlmisən?
+      Mikrodalğalı sobanı bitməyə bir saniyə qalmış dayandırırsan? Özünü qəhrəman sayırsan?
+      Hansı yemək şəklini paylaşmısan, amma özün bişirməmisən?
+      Ən son hansı mövzuda balaca uşaqla ciddi-ciddi mübahisə etmisən?
+      Bağlamanı açanda təlimatı atıb sonra zibildən çıxarmısan?
+      Bir dəfə də olsa «kamera açıq imiş» faciəsi yaşamısan? Nə görünürdü?
+      Mikrofonun açıq qaldığını biləndə artıq nə demişdin?
+      Səni ciddi adam sanıb ən çox kim aldanıb?
+      Özündən razı olduğun, amma heç kimin fikir vermədiyi istedadın hansıdır?
+      Kiminsə yazdığı uzun mesaja yalnız «ok» yazıb rahat yatmısan?
+      Qonaqlıqda düşmüş tikəni ayağınla divanın altına itələmisən?
+      Hansı dadsız şeyi «sağlamdır» deyə özünə sevdirməyə çalışmısan?
+      İndiyə qədər eşitdiyin ən pis iltifat nə olub?
+      Ən son nə vaxt boş yerə gülüb səbəbini deyə bilməmisən?
+      {o} ilə boş adaya düşsən, üçüncü gün aranızda nə baş verər?
+      {o} haqqında ilk fikrin nə olub? İndi dəyişibmi, yoxsa pisləşib?
+      {o} üçün evlilik elanı yaz: üç üstün cəhət, bir gizli qüsur.
+      {o} sənin həkimin olsa, birinci sualın nə olardı?
+      {o} hansı heyvana oxşayır? Sübut da gətir.
+      {o} məşhur olsa, jurnalistlərə hansı sirrini satardın? Əslini demə, uydur.
+      {o} ilə yerini bir günlük dəyişsən, axşama nə sağ qalmazdı?
+      {o} sənə min manat borclu qalsa, geri almaq planın nə olardı?
+      {o} prezident olsa, ölkədə birinci nə bahalaşar?
+      {o} səni kinoya aparsa, hansı filmin yarısında yatar?
+      {o} haqqında film çəkilsə, janrı nə olardı və axırda kim sağ qalardı?
+      {o} restoran açsa, menyuda nə olardı və sən ora girərdinmi?
+      {o} ilə uzun yola çıxsan, neçənci kilometrdə maşından düşərdin?
+      {o} gizli agent olsa, onu nə ələ verər?
+      {o} sənin müəllimin olsa, dərsdən necə qaçardın?
+      {o} üçün hansı yeni vəzifə uydurardın ki, həm vacib səslənsin, həm heç nə etməsin?
+      {o} səhər yuxudan necə durur? Bilmirsənsə də, göstər.
+      {o} ilə bank yarsan, sizi neçə dəqiqəyə tutarlar və kimin ucbatından?
+      {o} üçün ən uyğun mahnı hansıdır? Bir sətir oxu.
+      {o} telefonunu unudub getsə, birinci hansı şəkli çəkib ona saxlayardın?
+      {o} nağıl qəhrəmanı olsa: şahzadə, div, yoxsa danışan eşşək? İzah et.
+      {o} sənə hansı hədiyyəni versə, dostluğunuz bitər?
+      {o} və sən ata-ana olsanız, uşaq kimdən qaçar?
+      {o} xəbərlərə düşsə, başlıq nə olardı?
       Tualetdə telefonla ən uzun neçə dəqiqə oturmusan? Orada nə edirdin?
       Axırıncı dəfə kimə yalan demisən? Nə idi?
       Buradakılardan kim zombi olsa, birinci onu qurban verərdin?
@@ -66,7 +239,6 @@
       Ən qısa pəhrizin neçə saat çəkib? Onu nə pozub?
       Dəvət olunduğun yerə getməmək üçün uydurduğun ən yaxşı səbəb nədir?
       Bu otaqda kim daha çox xoruldayır? Necə bilirsən?
-      Hansı məhsulun reklamına aldanıb peşman olmusan?
       Əgər həyatın film olsaydı, adı nə olardı və səni kim oynayardı?
       Birinci sevgin üçün etdiyin ən gülünc hərəkət nə olub?
       Səsli mesajını göndərməzdən əvvəl neçə dəfə yenidən yazırsan?
@@ -151,10 +323,8 @@
       Bir düymə ilə buradakı birinin səsini söndürə bilsən, kimi seçərdin?
       Hansı işi «sabah edərəm» deyib ən uzun müddət uzatmısan?
       Birinin evində nəyi sındırıb yerini dəyişərək gizlətmisən?
-      Ən son kimə qısqanclıqdan «mənə maraqlı deyil» demisən?
       Rəqs edən zaman özünü necə təsəvvür edirsən, əslində necə görünürsən?
       Şəklini neçə filtrdən keçirəndən sonra «filtrsiz» yazmısan?
-      Yağışda çətiri olub açmayan, yoxsa çətirsiz qaçan adamsan? Niyə?
       Heç öz zarafatına hamıdan çox gülmüsənmi? Zarafatı danış.
       Hansı məktəb ləqəbini unutdurmağa çalışırsan?
       Buradakılardan kimin paroluna ən asan çatmaq olar? Nə olardı?
@@ -162,17 +332,13 @@
       Restoranda sifarişin səhv gələndə deyirsən, yoxsa sakitcə yeyirsən?
       Ən uzun neçə gün eyni şalvarı geyinmisən?
       Şəkil çəkiləndə qarnını içəri çəkirsənmi? İndi çək, görək.
-      Hansı qeyri-adi hobbini gizlədirsən?
       Sənə tapşırılan gülün və ya balığın axırı necə olub?
       Telefonla danışa-danışa telefonunu axtarmısanmı?
       Bir gün buradakı biri ilə yerini dəyişsən, kimi seçərdin və ilk nə edərdin?
       Hədiyyəni bəyənməyəndə üzün hansı şəkli alır? Göstər.
-      Ən qorxulu müəllimin kim idi və səni bu gün də qorxudurmu?
       Dostunun borcunu xatırlatmaq üçün hansı incə işarələri vermisən?
-      Qar topu, su, yoxsa yastıq döyüşü: hansında buradakıların hamısını udarsan?
       Güzgüdə dişinin arasında göyərti görəndə neçə nəfərlə danışmış olmusan?
       Ən gülməli qorxudulduğun an hansıdır? Necə qışqırdın?
-      Özünə məktub yazsan, ilk cümlədə özünü nəyə görə danlayardın?
       Hansı məişət cihazı ilə mübahisə edirsən?
       Buradakılar bir ailə olsa, kim ata, kim ana, kim ərköyün uşaq olar?
       Kiminsə doğum gününü unudub necə vəziyyətdən çıxmısan?
@@ -182,16 +348,13 @@
       Ən çox kimin yanında özünü ağıllı göstərməyə çalışırsan?
       İngiliscə mahnını sözlərini bilmədən necə oxuyursan? Nümunə göstər.
       Dönərçi səni görəndə sifarişini soruşmadan hazırlayırmı?
-      Hansı serialı baxmadığın halda baxmış kimi danışmısan?
       Hamamda su birdən soyuyanda hansı sözləri deyirsən? Senzura ilə.
       Dostların sənə qarşı birləşsə, birinci kim satılar?
       Şəhərdə neçə nəfərdən gizlənmək üçün yolun o biri tərəfinə keçmisən?
       Yastığının altında, yatağının yanında nə saxlayırsan?
       Heç manikenə «bağışlayın» demisənmi?
       Ən son hansı videoya baxa-baxa gecənin üçünü etmisən?
-      Əmin olmadığın halda mütəxəssis kimi hansı mövzuda danışırsan?
       Buradakılardan hansı reallıq şousuna düşsə, birinci gün evə qaytarılar?
-      Hansı mövsümdə daha tənbəlsən və bunu kim ödəyir?
       Birinin danışdığı əhvalatı özünün başına gəlib kimi danışmısanmı?
       Sınaq otağında paltardan çıxa bilməyib ilişmisənmi?
       Tort kəsiləndə hansı tikəni gözünlə əvvəlcədən seçirsən?
@@ -205,15 +368,12 @@
       Valideynin telefonuna baxsa, ilk olaraq hansı proqramı silərdin?
       Öz xoruldamağına oyanmısanmı?
       Dünyanın sonuna bir saat qalıb: kimə zəng edirsən, nə yeyirsən?
-      Kiminsə saçını və ya geyimini tərifləyib içindən «Allah saxlasın» demisən?
       Tədbirdə yemək masasının yanında neçə dəqiqə «təsadüfən» durursan?
-      Ən qəribə allergiyan və ya «yemirəm» siyahın nədir?
       Hansı yalanı elə çox demisən ki, artıq özün də inanırsan?
       Buradakılardan kimin toyunda ən çox rəqs edərsən, kiminkində yalnız yeyərsən?
       Cizgi filmi personajlarından hansına uşaqlıqda aşiq olmusan?
       Evdəki hansı iş üçün «bacarmıram» deyib canını qurtarırsan?
       Nə vaxtsa kimisə səhvən ana, ata və ya müəllim deyə çağırmısanmı?
-      Telefonunu bir gün itirsən, ən çox nə üçün darıxarsan: insanlar, yoxsa oyunlar?
       Hansı geyimini hamı atmaq istəyir, sən isə müdafiə edirsən?
       Çayı nəlbəkidən içəndə nə qədər səs çıxarırsan? Nümayiş etdir.
       Gülmək olmayan yerdə səni gülmək tutubmu? Harada idi?
@@ -221,16 +381,11 @@
       Özünə nə vaxt «mən dahiyəm» demisən və beş dəqiqə sonra peşman olmusan?
       Ən pis hədiyyəni kimdən almısan? Buradadırsa, gözünün içinə baxıb de.
       İş və ya dərs yerində özünü məşğul göstərmək üçün nə edirsən?
-      Sirr saxlamaq bacarığına ondan neçə verərsən? Son açdığın sirr nə idi?
       Yemək bişirəndə ən böyük fəlakətin nə olub? Yanğınsöndürən gəldimi?
       Hansı bacarığın var ki, həyatda heç bir işə yaramır? Göstər.
       Pəncərədən qonşulara baxıb onlar haqqında nə nağıl uydurmusan?
-      Bir ay ərzində yalnız bir mahnı dinləsən, hansı olardı?
       Kiminsə telefonundan özünə tərif mesajı yazmısanmı?
       Ayaqqabını hansı biabırçı vəziyyətdə çıxarmalı olmusan?
-      Arzuladığın peşəyə keçsən, ilk günü necə korlayarsan?
-      Üzünə qapı bağlananda, yaxud top dəyəndə necə reaksiya vermisən?
-      Kompliment alanda nə edirsən: təşəkkür, inkar, yoxsa qaçış?
       Hansı oyunda uduzanda lövhəni dağıtmısan?
       Buradakılardan kimi yanına alıb yad planetə getsən, planet müharibə elan edər?
       Qulaqcığın batareyası bitəndə dinləyirmiş kimi davam etmisənmi?
@@ -238,12 +393,9 @@
       Səni kitab etsələr, arxa üzündə nə yazılardı?
       Ən böyük mübahisən hansı xırda şeyin üstündə olub?
       Həkimə gedəndə «idman edirəm» cavabın nə dərəcədə düzdür?
-      Qonaq otağındakı hansı əşyaya heç kimin toxunmasına icazə verilmir?
       Ən sürətli qaçdığın an nə vaxt olub və səni nə qovurdu?
       Yeni il və ya bayram gecəsi verdiyin sözlərdən hansını elə həmin həftə pozmusan?
-      Kiminlə barışmaq üçün ən gülməli yolu seçmisən?
       Sənə görə qonşular nəyə görə şikayət edib?
-      Bir həftə telefonunu başqasına versən, kimə verməzdin? Səbəbini açıqla.
       Şəkil çəkdirəndə «hazırsan?» sualına neçə dəfə «bir dəqiqə» deyirsən?
       Uşaqlıqda hansı otu, boyanı və ya təbaşiri dadmısan?
       Paltaryuyan nəyini kiçildib, çəhrayı edib və ya udub?
@@ -253,6 +405,184 @@
       Səhər güzgüyə baxanda ilk sözün nə olur?
       İndi bu otaqdan qaçmağın üçün bir bəhanə uydur. Biz inanaqmı?`),
     cesaret: s(`
+      Bayramda qapıya papaq atan, amma papağı geri qaytarmayan evə düşən uşağı oyna.
+      Gəlin çantası bağışlanan bəy ol: qiyməti gör, gülümsə, içindən ağla.
+      Dostunun yeni saç düzümünü gör. Çox pisdir, amma o səndən cavab gözləyir.
+      Uşaqlıq fotosu çəkdirən körpə ol, fotoqraf da buradakılardan biri olsun.
+      Köhnə lift operatoru kimi hər mərtəbədə nə satıldığını elan et.
+      Danışan tərəzi ol: üstünə çıxan hər kəsə nəzakətli yalan de.
+      Səhər saat altıda matkapla divar deşən qonşunu və oyanan binanı göstər.
+      Yemək çəkilişinə başlayan bloger ol: hamı acdır, sən isə hələ işıq axtarırsan.
+      Videozəngdə ekranı donan adam ol: ən çirkin üzündə qal, səsin isə gəlsin.
+      Pulsuz dequstasiyadan üçüncü dəfə keçib özünü tanınmaz edən adamı göstər.
+      Qarajda «iki dəqiqəlik işdir» deyən ustanı və altı saat sonrasını göstər.
+      Televizor qarşısında yatan, pultu alanda isə «baxıram!» deyib oyanan atanı oyna.
+      Telefonda anana danışırmış kimi niyə evə gec qalacağını izah et. Ana çox əsəbidir.
+      Taksiçi ol: sərnişini gəzdir, həm siyasətdən, həm bibinin oğlundan danış.
+      Toyda pul səpən dayını oyna. Pul yerinə salfet də olar.
+      Bazarda qarpız seç: dinlə, döy, qoxla və satıcı ilə küs.
+      Zurnaçı ol, heç bir alət olmadan. Hamı bir dəqiqə oynasın.
+      «Marşrutda saxla» deməyə utanan adamı oyna, səsin üçüncü dəfədə çıxsın.
+      Ən uzaq əmioğlu kimi hamı ilə öpüşüb görüş, heç kimin adını xatırlama.
+      Səhər yuxudan duran atanı göstər: öskürək, çay, xəbərlər.
+      Meyxana de: qafiyən «soyuducu» olsun, qalanlar «hə, hə» desin.
+      Plov dəmləyən nənə ol, qazmağa toxunanı danla.
+      Qonşu qadın kimi pəncərədən bütün məhləyə xəbər yay.
+      Toyda ən axırda hələ də oynayan adamı göstər: ayaqqabı əlində, qalstuk başında.
+      Kabab manqalının yanında hamıya ağıl verən, amma heç nə etməyən dayını oyna.
+      Qaynana kimi evə gir, barmağınla toz yoxla və hökmünü çıxar.
+      Televizor pultunu itirən atanı oyna, sonda pult əlində çıxsın.
+      Eşşək ol, amma çox ağıllı eşşək. Hamıya məsləhət ver, axırda anqır.
+      Üzünə baxanda hamının güldüyü bir üz tap və 15 saniyə saxla.
+      Üç dodaq bükməsi, iki göz qırpması və bir qaşla sevgini elan et.
+      Burnunu tutub himn kimi təntənəli bir uşaq mahnısı oxu.
+      Dişini göstərmədən gül, danış və kiməsə iltifat et.
+      Hər iki əlini cibinə qoy və çiyinlərinlə ləzginka oyna.
+      Oturduğun yerdə yalnız ayaqlarınla rəqs et, üzün pasport şəklindəki kimi ciddi qalsın.
+      Bir dəqiqə yalnız qulağına çatan sözün son hecasını təkrarla.
+      Növbən gələnə qədər hər gülənə barmaq silkələyib «ayıbdır!» de.
+      Növbən gələnə qədər hər cümlənin sonuna «nənəm canı» əlavə et.
+      Növbəti iki turda yalnız pıçıltı ilə danış, sanki yatan pələngin yanındasan.
+      Növbən gələnə qədər stulda tərsinə otur və bunu normal say.
+      Növbən gələnə qədər çayı, suyu iki əllə, kral qədəhi kimi iç.
+      Bir tur boyunca səninlə danışana əvvəl hərbi salam ver.
+      Sağ əlin sol əlini tanımır. Onları tanış et, sonra dava etsinlər.
+      Dirsəklərinlə alqışla, dizlərinlə salam ver, başınla «hə» de, ağzınla «yox».
+      Yerə uzanıb tavada qızaran sosiska kimi üç dəfə yuvarlan.
+      Divanı batan gəmi say, özünü qurtar, əvvəlcə isə yeməyi.
+      Qapını döy, içəri gir və «pizza sifariş vermişdiniz?» deyib pulunu tələb et.
+      Yanındakının saçını hörən məşhur bərbər ol, toxunmadan, amma çox danışaraq.
+      Yastığı körpə say: qazını çıxar, altını dəyiş, axırda ona bənzəyən adamı tap.
+      Telefonsuz selfi çək: on poza, hərəsində başqa üz.
+      Zəncirvari asqırıq tutan, axırda asqıra bilməyən adamı oyna.
+      Qulağına milçək girən dirijor kimi orkestri idarə et.
+      Maşında yatan sərnişini göstər: başın düşsün, qalxsın, axırda yad adamın çiynində qalsın.
+      Diş həkimindən çıxmısan, ağzın keyləşib. Telefonla ciddi iş danışığı apar.
+      Dar şalvarı geyinməyə çalışan adamı göstər. Şalvar qalib gəlsin.
+      Qaynar çaydan ağzı yanan, amma bunu gizlədən adamı oyna. Gözlərin yaşarsın.
+      Soğan doğrayan aşpaz ol və ağlaya-ağlaya sevgi hekayəni danış.
+      Yuxuda danışan adam kimi buradakı birinin «sirrini» aç. Sirr uydurma olsun.
+      Şaxtada donmuş toyuq ol: dimdiyin titrəsin, amma yenə qaqqılda.
+      İki addım irəli, bir addım geri get və bunu yeni idman növü kimi təqdim et.
+      Uşaq bağçasında tərbiyəçi ol, buradakılar isə yatmaq istəməyən uşaqlardır.
+      Kosmosda mətbəx: uçan küftələri ağzınla tut.
+      Dələduz falçı ol: kiminsə stəkanına bax və dəhşətli dərəcədə xırda bir bədbəxtlik de.
+      Kök salmış kartof ol. Səni yerdən çıxarmaq istəyəndə müqavimət göstər.
+      Çox acmış xoruz ol və ən yaxın adamın düyməsini dən bil.
+      Yaş xalçada sürüşən, amma hamıya «bilərəkdən etdim» deyən adamı göstər.
+      Məktəb müdiri kimi hamını divarın yanına düz və saqqız axtar.
+      Aptekdə utandığın dərmanı pıçıltı ilə istə. Aptekçi isə qışqıraraq təkrarlasın.
+      İclasda mədən quruldayan adamı oyna. Səsi öskürəklə gizlət.
+      Səhv otağa girib çıxmağa utanan və iclasda sona qədər oturan adamı göstər.
+      Rus dilini, ingiliscəni və türkcəni qarışdırıb turistə yol göstər.
+      Növbən bitənə qədər çox ağıllı professor kimi danış, amma heç nə bilmə.
+      Mübahisə et: sən həm ərsən, həm arvad, mövzu isə açıq qalan işıqdır.
+      Uşağının bütün qiymətlərini əla bilən, birdən gündəliyi açan valideyni oyna.
+      Dondurman yerə düşdü. Onunla vidalaşma mərasimi keçir.
+      Ayağı keyimiş adam kimi dur, yeri və heç nə olmamış kimi davran.
+      Mağaza bağlanır, sən isə qapıdasan. Satıcıya yalvar, onu inandır, axırda ağla.
+      Məşhur aşpaz kimi görünməz omlet bişir. Tava alışsın.
+      Ağzınla baraban, burnunla gitara, əlinlə sintezator ol: tək adamlıq qrup.
+      Görünməz hündür daban geyin və daş döşəmədə yeri.
+      Görünməz ata min, amma at tənbəldir. Onu razı sal.
+      Pişik olduğunu yenicə öyrənmisən. Yaxınlarına xəbər ver.
+      Xoruzla toyuğun ailə davasını oyna: xoruz səhər yenə gec banlayıb.
+      Balıq ol: hər üç saniyədən bir hər şeyi unut və yenidən tanış ol.
+      Kirpi ol və kimisə qucaqlamağa icazə istə.
+      Dəvəquşu ol: qorxulu xəbər eşit və başını yastığın altına sox.
+      Otağın o başına xərçəng kimi yan-yan get və kimsə yolu kəssə, qısqaclarını göstər.
+      Tənbəl aslan ol: ov səndən on addım o yandadır, çağır ki, özü gəlsin.
+      Arı ol: çiçək axtar, tapmayanda ən ətirli adamı seç.
+      Leylək ol, bir ayaq üstündə dur və kiməsə körpə gətirdiyini xəbər ver.
+      Ördək ailəsi qur: üç nəfər arxanca düz düzülsün, otağı gəzin.
+      Yorğanını heç kimə verməyən ayı ol, kimsə səni oyatmağa çalışsın.
+      Mumiya ol: oyan, sarğını it, sonra telefonuna şəbəkə axtar.
+      Drakula diş həkiminə gəlib. İkisini də sən oyna.
+      Kloun ol, amma bu gün heç əhvalın yoxdur. Buna baxmayaraq çıxış et.
+      Pis dublyaj olunmuş filmi göstər: ağzın bir şey desin, səsin beş saniyə gec gəlsin.
+      Türk serialında maşının altından çıxan qəhrəman ol: yaddaşını itirmisən, amma sevgini yox.
+      Hind filmində on nəfəri bir yumruqla yıx, sonra mahnı oxu.
+      Kovboy ol: silahın banandır, atın stul, düşmənin isə solundakı.
+      Aksiyon qəhrəmanı kimi arxana baxmadan partlayışdan uzaqlaş, sonra ora qayıt, açar qalıb.
+      Futbolçu müsahibəsi ver: «komanda oynadı, üç xal vacibdir», amma mövzu şorba olsun.
+      Hakim ol və kiməsə çox gülməyə görə qırmızı vərəqə göstər. O etiraz etsin.
+      Şahmat oynayan boksçu ol: gediş et, sonra rəqibi yumruqla hədələ.
+      Üzgüçü ol, hovuz isə xalçadır. Bir hovuz üz və medalını al.
+      Divanın qırağından tutan alpinist kimi evə son sözünü çatdır.
+      Gimnast kimi üç gülünc hərəkət et, hamı barmaqla bal göstərsin.
+      Uzaq məsafəyə tullanma: qaçış böyük, tullanış beş santimetr, sevinc isə dünya rekordu kimi.
+      Kağız parçasını saqqal, bığ və ya qaş kimi istifadə edib vacib elan ver.
+      Kiminsə eynəyini tax və yaşını artır. Eynək yoxdursa, barmaqlarından düzəlt.
+      Qaşığı burnunda saxlamağa çalış. Düşəndə qaşığı danla.
+      Bir əlinlə başını döyəclə, o birisi ilə qarnını dairəvi ov. Sonra əlləri dəyiş.
+      Dizlərini bir-birinə yapışdır və otaqda gəz, arada məktubu poçta çatdır.
+      Barmaqlarınla burnunun ucunu tutub on saniyə fil səsi çıxar, sonra düz yeri.
+      Dilini çıxarıb Azərbaycanın üç şəhərinin adını de, qalanlar tapsın.
+      Yanaqlarını şişirt və bu vəziyyətdə uşaqlıq xatirəni danış.
+      Dodağınla və burnunla qələmi bığ kimi saxla və ciddi polis protokolu yaz.
+      Gözlərini yumub öz portretini çək. Hamı şəkildəki adama ad qoysun.
+      Sol əlinlə solundakının portretini çək və onu min dollara satmağa çalış.
+      Ən uzun «alooo» rekordunu qır. Kimsə saniyəni saysın.
+      Nəfəs almadan ən çox yemək adı say. Növbəti oyunçu rekordunu qırsın.
+      Bir nəfəsə «Qara qayada qarğa qaqqıldayır» cümləsini neçə dəfə deyə bilərsən? Say.
+      «Getdim gördüm bir dərədə iki kar, kor, kürkü yırtıq kirpi var» — üç dəfə, hər dəfə daha sürətlə de.
+      Əlifbanın hər beş hərfindən sonra bir dəfə çömbəl. «J»-yə çatsan, istirahət et.
+      Hamı bir ağızdan on saysın, sən isə onları çaşdırmağa çalış.
+      Hamıya üç saniyə sıra ilə bax və kimin birinci güləcəyini tap.
+      Otaqda gizlən, hamı on saniyə gözünü yumsun. Çox pis gizlənməlisən.
+      Üç nəfərə eyni vaxtda xala, dayı və qaynana rolu ver, süfrə söhbətini idarə et.
+      Hamını bir sıraya düz və canlı domino kimi yavaşca «yıx».
+      Hamı ilə birlikdə stadion dalğası düzəlt. Alınmayana qədər dayanma.
+      Qrup şəkli çəkin: hamı ən çirkin üzünü göstərsin, sən rejissorsan.
+      Bu otaqda canlı futbol yayımı apar: top yoxdur, qapıçı isə divandadır.
+      Hamıdan bir söz al və həmin sözlərlə çox acıqlı üzrxahlıq məktubu oxu.
+      Dairə ilə nağıl qurun: hər kəs bir cümlə, sən isə hər dəfə «birdən toyuq gəldi» de.
+      Yanındakı ilə yer dəyiş və iki dəqiqə onun kimi danış, otur, gül.
+      Yanındakı sənə hansı səsi desə, onu telefon zəngi kimi üç dəfə çal.
+      Solundakı üz ifadəsi göstərsin, sən onu iki dəfə şişirt, sonra sağındakı üç dəfə.
+      Sağındakı ilə kürək-kürəyə söykənin, əl işlətmədən yerdən qalxmağa çalışın.
+      Birisi sənin arxanda durub qollarını sənin qolların kimi işlətsin: sən tort bişirirsən.
+      Buradakı üç nəfərin yerişini göstər, hamı kim olduğunu tapsın.
+      Buradakı birinin telefonla danışığını təqlid et. O özünü tanıyana qədər davam et.
+      İki əşyanı danışdır: qaşıq çəngələ elçi gəlib, bıçaq isə atadır.
+      Ayaqqabını körpə pişik kimi əzizlə və ona sahib axtar.
+      Boş stula ən sərt müsahibəni ver, sonra stulu işə götür.
+      Soyuducunun qapısını aç və onun qarşısında «sən məni başa düşmürsən» səhnəsi oyna.
+      Güzgüyə və ya telefonun ekranına baxıb özünə elə tərif de ki, özün də utanasan.
+      Çayın istidir, vaxtın yoxdur, söhbət isə vacibdir. Üçünü də eyni anda göstər.
+      Xəyali yağışda oyna, birdən dayansın, sən isə çətiri indi tap.
+      Yeni telefonunu yerə saldın. Ekranı çevirib baxmazdan əvvəlki on saniyəni göstər.
+      Lift dayanıb, içəridə tək sən və asqırmaq üzrə olan görünməz bir dayı. Oyna.
+      Qonaqlıqda kürsüyə gizli saqqız yapışdırmısan, indi ev sahibi ora əyləşir.
+      Bağ evində ağcaqanadla gecə döyüşünü göstər. Yeganə silahın corabdır.
+      Pəhriz saxlayan adamın gecə mətbəxə getməsini cinayət filmi kimi oyna.
+      Bərbər saçını korlayıb, soruşur: «Bəyəndin?» Üzün bir şey desin, dilin başqa.
+      Hamı «hə» desə, üç dəfə yerində fırlan. Hamı «yox» desə, beş dəfə fırlan.
+      Hamıya qoşulub gülmə: 20 saniyə hamı gülsün, sən isə hesabat oxuyurmuş kimi dur.
+      {o} üçün təntənəli ad günü tostu de. Ad günü olmasa da, hamı alqışlasın.
+      {o} ilə tango oyna. Musiqini qalanlar ağızları ilə çalsın.
+      {o} kimi otur, danış və gül. Özü qiymət versin.
+      {o} haqqında gizli kamera reportajı çək: pıçılda, gizlən, sonda tutul.
+      {o} üçün sevgi serenadası oxu, amma sözləri yalnız yemək adları olsun.
+      {o} ilə bir-birinizin gözünə baxın. Birinci gülən hamıya su gətirsin.
+      {o} ilə pıçıltı ilə mübahisə edin: mövzu axırıncı küftədir.
+      {o} kral olsun, sən təlxək: otuz saniyəyə onu güldür.
+      {o} haqqında üç cümləlik nağıl uydur, axırda o, balqabağa çevrilsin.
+      {o} üçün reklam çək: «Yeni! Endirimdə! Batareyası daxildir!»
+      {o} ilə tarixi barışıq səhnəsi oyna: iyirmi ildir küsülüsünüz, səbəb isə qaşıqdır.
+      {o} sənə bir heyvan desin, sən onun kimi otağı gəz.
+      {o} ilə əl-ələ tutub iki pinqvin kimi mətbəxə gedib qayıdın.
+      {o} üçün gizli əlləşmə uydur: ən azı beş hərəkət olsun, birlikdə göstərin.
+      {o} ilə eyni anda danışıb eyni cümləni deməyə çalışın. Üç cəhdiniz var.
+      {o} haqqında rep de: dörd sətir, sonuncu söz «xiyar» olsun.
+      {o} sənin uşağındır, konsertə çıxır. Zaldan ağlaya-ağlaya fəxr et.
+      {o} üçün görünməz paltar tik: ölçünü götür, geyindir və podiuma çıxar.
+      {o} ilə saat əqrəbi olun: hamı bir vaxt desin, siz onu göstərin.
+      {o} heykəldir, sən göyərçin. Meydandakı günü göstərin.
+      {o} ilə əllərinizi tutmadan stulda oturub «maşın» sürün, döngədə birlikdə əyilin.
+      {o} üçün alqış yığ: hamını ayağa qaldır və səbəbini sonra uydur.
+      {o} nə desə, on saniyə ərzində «bəli, kapitan!» deyib yerinə yetir. Əmrlər ağıllı olsun.
+      {o} ilə yavaşıdılmış yastıq döyüşü keçirin. Zərbə yox, üz ifadəsi vacibdir.
       30 saniyə toyuq kimi gəz, qaqqılda və sonda görünməz yumurta yumurtla.
       Stəkana sevgi elan et. O səni rədd edir, reaksiyanı göstər.
       Sevdiyin mahnının nəqəratını opera müğənnisi kimi oxu.
@@ -313,7 +643,6 @@
       Növbən gələnə qədər özündən üçüncü şəxsdə danış.
       Görünməz itini gəzdir, it isə səni dartıb aparsın.
       Tualet kağızının reklamını dünyanın ən lüks ətri kimi çək.
-      Küləkli havada çətiri tərsinə çevrilən adamı göstər.
       Dedektiv ol və iki dəqiqəyə «axırıncı peçenyeni kim yeyib» işini aç.
       Yoqa müəllimi ol: üç yeni poza uydur, hamı təkrarlasın. Birinin adı «yorğun kartof» olsun.
       Bir dəqiqə boyunca hər suala mahnı oxuyaraq cavab ver.
@@ -353,10 +682,8 @@
       Stol tennisi oyna: top yoxdur, raketka yoxdur, amma sən uduzursan və əsəbləşirsən.
       Xala, nənə və ya qonşu kimi buradakı birini «niyə belə arıqlamısan?» deyə sorğu-suala tut.
       Kiminsə çiynində oturan tutuquşu ol, onun hər sözünü təkrarla.
-      Dörd ayaqlı stul olduğunu təsəvvür et, bir ayağın qısadır.
       Donmuş heykəl ol, qalanlar pozanı seçib üstünə gülməli ad qoysun.
       Əlifbanı sondan əvvələ say, hər səhvdə bir dəfə hoppan.
-      Barmağınla kiminsə kürəyində bir heyvan çək, o tapsın.
       Bütün oyunçuların adını bir cümlədə işlədib qısa nağıl danış.
       Yuxuda gəzən adam kimi otağı dolaş, kimsə səni yavaşca «oyatsın».
       Süpürgə ilə vals oyna. Süpürgə yoxdursa, onu təsəvvür et.
@@ -370,7 +697,6 @@
       Buzxanadan indicə çıxmış donmuş balıq kimi yavaş-yavaş əri.
       Çaydan ol: qayna, fit çal və axırda sön.
       Naviqator səsi ilə yanındakını mətbəxə qədər apar, bir dəfə də «yolu yenidən hesablayıram» de.
-      Kimyaçı kimi iki görünməz mayeni qarışdır, partlayışdan sonrakı üzünü göstər.
       Ağcaqanad ol, kiməsə yaxınlaş və gecə yuxusunu zəhər et.
       Bankomat ol: kimsə «kartını» versin, sən isə pul əvəzinə məsləhət çıxar.
       Sirkdə şirlərə əmr edən ram edici ol, şir isə solundakı oyunçudur.
@@ -389,7 +715,6 @@
       Yanındakı ilə bir-birinizə toxunmadan güləş tutun.
       Diş həkimindən qorxan adam kimi kresloda otur və həkimi fikrindən daşındır.
       Üç nəfəri heykəl kimi düz, muzey bələdçisi ol və əsərin mənasını izah et.
-      Görünməz kəndirin üstündə çətirlə yeri, ortada asqırmaq istə.
       Məşhur bir filmin adını üzünlə və səslə göstər, amma söz işlətmə.
       Dəvə karvanını səhrada apar, birdən dondurma satan görünsün.
       Mikrofonsuz stendap et: mövzu «mənim corablarım».
@@ -399,7 +724,6 @@
       Elə əsnə ki, ən azı bir nəfər də əsnəsin.
       Köhnə traktoru işə sal: üç cəhd alınmasın, dördüncüdə getsin.
       Kiminsə saçında görünməz böcək tap və onu xilas et.
-      Balet rəqqası kimi stoldan bir əşyanı götürüb kiməsə təqdim et.
       Üzünü mümkün qədər çox büz və bu üzlə hamıya «gözəl gün» arzula.
       Bir dəqiqə ərzində oturan hər kəsə yeni ad və peşə ver.
       Zürafə ol: hündür ağacdan yarpaq ye, sonra yerdəki sudan içməyə çalış.
@@ -408,13 +732,11 @@
       Yanındakının diktoru ol: o ağzını açsın, sən onun yerinə danış.
       Telefonunun səsli köməkçisi ol və bütün suallara səhv cavab ver.
       Qutudan çıxan yaylı təlxək ol, kimsə səni qutuya qaytarsın.
-      Əlcəklə pianoda konsert ver: piano stolun kənarıdır, notlar isə küləkdən uçur.
       Zombinin səhər növbəsinə işə getməsini göstər.
       Eskalatora ilk dəfə minən və düşməyə ürək etməyən adamı oyna.
       Şaxta baba kimi hər kəsə görünməz hədiyyə ver, içində nə olduğunu de.
       Milyarder kimi buradakılardan bir qəpik istə və niyə lazım olduğunu izah et.
       Otaqdakı bir əşyaya «ad günün mübarək» mahnısını oxu.
-      Qatardan əl edib vidalaşan adam ol, qatar isə geri qayıtsın.
       On saniyədə on heyvan adı de, hər birinin səsi ilə.
       Boulinq oyna: görünməz topu at, qalan oyunçular isə yıxılan fiqurlar olsun.
       Peşəkar masajçı kimi yastığa masaj et və onun dərdlərini dinlə.
@@ -422,8 +744,6 @@
       Telefon satıcısı kimi köhnə bir qaşığın yeni modelini təqdim et.
       Gözəllik yarışmasında qalib ol: ağla, tacını düzəlt və dünya sülhü dilə.
       Barmağını qapıya sıxıb söyməmək üçün özünü saxlayan adamı göstər.
-      Pantomimaçı kimi görünməz ipi dart, o biri tərəfdə kimsə güclü olsun.
-      Ovçu yox, qaçan dovşan ol: ziqzaq et və yalandan ölü kimi uzan.
       Oturduğun yerdən qalxmadan otaqdakı ən uzaq əşyaya çatmağa çalış.
       Oxuduğun mahnının sözlərini yalnız «la» və «bum» ilə əvəz et, qalanlar tapsın.
       Yarımçıq yüklənən video kimi ilişə-ilişə bir əhvalat danış.
@@ -440,51 +760,36 @@
       Üç dəfə alqış istə, hər dəfə başqa səbəb göstər.
       Alver mərkəzində anasını itirən böyük adamı elan et.
       Sənə verilən ilk əşyanı sakitcə telefon, daraq və gitara kimi işlət.
-      Hərbi parad keç: ayaqların bir taqım, əllərin başqa taqımdır.
       Özünü it sərgisində ən cins it kimi təqdim et, bir nəfər də sahibin olsun.
       Dəniz ulduzu kimi divara yapış və oradan söhbətə qatıl.
       Bir cümləlik dedi-qodunu solundakına pıçılda, dairə boyu gəlsin, sonuncu ucadan desin.
       Hamı musiqi aləti olsun, sən isə dirijor. Bir dəqiqəlik simfoniya ifa edin.
-      Elə gül ki, səni yalnız çiyinlərindən anlamaq olsun, səs çıxmasın.
       Kofe içməmiş müəllim kimi dərsə başla, mövzu «niyə stul stuldur».
-      Barmağınla stolda konki rəqsi göstər və xalları özün elan et.
       Uzun yolda «çatdıq?» deyən uşaq və səbri tükənən sürücünü təkbaşına oyna.
-      Tarixi filmdəki kimi qılıncını çıxar, amma qında sosiska olsun.
       Növbən gələnə qədər ən yaxın adamın katibi ol: ona hər zəngi elan et.
-      Pəncərə silən adamın hündür mərtəbədəki iş gününü göstər.
       Yanındakına görünməz qrim et və nəticəni hamıya təqdim et.
       Tərs dayan və arxanla danış: başını yox, kürəyini jestlərlə tərpət.
       Otaqdakı ən kiçik əşyanı tap və onu muzeyə satmağa çalış.
       Çiyninlə qulağını tutmağa cəhd et, 15 saniyə vaxtın var.
       Tapşırığı eşitməyən qoca kimi davran: hər sözü səhv eşit.
-      Su altında yaşayan təhsil naziri kimi qabarcıqla çıxış et.
       Toyuq, inək və eşşəkdən ibarət xorun hər üç səsini növbə ilə oxu.
-      Donmuş küçədə görüşən iki dostu oyna: çənələr açılmır.
       Bir oyunçunu seç, ona məktub diktə et: «Hörmətli soyuducu…»
       Görünməz tortu kəs, payla və özünə ən böyük tikəni saxladığını gizlət.
-      İlan oynadan ol, ilan isə qurşaq, şarf və ya adaptor naqilidir.
-      Kosmosda çəkisizlikdə çay içməyə çalış.
       Yastıqdan körpə düzəlt, onu yatır və kim səs salsa, «şşş» de.
       Hamıya bir sirr açacağını de, 20 saniyə gərginlik yarat və mənasız bir şey söylə.
-      Qum saatı ol: əvvəl dolu, sonra yavaş-yavaş boşalan.
       Avtomobil siqnalizasiyasının bütün səslərini ardıcıl çıxar.
-      Kimsə sənə üç rəng desin, sən onları üz ifadəsi ilə göstər.
       Dairə vur və hər kəsə fərqli salamlaşma göstər, heç biri təkrar olmasın.
       Kağız təyyarə düzəlt, uçur və qəzanın səbəbini araşdır.
       Bir ayaq üstündə dur və bu vəziyyətdə sevgi serialından səhnə oyna.
-      Bəxtəvər dovşan kimi yerkökü tap, sonra onun plastik olduğunu anla.
       Qapının arxasına keç və içəri elə daxil ol ki, hamı alqışlasın.
       Musiqi qoyun: o dayananda donmalısan, tərpənsən, bir də başla.
-      Kiçik parmağınla kiməsə and iç ki, bu gün bir dəfə daha gülünc olacaqsan.
       Görünməz piano daşıyan iki nəfərdən biri ol, ikincisini özün seç.
       Hər oyunçu üçün bir meyvə seç və niyə məhz o olduğunu izah et.
       Boş boşqabdan xəyali spagetti ye, sonuncu makaron bitməsin.
       Yuxudan təzə duran ayı ol, qış bitib, amma sən bunu qəbul etmirsən.
       Ofisdə stulun altından qəribə səs gəlir. Onu gizlətməyə çalış.
       Bir dəqiqə yalnız sualla danış. Təsdiq cümləsi işlətsən, yenidən başla.
-      Kino bileti satan kassir ol, camın arxasından heç kim səni eşitmir.
       Hamının önündə özünə mükafat ver və «rəqiblərinə» təşəkkür et.
-      Tikanlı kolun içindən keçib gül dərən romantik adamı oyna.
       Fotoqraf ol: iki nəfəri ən gülünc nişan şəklinə qur.
       Biri desin «ağac», sən ağac ol, sonra külək, payız və dələ gəlsin.
       Yanındakının ayağını qucaqlayıb «getmə!» səhnəsi oyna, o isə çörək almağa gedir.
@@ -492,7 +797,6 @@
       Kassada növbəsiz keçmək istəyənlə növbədəkiləri təkbaşına canlandır.
       Gözlərini yum, yerində beş addım at və harada olduğunu tap.
       Dünən aldığın diplomu göstərirmiş kimi peçenye və ya salfetlə fəxr et.
-      İdman şəhərciyində olimpiada məşəlini yandır, məşəl isə qələmdir.
       Hər kəsin saatını soruş və «işə gecikdim» deyib otaqda qaç.
       Bir nəfər səni pultla idarə etsin: səs, sürət, geri və pauza düymələri var.
       Nağıldakı sehrli güzgü ol və sual verən hər kəsə acı həqiqəti gülməli de.
@@ -500,7 +804,7 @@
       Barmaq boyda balıq tutmusan. Bunu balina tutmuş kimi danış.
       Qonşudan top istəyən uşaqları və əsəbi qonşunu iki səslə oyna.
       Ciddi xəbər aparıcısı kimi son yediyin yeməyi elan et, birdən asqır.
-      Otaqdakı ən hündür və ən alçaq səsi tap: növbə ilə çıxar.
       Səni gülməli bir şeylə sığortalatmaq istəyən agent ol və müqavilə bağla.`)
   };
+  g.CESARET_METN = (t, adlar = []) => { const ad = adlar[Math.floor(Math.random() * adlar.length)]; return t.replace(/\{o\}/g, (x, i) => ad || (i ? 'yanındakı' : 'Yanındakı')); };
 })(typeof window !== 'undefined' ? window : globalThis);

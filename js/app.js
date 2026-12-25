@@ -351,7 +351,7 @@
     if (!ozu && !hv.length) return pencere(`<h2>${nov === 'dogru' ? 'Suallar' : 'Tapşırıqlar'} bitdi</h2><p class="izah">Hamısı işlənib. Sıfırlasanız, yenidən çıxacaq.</p><div class="sutun"><button class="d esas" data-act="dc-sifir" data-v="${nov}">Sıfırla və davam et</button><button class="link" data-act="bagla">Bağla</button></div>`, 'netice');
     const x = ozu ? { t: nov === 'dogru' ? 'Sualı siz verin' : 'Tapşırığı siz verin' } : hv[tesaduf(hv.length)];
     if (!ozu) { islenen.add(x.a); yaz(); }
-    pencere(`<p class="ust">${h(carxOyuncu.ad)}: ${nov === 'dogru' ? 'doğru' : 'cəsarət'}</p><h2 class="tapsiriq">${h(x.t)}</h2>${ozu ? `<p class="izah">${nov === 'dogru' ? 'Fikirləşin və ucadan soruşun.' : 'Nə edəcəyini fikirləşin və ucadan deyin.'}</p>` : ''}
+    pencere(`<p class="ust">${h(carxOyuncu.ad)}: ${nov === 'dogru' ? 'doğru' : 'cəsarət'}</p><h2 class="tapsiriq">${h(window.CESARET_METN(x.t, S.oyuncular.filter((o) => o.id !== carxOyuncu.id).map((o) => o.ad)))}</h2>${ozu ? `<p class="izah">${nov === 'dogru' ? 'Fikirləşin və ucadan soruşun.' : 'Nə edəcəyini fikirləşin və ucadan deyin.'}</p>` : ''}
       ${nov === 'cesaret' ? `<button class="d ikinci saat" data-act="dc-vaxt">Vaxtı başlat (${vaxtYaz(S.vaxt.cesaret)})</button>` : ''}
       <div class="sutun"><button class="d esas" data-act="dc-oldu">${nov === 'dogru' ? 'Cavab verdi' : 'Yerinə yetirdi'}${carxOyuncu.id ? ' (+1)' : ''}</button><div class="sira">${ozu ? '' : `<button class="link" data-act="dc" data-v="${nov}">Başqasını ver</button>`}<button class="link" data-act="dc-imtina">İmtina etdi</button></div></div>`, 'netice ' + nov);
   }
