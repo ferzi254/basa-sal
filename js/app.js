@@ -187,14 +187,15 @@
   const verilenSay = () => S.verilen.length ? `Hazır söz: <b>${S.verilen.length}</b> <button type="button" class="link" data-act="verilen-sil">Hamısını sil</button>` : 'Hələ söz yazılmayıb.';
   const verilenHtml = () => `<h2>Sözləri yazın</h2><p class="izah">Telefonu növbə ilə bir-birinizə verin. Yazılan söz gizlənir${S.oyuncular.length > 1 ? ', yazan adam öz sözünü tapan olmur' : ''}.</p>
       <form data-form="verilen">${S.oyuncular.length > 1 ? `<div class="sira"><label class="yazan">Kim yazır <select name="kim">${S.oyuncular.map((o) => `<option value="${h(o.id)}">${h(o.ad)}</option>`).join('')}</select></label></div>` : ''}<div class="sira"><input name="t" maxlength="60" placeholder="Söz və ya söz birləşməsi" aria-label="Söz" autocomplete="off" enterkeyhint="done"><button class="d ikinci">Əlavə et</button></div></form><p class="verilensay" role="status">${verilenSay()}</p>`;
+  const SOZDUYME = '<button class="d ikinci" data-act="get" data-v="sozler">Söz əlavə et</button>';
   function menbeHtml(otaqda) {
     if (ozVerir()) return S.rejim === 'cesaret' || otaqda ? '' : `<section>${verilenHtml()}</section>`;
-    if (S.rejim === 'sinema') return S.veren.sinema === 'oz' ? '' : `<section><h2>Çətinlik</h2>${secim('seviyye', S.seviyye, [['sade', 'Sadə'], ['orta', 'Orta'], ['cetin', 'Çətin'], ['qarisiq', 'Qarışıq']])}
-      ${acarHtml('Öz sözlərimi də qat', 'sinemaOz', S.sinemaOz, 'Səviyyəni proqram özü təyin edir, «Sözlər» bölməsində dəyişmək olar')}</section>`;
+    if (S.rejim === 'sinema') return S.veren.sinema === 'oz' ? `<section><h2>Öz sözlərim</h2>${SOZDUYME}</section>` : `<section><h2>Çətinlik</h2>${secim('seviyye', S.seviyye, [['sade', 'Sadə'], ['orta', 'Orta'], ['cetin', 'Çətin'], ['qarisiq', 'Qarışıq']])}
+      ${acarHtml('Öz sözlərimi də qat', 'sinemaOz', S.sinemaOz, 'Səviyyəni proqram özü təyin edir, «Öz sözlərim»də dəyişmək olar')}</section>`;
     if (S.rejim === 'cesaret') return `<section><h2>Öz sual və tapşırığın</h2>
       <form data-form="cesaret"><div class="sira"><select name="nov" aria-label="Növ"><option value="dogru">Doğru (sual)</option><option value="cesaret">Cəsarət (tapşırıq)</option></select></div><div class="sira"><input name="t" maxlength="200" placeholder="Mətni yazın" aria-label="Sual və ya tapşırıq" autocomplete="off"><button class="d ikinci">Əlavə et</button></div></form>
       ${['dogru', 'cesaret'].flatMap((n) => S.elave[n].map((t, i) => `<div class="ozsetir"><span><b>${n === 'dogru' ? 'Doğru' : 'Cəsarət'}:</b> ${h(t)}</span><button data-act="elave-sil" data-v="${n}:${i}" aria-label="Sil">×</button></div>`)).join('')}</section>`;
-    if (S.veren.soz === 'oz') return `<section><h2>Öz sözlərim</h2>${acarHtml('Oxşar sözləri də qat', 'menbe', S.menbe.oxsar, 'Proqram əlavə etdiyiniz sözlərə bənzəyənləri özü seçir', 'oxsar')}<button class="link" data-act="get" data-v="sozler">Söz əlavə et</button></section>`;
+    if (S.veren.soz === 'oz') return `<section><h2>Öz sözlərim</h2>${acarHtml('Oxşar sözləri də qat', 'menbe', S.menbe.oxsar, 'Proqram əlavə etdiyiniz sözlərə bənzəyənləri özü seçir', 'oxsar')}${SOZDUYME}</section>`;
     return `<section><h2>Mövzular</h2><div class="cipler">${KATEQORIYALAR.map((k) => `<button data-act="kateq" data-v="${k.id}" aria-pressed="${S.kateq.includes(k.id)}">${k.ad}</button>`).join('')}</div></section>`;
   }
   const qalanSay = () => S.rejim === 'cesaret' ? [cesaretHovuz('dogru').length + cesaretHovuz('cesaret').length, cesaretHovuz('dogru', 1).length + cesaretHovuz('cesaret', 1).length] : [hovuz().length, hovuz(true).length];
@@ -218,8 +219,10 @@
   let acikSiyahi = '';
   const siyahiSozleri = (v) => (v === 'oz' ? ozSozler().map((w) => w.t) : KATEQORIYALAR.find((k) => k.id === 'ifade').sozler);
   const ifadeHtml = (v, x) => { const q = K.sade(K.kicik(x.trim())), l = siyahiSozleri(v).filter((t) => K.sade(K.kicik(t)).includes(q)); return l.length ? l.map((t) => `<li>${h(t)}</li>`).join('') : '<li>Tapılmadı</li>'; };
+  // Sözlər açıq görünmür ki, oyunçular əvvəlcədən oxumasın: siyahı yalnız düymə ilə açılır
+  const acDuyme = (v, ad = 'Siyahıya bax', bagla = 'Siyahını bağla') => `<button class="d ikinci" data-act="baza-ac" data-v="${v}" aria-expanded="${acikSiyahi === v}">${acikSiyahi === v ? bagla : ad}</button>`;
   const bazaHtml = (v, ad, izah) => { const ac = acikSiyahi === v; return `<section class="genis" id="baza-${v}"><h2>${ad} (${siyahiSozleri(v).length})</h2><p class="izah">${izah}</p>
-        <div class="sira"><button class="d esas" data-act="baza-oyna" data-v="${v}">Bunlarla oyna</button><button class="d ikinci" data-act="baza-ac" data-v="${v}" aria-expanded="${ac}">${ac ? 'Siyahını bağla' : 'Siyahıya bax'}</button></div>
+        <div class="sira"><button class="d esas" data-act="baza-oyna" data-v="${v}">Bunlarla oyna</button>${acDuyme(v)}</div>
         ${ac ? `<input class="ust10" data-ifaxtar="${v}" placeholder="Siyahıda axtar" aria-label="Siyahıda axtar" autocomplete="off"><ul class="ifadeler">${ifadeHtml(v, '')}</ul>` : ''}</section>`; };
   const V = {
     otaq: () => OTAQ.gorunus(),
@@ -239,7 +242,7 @@
     },
     sozler() {
       const tk = S.teklif ? teklifHtml() : '';
-      return `<header class="bas"><h1>Sözlər</h1></header><div class="tor">
+      return `<header class="bas qurbas"><button data-act="soz-geri">‹ Geri</button><h1>Sözlər</h1></header><div class="tor">
       ${bazaHtml('oz', 'Öz sözlərim', 'Göndərdiyiniz kartlardakı sözlər və aşağıda əlavə etdikləriniz.')}
       ${bazaHtml('ifade', 'Söz birləşmələri', 'Proqramın öz təklifləri.')}
       <section id="at"><h2>Şəkildən oxut</h2><p class="izah">${window.ELYAZI.acar() ? 'Şəkli Claude oxuyur, əl yazısını da. Şəkil bunun üçün Anthropic-ə göndərilir.' : 'İndi yalnız çap yazısını yaxşı oxuyur. Əl yazısı üçün Claude-u qoşun.'}</p>
@@ -248,8 +251,8 @@
         <label class="yan">Şəkildəki dil <select data-dil>${[['aze', 'Azərbaycanca'], ['aze+eng', 'Azərbaycanca + ingiliscə'], ['aze+rus', 'Azərbaycanca + rusca'], ['tur', 'Türkcə']].map(([v, a]) => `<option value="${v}" ${v === S.dil ? 'selected' : ''}>${a}</option>`).join('')}</select></label></section>
       <section><h2>Klaviatura ilə yaz</h2><form data-form="soz"><textarea name="t" rows="4" placeholder="Hər sətirdə bir söz, ya da vergüllə ayırın" aria-label="Yeni sözlər"></textarea><button class="d ikinci">Əlavə et</button></form></section>
       ${tk}
-      <section class="genis"><h2>Əlavə etdikləriniz (${S.sozler.length})</h2>${S.sozler.length ? '<p class="izah">Bunlar «Öz sözlərim»ə daxildir. Dəyişmək və ya silmək üçün sözə toxunun.</p>' : ''}
-      ${S.sozler.length ? `<div class="sira"><input data-axtar placeholder="Axtar" aria-label="Sözlərdə axtar" value="${h(axtaris)}"><button class="d ikinci" data-act="kopya">Hamısını kopyala</button><button class="d ikinci" data-act="hamisini-sil">Hamısını sil</button></div><div class="cipler" id="siyahi">${siyahiHtml()}</div>` : '<p class="izah">Hələ söz yoxdur. Şəkil göndərin və ya yazın.</p>'}</section></div>`;
+      <section class="genis"><h2>Əlavə etdikləriniz (${S.sozler.length})</h2>${S.sozler.length ? '<p class="izah">Bunlar «Öz sözlərim»ə daxildir. Dəyişmək və ya silmək üçün siyahını açıb sözə toxunun.</p>' : ''}
+      ${S.sozler.length ? `<div class="sira">${acDuyme('elave')}</div>${acikSiyahi !== 'elave' ? '' : `<div class="sira ust10"><input data-axtar placeholder="Axtar" aria-label="Sözlərdə axtar" value="${h(axtaris)}"><button class="d ikinci" data-act="kopya">Hamısını kopyala</button><button class="d ikinci" data-act="hamisini-sil">Hamısını sil</button></div><div class="cipler" id="siyahi">${siyahiHtml()}</div>`}` : '<p class="izah">Hələ söz yoxdur. Şəkil göndərin və ya yazın.</p>'}</section></div>`;
     },
     carx() {
       const n = dilimler().length;
@@ -284,17 +287,20 @@
     const hamisi = []; for (let i = 0; hamisi.length < 200 && i < 200; i++) q.slice(0, 14).forEach((k) => k.sozler[i] && !hamisi.includes(k.sozler[i]) && hamisi.push(k.sozler[i]));
     if (!hamisi.length) return '';
     const bas = (teklifNov * 14) % hamisi.length, goster = [...hamisi, ...hamisi].slice(bas, bas + Math.min(14, hamisi.length));
+    if (acikSiyahi !== 'teklif') return `<section class="genis"><h2>Proqramın təklifləri</h2><p class="izah">Əlavə etdiyiniz sözlərə bənzəyən sözlər.</p>${acDuyme('teklif', 'Təkliflərə bax')}</section>`;
     return `<section class="genis"><h2>Proqramın təklifləri</h2><p class="izah">${tapilmadi ? 'Sözlərinizin mövzusunu tanımadım, ümumi təkliflərdir.' : 'Sözlərinizə bənzəyənlər: ' + q.slice(0, 3).map((k) => k.ad.toLowerCase()).join(', ') + '.'} Əlavə etmək üçün toxunun.</p>
       <div class="cipler teklif">${goster.map((t) => `<button data-act="teklif-al" data-v="${h(t)}">+ ${h(t)}</button>`).join('')}</div>
-      <div class="sira"><button class="d ikinci" data-act="teklif-hamisi">Hamısını əlavə et</button><button class="d ikinci" data-act="teklif-basqa">Başqalarını göstər</button></div></section>`;
+      <div class="sira"><button class="d ikinci" data-act="teklif-hamisi">Hamısını əlavə et</button><button class="d ikinci" data-act="teklif-basqa">Başqalarını göstər</button>${acDuyme('teklif', '', 'Təklifləri bağla')}</div></section>`;
   }
   function ciz(yuxari) {
     document.body.dataset.rejim = gorunus === 'oyun' ? 'soz' : S.rejim;
     $('#ekran').className = 'v-' + gorunus; $('#ekran').innerHTML = V[gorunus](); OTAQ.yerlesdir();
-    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (['qur', 'carx'].includes(gorunus) ? 'oyun' : gorunus) ? 'page' : 'false'));
+    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (['qur', 'carx', 'sozler'].includes(gorunus) ? 'oyun' : gorunus) ? 'page' : 'false'));
     if (yuxari) scrollTo(0, 0);
   }
-  const get = (v) => { sinaqDayan(); gorunus = v; ciz(true); };
+  /* «Sözlər» səhifəsi oyunun və ya otağın içindən açılır, geri düyməsi ora qaytarır */
+  let sozdenGeri = 'oyun';
+  const get = (v) => { sinaqDayan(); if (v === 'sozler' && gorunus !== v) { sozdenGeri = gorunus; acikSiyahi = ''; history.pushState({ soz: 1 }, ''); } gorunus = v; ciz(true); };
 
   /* ---------- Çarx ---------- */
   let bucaq = 0, firlanir = false;
@@ -585,7 +591,11 @@
     'carx-g': () => { S.novbe.g = carxOyuncu.id; if (S.novbe.e === S.novbe.g) S.novbe.e = S.oyuncular.find((o) => o.id !== carxOyuncu.id).id; yaz(); bagla(); ciz(); bildir(`${carxOyuncu.ad} tapacaq. İzah edəni də fırladın.`); },
     qurasdir,
     'baza-ac': (v) => { acikSiyahi = acikSiyahi === v ? '' : v; ciz(); },
-    'baza-oyna': (v) => { if (v === 'oz') S.veren.soz = 'oz'; else { S.veren.soz = 'proqram'; S.kateq = ['ifade']; } ACT.oyunac('soz'); bildir(v === 'oz' ? 'Öz sözləriniz seçildi' : 'Yalnız söz birləşmələri seçildi'); },
+    'baza-oyna': (v) => { // seçimi qurub gəldiyi səhifəyə (oyuna və ya otağa) qayıdır
+      if (v === 'oz') { if (S.rejim === 'cesaret') S.rejim = 'soz'; S.veren[S.rejim] = 'oz'; } else { S.rejim = 'soz'; S.veren.soz = 'proqram'; S.kateq = ['ifade']; }
+      if (sozdenGeri !== 'otaq') sozdenGeri = 'qur'; yaz(); history.back(); bildir(v === 'oz' ? 'Öz sözləriniz seçildi' : 'Yalnız söz birləşmələri seçildi');
+    },
+    'soz-geri': () => history.back(),
     veren: (v) => { S.veren[S.rejim] = v; yaz(); ciz(); }, dc: dcVer,
     'verilen-sil': async () => { const acik = P.open; if (await sor('Yazılan sözlərin hamısı silinsin?', 'Sil')) { S.verilen = []; yaz(); } if (acik) basla(); else ciz(); }, 'dc-vaxt': (v, b) => dcSaat(b), 'dc-imtina': () => { bagla(); ciz(); },
     'dc-oldu': () => { const x = xalYeri(carxOyuncu.id); if (x) { x.xal++; yaz(); } SES.cal('tapdi'); bagla(); ciz(); },
@@ -606,7 +616,7 @@
   // Telefonun «geri» hərəkəti seçimlərdən oyun siyahısına qaytarsın
   addEventListener('popstate', () => {
     if (G) return;
-    if (gorunus === 'carx') { bagla(); history.pushState({ qur: 1 }, ''); get('qur'); } else if (gorunus === 'qur') get('oyun');
+    if (gorunus === 'sozler') { bagla(); get(sozdenGeri); } else if (gorunus === 'carx') { bagla(); history.pushState({ qur: 1 }, ''); get('qur'); } else if (gorunus === 'qur') get('oyun');
   });
   document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target, d = new FormData(f), ad = f.dataset.form;
