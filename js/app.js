@@ -162,10 +162,12 @@
   const qalanSay = () => S.rejim === 'cesaret' ? [cesaretHovuz('dogru').length + cesaretHovuz('cesaret').length, cesaretHovuz('dogru', 1).length + cesaretHovuz('cesaret', 1).length] : [hovuz().length, hovuz(true).length];
 
   const V = {
+    otaq: () => OTAQ.gorunus(),
     oyun() {
       const [q, c] = qalanSay();
       return `<header class="bas"><h1>Başa sal</h1></header>
       <div class="rejimler">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button data-act="rejim" data-v="${id}" aria-pressed="${id === S.rejim}"><b>${ad}</b><small>${iz}</small></button>`).join('')}</div>
+      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Hərkəs öz telefonunda'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Otaq açın və ya koda qoşulun'}</small></span><i>›</i></button>
       <div class="tor">${vaxtHtml()}${oyuncuHtml()}${menbeHtml()}
       ${S.rejim === 'soz' ? `<section><h2>Səsli nəzarət</h2>${acarHtml('Mikrofon qadağan sözü tutsun', 'mikrofon', S.mikrofon, 'Söz və ya kökü deyilsə, ekran qızarır. Chrome və ya Edge, internet lazımdır; səs tanınmaq üçün brauzerin serverinə gedir')}
         <button class="d ikinci" data-act="mik-sina">Mikrofonu sına</button><p id="miksina" class="izah" role="status"></p></section>` : ''}</div>
@@ -175,8 +177,9 @@
     sozler() {
       const tk = S.teklif ? teklifHtml() : '';
       return `<header class="bas"><h1>Sözlər</h1></header><div class="tor">
-      <section id="at"><h2>Şəkildən oxut</h2><p class="izah">Çap yazısı olan aydın şəkil ən yaxşı oxunur. Əl yazısını tez-tez səhv oxuyur.</p>
+      <section id="at"><h2>Şəkildən oxut</h2><p class="izah">${window.ELYAZI.acar() ? 'Şəkli Claude oxuyur, əl yazısını da. Şəkil bunun üçün Anthropic-ə göndərilir.' : 'İndi yalnız çap yazısını yaxşı oxuyur. Əl yazısı üçün Claude-u qoşun.'}</p>
         <div class="sira"><button class="d esas" data-act="sekil">Şəkil seç</button><button class="d ikinci" data-act="kamera">Kamera</button></div>
+        <button class="link" data-act="elyazi">${window.ELYAZI.acar() ? 'Claude qoşulub, ayarla' : 'Əl yazısını oxutmaq'}</button>
         <label class="yan">Şəkildəki dil <select data-dil>${[['aze', 'Azərbaycanca'], ['aze+eng', 'Azərbaycanca + ingiliscə'], ['aze+rus', 'Azərbaycanca + rusca'], ['tur', 'Türkcə']].map(([v, a]) => `<option value="${v}" ${v === S.dil ? 'selected' : ''}>${a}</option>`).join('')}</select></label></section>
       <section><h2>Klaviatura ilə yaz</h2><form data-form="soz"><textarea name="t" rows="4" placeholder="Hər sətirdə bir söz, ya da vergüllə ayırın" aria-label="Yeni sözlər"></textarea><button class="d ikinci">Əlavə et</button></form></section>
       ${tk}
@@ -233,8 +236,8 @@
   const RENG = ['#ffc02e', '#ffffff', '#ff8a5c', '#a7e3d0', '#ffd98a', '#9cc9f5'];
   /* Dilimlər: hər oyunçu bir dəfə (oyunçu yoxdursa rəqəmlər), sonra əlavə etdiyiniz yazılar. Boş dilim yoxdur. */
   const dilimler = () => [...(S.oyuncular.length ? S.oyuncular : Array.from({ length: S.carx.say }, (_, i) => ({ ad: String(i + 1) }))), ...S.carx.elave.map((ad) => ({ ad }))];
-  function carxHtml() {
-    const ds = dilimler(), n = ds.length, a = 360 / n, nq = (d, r) => { const x = (d - 90) * Math.PI / 180; return `${(r * Math.cos(x)).toFixed(2)} ${(r * Math.sin(x)).toFixed(2)}`; };
+  function carxHtml(ds = dilimler()) {
+    const n = ds.length, a = 360 / n, nq = (d, r) => { const x = (d - 90) * Math.PI / 180; return `${(r * Math.cos(x)).toFixed(2)} ${(r * Math.sin(x)).toFixed(2)}`; };
     if (n === 1) return `<circle r="100" fill="${RENG[0]}"/><text y="-50" text-anchor="middle" font-size="16">${h(ds[0].ad)}</text>`;
     return Array.from({ length: n }, (_, i) => {
       let r = i % 6; if (i === n - 1 && r === 0 && n > 1) r = 3;
@@ -350,11 +353,11 @@
     if (s !== sonSan) { sonSan = s; $('#saat').textContent = vaxtYaz(s); $('#saat').classList.toggle('az', s <= 10); if (G.hal === 'gedir' && s <= 5 && s > 0) SES.cal('saniye'); }
     if (G.hal === 'gedir' && q <= 0) { G.netice.push({ ...G.soz, n: 'vaxt' }); bitir('Vaxt bitdi'); }
   }
+  const sozOlcu = (el, t) => el.style.setProperty('--u', Math.max(...t.split(' ').map((x) => x.length), Math.sqrt(t.length) * 2.1, 5).toFixed(1));
   function novbetiSoz() {
     const hv = hovuz(); if (!hv.length) return bitir('Sözlər bitdi');
     G.soz = hv[tesaduf(hv.length)]; islenen.add(G.soz.a); yaz(); kulak.kes();
-    const el = $('#soz'), uzun = Math.max(...G.soz.t.split(' ').map((x) => x.length)), cem = G.soz.t.length;
-    el.textContent = G.soz.t; el.style.setProperty('--u', Math.max(uzun, Math.sqrt(cem) * 2.1, 5).toFixed(1));
+    const el = $('#soz'); el.textContent = G.soz.t; sozOlcu(el, G.soz.t);
     $('#kok').textContent = G.sin ? '' : 'Demək olmaz: ' + [...new Set(K.kokler(G.soz.t, G.soz.kok).map((x) => x.k))].map((k) => k + '…').join(', ');
     const c = $('.kart'); c.classList.remove('gelir'); void c.offsetWidth; c.classList.add('gelir');
   }
@@ -405,27 +408,42 @@
   let oxunan = null;
   async function sekiller(fayllar) {
     fayllar = [...fayllar].filter((f) => f.type.startsWith('image/')); if (!fayllar.length) return;
-    oxunan = null; const setirler = []; let xeta = '', legv = false;
+    oxunan = null; const setirler = []; let xeta = '', qeyd2 = '', legv = false;
     P.oncancel = () => { legv = true; };
     pencere('<h2>Şəkil oxunur</h2><p id="oxhal">Hazırlanır…</p><progress id="oxp" max="1" value="0"></progress>');
     for (let i = 0; i < fayllar.length && !legv; i++) {
+      if (window.ELYAZI.acar()) {
+        $('#oxhal').textContent = `Claude oxuyur, şəkil ${i + 1} / ${fayllar.length}. Yarım dəqiqə çəkə bilər.`; $('#oxp').removeAttribute('value');
+        try { setirler.push(...await window.ELYAZI.oxu(fayllar[i])); continue; } catch (e) { console.warn(e); qeyd2 = (e.izah || 'Claude şəkli oxuya bilmədi.') + ' Şəkli telefonun öz oxuyucusu oxudu, əl yazısında səhvlər ola bilər.'; }
+        if (legv) break;
+      }
       try {
         setirler.push(...await window.SEKIL.oxu(fayllar[i], S.dil, (mer, p) => { const a = $('#oxhal'), b = $('#oxp'); if (a) { a.textContent = mer === 'oxu' ? `Şəkil ${i + 1} / ${fayllar.length}` : 'Oxuma mühərriki yüklənir (yalnız ilk dəfə)'; b.value = p; } }));
       } catch (e) { console.error(e); xeta = e.message === 'internet' || !navigator.onLine ? 'Oxuma mühərriki yüklənmədi. Bir dəfə internetə qoşulub yenidən yoxlayın.' : 'Bu şəkli oxumaq alınmadı. Başqa şəkil yoxlayın.'; }
     }
     P.oncancel = null; if (legv) return;
-    oxunan = { setirler, rejim: window.SEKIL.rejimTap(setirler) };
+    oxunan = { setirler, rejim: window.ELYAZI.acar() && !qeyd2 ? 'setir' : window.SEKIL.rejimTap(setirler), qeyd: qeyd2 };
     if (!window.SEKIL.sozler(setirler, 'soz').length) { oxunan = null; return pencere(`<h2>Söz tapılmadı</h2><p class="izah">${xeta || 'Şəkildə aydın yazı görünmədi. Daha yaxından və işıqlı çəkin.'}</p><button class="d ikinci" data-act="bagla">Bağla</button>`); }
     yoxlaHtml();
   }
   function yoxlaHtml() {
     const x = window.SEKIL.sozler(oxunan.setirler, oxunan.rejim);
-    pencere(`<h2>${x.length} söz tapıldı</h2><p class="izah">Səhv oxunanı düzəldin, lazımsızın işarəsini götürün. Sarı olanlara proqram əmin deyil.</p>
+    pencere(`<h2>${x.length} söz tapıldı</h2><p class="izah">Səhv oxunanı düzəldin, lazımsızın işarəsini götürün. Sarı olanlara proqram əmin deyil.</p>${oxunan.qeyd ? `<p class="izah"><b>${h(oxunan.qeyd)}</b></p>` : ''}
       ${secim('ox-rejim', oxunan.rejim, [['setir', 'Hər sətir bir ifadə'], ['soz', 'Hər söz ayrıca']])}
       <div class="yoxla">${x.map((w) => `<label class="${w.e < 70 ? 'subheli' : ''}"><input type="checkbox" ${w.sec ? 'checked' : ''} aria-label="Seç"><input type="text" value="${h(w.t)}" aria-label="Söz"></label>`).join('')}</div>
       <div class="sira"><button class="d ikinci" data-act="bagla">Ləğv et</button><button class="d esas" data-act="ox-saxla">Yadda saxla</button></div>`, 'genis');
   }
 
+  function elyaziHtml() {
+    const var_ = window.ELYAZI.acar();
+    pencere(`<h2>Əl yazısını oxutmaq</h2>
+      <h3>Açarla, oyunun içində</h3><p class="izah">Şəkli Claude oxuyur. Bunun üçün öz Claude API hesabınız və balansınız lazımdır, bir şəkil təxminən 2–5 sent tutur.</p>
+      <ol class="addim"><li><a href="https://platform.claude.com" target="_blank" rel="noopener">platform.claude.com</a> saytında hesab açın, balans artırın və aylıq xərc limiti qoyun.</li><li>«API keys» bölməsində açar yaradıb bura yapışdırın.</li></ol>
+      <form data-form="acar"><div class="sira"><input name="k" type="password" autocomplete="off" placeholder="${var_ ? 'Açar yazılıb, dəyişmək üçün yenisini yazın' : 'sk-ant-…'}" aria-label="Claude API açarı"><button class="d esas">Qoş</button></div></form>
+      <p class="izah">Açar yalnız bu telefonda saxlanır, başqa oyunçulara getmir. Başqasının telefonuna yazmayın.</p>${var_ ? '<button class="link" data-act="acar-sil">Açarı bu telefondan sil</button>' : ''}
+      <h3>Açarsız, Claude tətbiqi ilə</h3><p class="izah">Göstərişi kopyalayın, şəkillə birlikdə Claude tətbiqinə göndərin. Gələn siyahını «Klaviatura ilə yaz» xanasına yapışdırın.</p>
+      <div class="sira"><button class="d ikinci" data-act="gosteris">Göstərişi kopyala</button><button class="d ikinci" data-act="bagla">Bağla</button></div>`, 'genis');
+  }
   function sozAc(i) {
     const w = S.sozler[i]; if (!w) return;
     pencere(`<h2>Sözü düzəlt</h2><form data-form="duzelis" data-i="${i}"><label>Söz<input name="t" value="${h(w.t)}" maxlength="60" autocomplete="off"></label>
@@ -435,6 +453,8 @@
   }
   const elaveOldu = (n, teze) => { teklifTeze = n ? teze : null; teklifNov = 0; get('sozler'); bildir(n ? `${n} söz əlavə olundu` : 'Bu sözlər artıq siyahıdadır'); };
   const cevir = (k) => { S[k] = !S[k]; yaz(); ciz(); };
+
+  const OTAQ = window.OTAQ_QUR({ S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtHtml, menbeHtml, vaxtYaz, tesaduf, kimlik, REJIM, MIK, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
 
   /* ---------- Hadisələr ---------- */
   const ACT = {
@@ -477,15 +497,20 @@
     sekil: () => $('#fayl').click(), kamera: () => $('#kamera').click(),
     'ox-rejim': (v) => { oxunan.rejim = v; yoxlaHtml(); },
     'ox-saxla': () => { const t = $$('.yoxla label').filter((l) => $('[type=checkbox]', l).checked).map((l) => $('[type=text]', l).value); bagla(); elaveOldu(sozElave(t), t); },
+    elyazi: elyaziHtml, 'acar-sil': () => { window.ELYAZI.yaz(''); bagla(); ciz(); bildir('Açar silindi.'); },
+    gosteris: async () => { const t = window.ELYAZI.GOSTERIS + '\n- Cavabda yalnız siyahını ver: hər sətirdə bir bənd, başqa heç nə.'; try { await navigator.clipboard.writeText(t); bildir('Göstəriş kopyalandı.'); } catch { bildir('Kopyalamaq alınmadı.'); } },
     'soz-ac': (v) => sozAc(+v), 'soz-sil': (v) => { S.sozler.splice(+v, 1); yaz(); bagla(); ciz(); },
     'teklif-al': (v) => { sozElave([v]); ciz(); }, 'teklif-basqa': () => { teklifNov++; ciz(); },
     'teklif-hamisi': () => { const n = sozElave($$('.teklif button').map((b) => b.dataset.v)); ciz(); bildir(`${n} söz əlavə olundu`); },
     kopya: () => navigator.clipboard.writeText(S.sozler.map((w) => w.t).join('\n')).then(() => bildir('Kopyalandı. Başqa cihazda «Klaviatura ilə yaz» xanasına yapışdırın.'), () => bildir('Kopyalamaq alınmadı.')),
     'hamisini-sil': async () => { if (await sor(`${S.sozler.length} sözün hamısı silinsin?`, 'Sil')) { S.sozler = []; yaz(); ciz(); } }
   };
+  Object.assign(ACT, OTAQ.act);
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset.v, b); });
   document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target, d = new FormData(f), ad = f.dataset.form;
+    if (OTAQ.form(ad, d, f)) return;
+    if (ad === 'acar') { const k = d.get('k').trim(); if (!/^sk-ant-\S{10,}$/.test(k)) return bildir('Açar «sk-ant-» ilə başlamalıdır.'); window.ELYAZI.yaz(k); bagla(); ciz(); return bildir('Claude qoşuldu. İndi şəkil seçin.'); }
     if (ad === 'oyuncu') {
       const t = d.get('ad').replace(/\s+/g, ' ').trim(); if (!t) return;
       if (S.oyuncular.some((o) => K.kicik(o.ad) === K.kicik(t))) return bildir('Bu ad artıq var.');
@@ -505,6 +530,7 @@
   });
   document.addEventListener('change', (e) => {
     const t = e.target, r = (x) => parseInt(x, 10) || 0;
+    if (OTAQ.deyisdi(t)) return;
     if (t.dataset.kecir) { oyuncu(t.dataset.kecir).k = t.value; yaz(); ciz(); }
     else if (t.dataset.komad) { const k = komanda(t.dataset.komad); k.ad = t.value.replace(/\s+/g, ' ').trim() || k.ad; yaz(); ciz(); }
     else if (t.dataset.vaxt) { const b = $$('[data-vaxt]').map((x) => r(x.value)); S.vaxt[S.rejim] = Math.max(5, Math.min(3600, b[0] * 60 + Math.min(59, b[1]))); yaz(); ciz(); }
@@ -526,5 +552,5 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.hal === 'gedir') pauza(); });
   if ('serviceWorker' in navigator && isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  ciz();
+  if (!OTAQ.acilis()) ciz();
 })();
