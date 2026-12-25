@@ -9,7 +9,9 @@
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* iPhone: ana ekran tətbiqində mikrofon işləmir, ona görə ikon oyunu adi Safari-də açsın */
-if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.querySelector('[rel=manifest]').href = 'manifest-ios.webmanifest';</script>
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.querySelector('[rel=manifest]').href = 'manifest-ios.webmanifest';
+/* Android: brauzer quraşdırmanı təklif edəndə saxla, oyunun öz düyməsi işlətsin */
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.QURASDIR = e; });</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>

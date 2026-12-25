@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 9; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 10; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -199,6 +199,21 @@
   }
   const qalanSay = () => S.rejim === 'cesaret' ? [cesaretHovuz('dogru').length + cesaretHovuz('cesaret').length, cesaretHovuz('dogru', 1).length + cesaretHovuz('cesaret', 1).length] : [hovuz().length, hovuz(true).length];
 
+  /* Android-də oyunu proqram kimi quraşdırmaq: brauzer icazə verirsə birbaşa, vermirsə addımları göstər */
+  const QURULU = 'basa-sal-qurulu', tetbiqdir = matchMedia('(display-mode: standalone)').matches;
+  const qurulu = (v) => { try { if (v === undefined) return !!localStorage.getItem(QURULU); if (v) localStorage.setItem(QURULU, '1'); else localStorage.removeItem(QURULU); } catch {} return false; };
+  if (tetbiqdir) qurulu(true); // tətbiq kimi açılıbsa, brauzerdə də düymə lazım deyil
+  const qurOlar = () => !tetbiqdir && !qurulu() && (!!window.QURASDIR || /Android/.test(navigator.userAgent));
+  const qurYenile = () => { const x = $('.qurasdir'); if (x) x.hidden = !qurOlar(); };
+  window.addEventListener('beforeinstallprompt', () => { qurulu(false); qurYenile(); }); // təklif gəlirsə, tətbiq quraşdırılmayıb və ya silinib
+  window.addEventListener('appinstalled', () => { window.QURASDIR = null; qurulu(true); qurYenile(); bildir('Quraşdırıldı. Proqramlar menyusunda «Vurma başa sal»ı açın.'); });
+  async function qurasdir() {
+    const t = window.QURASDIR;
+    if (t) { window.QURASDIR = null; try { await t.prompt(); if ((await t.userChoice).outcome === 'accepted') qurulu(true); } catch {} return qurYenile(); }
+    const samsung = /SamsungBrowser/.test(navigator.userAgent);
+    pencere(`<h2>Telefona quraşdır</h2><ol class="addim">${(samsung ? ['Aşağıda <b>☰</b> düyməsinə basın.', '<b>Səhifəni əlavə et</b> (Add page to) seçin.', '<b>Ana ekran</b> (Home screen) seçin.'] : ['Brauzerdə <b>⋮</b> düyməsinə basın.', '<b>Tətbiqi quraşdırın</b> və ya <b>Ana ekrana əlavə edin</b> seçin.', '<b>Quraşdır</b> (Install) basın.']).map((x) => `<li>${x}</li>`).join('')}</ol>
+      <p class="izah">Belə seçim yoxdursa, linki Chrome-un özündə açın. Artıq quraşdırmısınızsa, proqramlar menyusunda «Vurma» axtarın.</p><div class="sutun ust10"><button class="d esas" data-act="bagla">Aydındır</button></div>`);
+  }
   /* «Sözlər» bölməsindəki iki siyahı: proqramın birləşmələri və istifadəçinin öz sözləri */
   let acikSiyahi = '';
   const siyahiSozleri = (v) => (v === 'oz' ? ozSozler().map((w) => w.t) : KATEQORIYALAR.find((k) => k.id === 'ifade').sozler);
@@ -211,7 +226,8 @@
     oyun() {
       return `<header class="bas loqolu">${LOQO}<div>${OYUNADI}<p class="muellif">Powered by Elvin</p></div></header>
       <div class="oyunlar">${Object.entries(REJIM).map(([id, [ad, iz]]) => `<button class="o-${id}" data-act="oyunac" data-v="${id}">${NISAN[id]}<span><b>${ad}</b><small>${iz}</small></span><i>›</i></button>`).join('')}</div>
-      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>`;
+      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Hər kəs öz telefonunda oynayır'}</small></span><i>›</i></button>
+      <button class="d qurasdir" data-act="qurasdir" ${qurOlar() ? '' : 'hidden'}>Telefona quraşdır</button>`;
     },
     qur() {
       return `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>${REJIM[S.rejim][0]}</h1></header>
@@ -567,6 +583,7 @@
     'dilim-sil': (v) => { if (firlanir) return; S.carx.elave.splice(+v, 1); yaz(); ciz(); }, firlat,
     'carx-e': () => { S.novbe.e = carxOyuncu.id; if (S.novbe.g === S.novbe.e) S.novbe.g = ''; yaz(); basla(); },
     'carx-g': () => { S.novbe.g = carxOyuncu.id; if (S.novbe.e === S.novbe.g) S.novbe.e = S.oyuncular.find((o) => o.id !== carxOyuncu.id).id; yaz(); bagla(); ciz(); bildir(`${carxOyuncu.ad} tapacaq. İzah edəni də fırladın.`); },
+    qurasdir,
     'baza-ac': (v) => { acikSiyahi = acikSiyahi === v ? '' : v; ciz(); },
     'baza-oyna': (v) => { if (v === 'oz') S.veren.soz = 'oz'; else { S.veren.soz = 'proqram'; S.kateq = ['ifade']; } ACT.oyunac('soz'); bildir(v === 'oz' ? 'Öz sözləriniz seçildi' : 'Yalnız söz birləşmələri seçildi'); },
     veren: (v) => { S.veren[S.rejim] = v; yaz(); ciz(); }, dc: dcVer,
