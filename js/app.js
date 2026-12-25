@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 7; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 8; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -192,6 +192,8 @@
   }
   const qalanSay = () => S.rejim === 'cesaret' ? [cesaretHovuz('dogru').length + cesaretHovuz('cesaret').length, cesaretHovuz('dogru', 1).length + cesaretHovuz('cesaret', 1).length] : [hovuz().length, hovuz(true).length];
 
+  const IFADELER = KATEQORIYALAR.find((k) => k.id === 'ifade').sozler; let ifadeAciq = false;
+  const ifadeHtml = (x) => { const q = K.sade(K.kicik(x.trim())), l = IFADELER.filter((t) => K.sade(K.kicik(t)).includes(q)); return l.length ? l.map((t) => `<li>${h(t)}</li>`).join('') : '<li>Tapılmadı</li>'; };
   const V = {
     otaq: () => OTAQ.gorunus(),
     oyun() {
@@ -210,6 +212,9 @@
     sozler() {
       const tk = S.teklif ? teklifHtml() : '';
       return `<header class="bas"><h1>Sözlər</h1></header><div class="tor">
+      <section class="genis" id="ifadeler"><h2>Söz birləşmələri (${IFADELER.length})</h2><p class="izah">Kartların şəklindən oxunub, proqramın bazasındadır.</p>
+        <div class="sira"><button class="d esas" data-act="ifade-oyna">Bunlarla oyna</button><button class="d ikinci" data-act="ifade-ac" aria-expanded="${ifadeAciq}">${ifadeAciq ? 'Siyahını bağla' : 'Siyahıya bax'}</button></div>
+        ${ifadeAciq ? `<input class="ust10" data-ifaxtar placeholder="Birləşmələrdə axtar" aria-label="Birləşmələrdə axtar" autocomplete="off"><ul class="ifadeler">${ifadeHtml('')}</ul>` : ''}</section>
       <section id="at"><h2>Şəkildən oxut</h2><p class="izah">${window.ELYAZI.acar() ? 'Şəkli Claude oxuyur, əl yazısını da. Şəkil bunun üçün Anthropic-ə göndərilir.' : 'İndi yalnız çap yazısını yaxşı oxuyur. Əl yazısı üçün Claude-u qoşun.'}</p>
         <div class="sira"><button class="d esas" data-act="sekil">Şəkil seç</button><button class="d ikinci" data-act="kamera">Kamera</button></div>
         <button class="link" data-act="elyazi">${window.ELYAZI.acar() ? 'Claude qoşulub, ayarla' : 'Əl yazısını oxutmaq'}</button>
@@ -551,6 +556,8 @@
     'dilim-sil': (v) => { if (firlanir) return; S.carx.elave.splice(+v, 1); yaz(); ciz(); }, firlat,
     'carx-e': () => { S.novbe.e = carxOyuncu.id; if (S.novbe.g === S.novbe.e) S.novbe.g = ''; yaz(); basla(); },
     'carx-g': () => { S.novbe.g = carxOyuncu.id; if (S.novbe.e === S.novbe.g) S.novbe.e = S.oyuncular.find((o) => o.id !== carxOyuncu.id).id; yaz(); bagla(); ciz(); bildir(`${carxOyuncu.ad} tapacaq. İzah edəni də fırladın.`); },
+    'ifade-ac': () => { ifadeAciq = !ifadeAciq; ciz(); },
+    'ifade-oyna': () => { S.veren.soz = 'proqram'; S.menbe = { oz: false, oxsar: false, baza: true }; S.kateq = ['ifade']; ACT.oyunac('soz'); bildir('Yalnız söz birləşmələri seçildi'); },
     veren: (v) => { S.veren[S.rejim] = v; yaz(); ciz(); }, dc: dcVer,
     'verilen-sil': async () => { const acik = P.open; if (await sor('Yazılan sözlərin hamısı silinsin?', 'Sil')) { S.verilen = []; yaz(); } if (acik) basla(); else ciz(); }, 'dc-vaxt': (v, b) => dcSaat(b), 'dc-imtina': () => { bagla(); ciz(); },
     'dc-oldu': () => { const x = xalYeri(carxOyuncu.id); if (x) { x.xal++; yaz(); } SES.cal('tapdi'); bagla(); ciz(); },
@@ -610,7 +617,7 @@
     else if ('dilim' in t.dataset) { if (!firlanir) dilimQoy(r(t.value)); ciz(); }
     else if (t.type === 'file') { sekiller(t.files); t.value = ''; }
   });
-  document.addEventListener('input', (e) => { if ('axtar' in e.target.dataset) { axtaris = e.target.value; $('#siyahi').innerHTML = siyahiHtml(); } });
+  document.addEventListener('input', (e) => { if ('axtar' in e.target.dataset) { axtaris = e.target.value; $('#siyahi').innerHTML = siyahiHtml(); } else if ('ifaxtar' in e.target.dataset) $('.ifadeler').innerHTML = ifadeHtml(e.target.value); });
   document.addEventListener('focusin', (e) => { if (e.target.matches('[data-vaxt],[data-dilim]')) e.target.select(); });
   document.addEventListener('paste', (e) => { if (gorunus === 'sozler' && !G && e.clipboardData.files.length) { e.preventDefault(); sekiller(e.clipboardData.files); } });
   document.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if (gorunus !== 'sozler' && !G) get('sozler'); } });
