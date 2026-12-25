@@ -2,11 +2,11 @@
   font-family: "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--yazi); }
 [data-rejim=sinema] { --masa: #46265f; --masa2: #371c4c; }
 [data-rejim=cesaret] { --masa: #1f3a7d; --masa2: #172d63; }
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; touch-action: pan-x pan-y; }
 [hidden] { display: none !important; }
 body { background: var(--masa); min-height: 100dvh; transition: background .25s; font-size: 16px; line-height: 1.4; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button { cursor: pointer; border: 0; background: none; }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 3px solid var(--sari); outline-offset: 2px; }
 section :focus-visible, dialog :focus-visible { outline-color: var(--masa); }

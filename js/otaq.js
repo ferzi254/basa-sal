@@ -520,7 +520,7 @@ window.OTAQ_QUR = function (d) {
     'o-ac': () => { const a = adAl(); if (a) { SES.oyat(); gir('sahib', Array.from({ length: 6 }, () => HERF[tesaduf(HERF.length)]).join(''), a); ciz(true); } },
     'o-qayit': () => { const x = sonOtaq(), a = x && adAl(); if (a) { SES.oyat(); gir(x.rol, x.kod, a, x.R); ciz(true); } },
     'o-unut': () => { localStorage.removeItem(SONYER); ciz(true); },
-    'o-et': (v) => { if ((v === 'hazir' || v === 'davam') && D && D.e === men && D.rejim === 'soz' && S.mikrofon) { mikToxunus = Date.now(); mikHal = ''; kulak.basla(); } et(v); }, 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
+    'o-et': (v) => { if ((v === 'hazir' || v === 'davam') && D && D.e === men && D.rejim === 'soz' && S.mikrofon) { mikToxunus = Date.now(); mikHal = ''; kulak.basla(v === 'hazir' ? 'Üç, iki, bir' : undefined); } et(v); }, 'o-tapdi': (v) => et('tapdi', v), 'o-faul': (v) => et('faulcavab', v), 'o-dc': (v) => et('dc', v), 'o-duzelt': (v) => et('duzelt', +v),
     'o-cix': async () => { const s = sahib(); if (await sor(s ? 'Otaq bağlansın? Hamı oyundan çıxacaq.' : 'Otaqdan çıxırsınız?', s ? 'Bağla' : 'Çıx')) cix(); },
     'o-paylas': async () => { const m = { title: 'Vurma başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
     'o-versil': async () => { if (await sor('Yazılan sözlərin hamısı silinsin?', 'Sil') && R) { S.verilen = []; yaz(); yay(); } },

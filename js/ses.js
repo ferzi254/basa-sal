@@ -1,7 +1,7 @@
 /* Səs effektləri, vibrasiya və mikrofonla qadağan söz nəzarəti */
 (function (g) {
   let ctx = null, dinleyen = null; // dinleyen — hazırda mikrofonu açıq olan dinləyici
-  // iPhone, iPad və Mac Safari: səhifə səs çalanda mikrofon xəbərsiz donur, Azərbaycan dili də yoxdur
+  // iPhone, iPad və Mac Safari: dinləmə bir dəfə zorla kəsilsə, sonrakılar kar açılır, Azərbaycan dili də yoxdur
   const ALMA = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Apple/.test(navigator.vendor || '') && /Safari/.test(navigator.userAgent));
   const oyat = () => { if (ALMA && dinleyen) return; sesAc(); };
   const sesAc = () => { try { ctx = ctx || new (g.AudioContext || g.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch {} };
@@ -26,14 +26,103 @@
   // Azərbaycan dili dəstəklənmirsə, ən yaxın dil — türkcə ilə dinlə. Apple cihazlarında birbaşa türkcədən başla
   // Hər sətir bir açılma yoludur: dil, fasiləsiz dinləmə, səs kanalını tam bağlamaq. Biri alınmasa, növbətisi yoxlanır, işləyən yol yadda qalır
   const YOLLAR = ALMA ? [['tr-TR', true, false], ['tr-TR', false, true], [navigator.language || 'en-US', false, true], ['az-AZ', false, true]] : [['az-AZ', true, false], ['tr-TR', true, false]];
-  let dilNo = Math.min(YOLLAR.length - 1, Math.max(0, +localStorage.getItem('basa-sal-mik') || 0)), esidib = false;
+  const YADDA = ALMA ? 'basa-sal-mik-a' : 'basa-sal-mik';
+  let dilNo = Math.min(YOLLAR.length - 1, Math.max(0, +localStorage.getItem(YADDA) || 0)), esidib = false;
   const qeydler = []; let q0 = 0; // yoxlama pəncərəsi üçün: mikrofonda nə baş verdi
   const qeyd = (t) => { qeydler.push(`${((Date.now() - q0) / 1000).toFixed(1)} ${t}`); if (qeydler.length > 24) qeydler.shift(); if (g.SES.izle) g.SES.izle(); };
-  /* Safari: səs siqnalı çalınanda mikrofonun kanalı «yalnız səsləndirmə»yə keçməsin */
-  const sesNovu = (n) => { try { if (ALMA && navigator.audioSession) navigator.audioSession.type = n; } catch {} };
+  /* Tanınan bütün mətn, hər variant ayrıca. Hissələrin nömrəsi və mətni sonradan dəyişir, ona görə həmişə hamısına baxılır */
+  function oxu(results) {
+    const hisse = [];
+    for (const x of Array.from(results)) {
+      const v = Array.from(x, (a) => a.transcript.trim()).filter(Boolean);
+      if (!v.length) continue;
+      const son = hisse[hisse.length - 1];
+      // Android eyni cümləni uzadıb yeni hissə kimi təkrar göndərir
+      if (son && g.KOK.acar(v[0]).startsWith(g.KOK.acar(son[0]))) hisse.pop();
+      hisse.push(v);
+    }
+    return hisse.length ? Array.from({ length: Math.max(...hisse.map((v) => v.length)) }, (_, k) => hisse.map((v) => v[k] || v[0]).join(' ')) : null;
+  }
+
+  /* Apple üçün bütün oyunda bir ortaq dinləmə. iOS-un səhvi (bugs.webkit.org/show_bug.cgi?id=321436): dinləmə stop/abort ilə kəsilsə,
+     sonrakılar «açıldı» deyir, amma heç nə eşitmir. Ona görə heç vaxt kəsilmir: söz dəyişəndə, faulda, pauzada və növbə bitəndə açıq qalır,
+     nəticəsi sadəcə sayılmır. Özü bağlananda yenisi telefon qısa söz deyəndən 0,4 s sonra açılır, bu, mikrofonu oyadır */
+  const A = { rec: null, acilir: false, no: 0, metn: [], esitdi: false, qisa: 0, kar: 0, gozle: null, nobet: null, sabit: null };
+  function dedir(soz) {
+    return new Promise((ok) => {
+      const s = g.speechSynthesis, U = g.SpeechSynthesisUtterance; if (!s || !U) return ok();
+      let bitdi = false; const son = () => { if (!bitdi) { bitdi = true; ok(); } };
+      const u = A.nitq = new U(soz); u.lang = 'tr-TR'; u.volume = g.AYAR && !g.AYAR().ses ? 0 : 1; u.onend = u.onerror = son; setTimeout(son, 4000);
+      qeyd('deyir: ' + soz); try { s.speak(u); } catch { son(); }
+    });
+  }
+  const almaHal = (k) => { A.son = k; if (dinleyen) dinleyen.hal(k); };
+  const almaNobet = (ms) => { clearTimeout(A.nobet); A.nobet = setTimeout(() => { if (!A.rec || !dinleyen) return; qeyd('səs gəlmir'); A.kar++; almaHal(A.kar > 1 ? 'baglaac' : 'susub'); }, ms); };
+  function almaAc(soz) {
+    if (A.rec || A.acilir) return;
+    const no = ++A.no; A.acilir = true;
+    const bas = () => { if (no !== A.no) return; A.acilir = false; if (dinleyen) almaBasla(); };
+    // İcazə hələ alınmayıbsa, mikrofon toxunuşun içində açılmalıdır
+    if (!soz || !localStorage.getItem(YADDA)) return bas();
+    dedir(soz).then(() => setTimeout(bas, 400));
+  }
+  function almaKes() { A.no++; A.acilir = false; clearTimeout(A.gozle); clearTimeout(A.nobet); clearTimeout(A.sabit); const r = A.rec; A.rec = null; if (r) try { r.abort(); } catch {} }
+  function almaBasla() {
+    const [dil, fasilesiz, bagla] = YOLLAR[dilNo]; qeyd(`yol ${dilNo + 1}: ${dil}`);
+    if (ctx) { if (bagla) { ctx.close().catch(() => {}); ctx = null; } else if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    const r = A.rec = new SR(); let acildi = 0, xeta = false;
+    A.metn = []; A.esitdi = false; if (dinleyen) dinleyen.sifir();
+    r.lang = dil; r.continuous = fasilesiz; r.interimResults = true; r.maxAlternatives = 5;
+    clearTimeout(A.gozle); A.gozle = setTimeout(() => { if (r === A.rec) { qeyd('cavab yoxdur'); almaHal('gec'); } }, 5000);
+    r.onstart = r.onaudiostart = () => { if (r !== A.rec || acildi) return; clearTimeout(A.gozle); acildi = Date.now(); qeyd('açıldı'); almaHal('dinleyir'); almaNobet(15000); };
+    r.onspeechstart = () => { if (r === A.rec) qeyd('danışıq eşidildi'); };
+    r.onresult = (e) => {
+      if (r !== A.rec) return;
+      clearTimeout(A.gozle); const m = oxu(e.results); if (!m) return;
+      if (!A.esitdi) { A.esitdi = true; qeyd('söz tanındı'); }
+      A.kar = A.qisa = 0; almaNobet(40000); esidib = true; localStorage.setItem(YADDA, dilNo); A.metn = m;
+      const bitib = e.results[e.results.length - 1].isFinal;
+      clearTimeout(A.sabit); if (dinleyen) dinleyen.esit(m, !bitib);
+      if (!bitib) A.sabit = setTimeout(() => { if (r === A.rec && dinleyen) dinleyen.esit(m, false); }, 550);
+    };
+    r.onerror = (e) => {
+      if (r !== A.rec) return;
+      const x = e.error; qeyd('xəta: ' + x);
+      const k = { 'service-not-allowed': 'xidmet', 'not-allowed': 'icaze', 'audio-capture': 'mikrofon', 'language-not-supported': 'dil' }[x];
+      if (x === 'language-not-supported' && dilNo < YOLLAR.length - 1) dilNo++; else if (k) { xeta = true; almaHal(k); } else if (x === 'network') almaHal('internet');
+    };
+    r.onend = () => {
+      if (r !== A.rec) return;
+      clearTimeout(A.gozle); clearTimeout(A.nobet); A.rec = null; qeyd('bağlandı');
+      A.qisa = !acildi || Date.now() - acildi < 1500 ? A.qisa + 1 : 0;
+      if (!dinleyen || xeta) return;
+      if (A.qisa > 3) { A.qisa = 0; return almaHal('gec'); }
+      almaAc('Davam');
+    };
+    try { r.start(); } catch { A.rec = null; almaHal('icaze'); }
+  }
+  function almaDinleyici(esit, veziyyet) {
+    let kesik = [];
+    const ozum = {
+      hal: veziyyet, sifir() { kesik = []; }, esit(m, yarimciq) { esit(m, kesik, !YOLLAR[dilNo][0].startsWith('az'), yarimciq); },
+      basla(soz = 'Davam') {
+        if (!SR) return veziyyet('yoxdur');
+        if (dinleyen !== ozum) { dinleyen = ozum; if (!A.rec) q0 = Date.now(); kesik = A.metn; }
+        if (!A.rec) return almaAc(soz);
+        veziyyet('dinleyir'); if (!A.esitdi) almaNobet(15000);
+      },
+      dayan() { if (dinleyen !== ozum) return; dinleyen = null; clearTimeout(A.nobet); clearTimeout(A.sabit); },
+      /* Yalnız istifadəçi toxunanda: dinləmə açılmayıbsa, növbəti yolu yoxla; icazə istənirsə, birbaşa toxunuşun içində aç */
+      yenile(basqa) { almaKes(); dinleyen = ozum; if (basqa || A.son === 'gec') dilNo = (dilNo + 1) % YOLLAR.length; almaAc(A.son === 'icaze' ? '' : 'Davam'); },
+      kes() { kesik = A.metn; }
+    };
+    return ozum;
+  }
+
   /* Dinləyici: `esit(variantlar, kohne, turkce)` — tanınan mətnin bütün variantları və kart açılanda artıq deyilmiş mətn;
      `veziyyet(kod)` — mikrofonun halı */
   function dinleyici(esit, veziyyet) {
+    if (ALMA) return almaDinleyici(esit, veziyyet);
     let rec = null, istenir = false, metn = [], kesik = [], qisa = 0, basladi = 0, gozle = null, sabit = null;
     let nobet = null, bos = 0, sakit = false, acNo = 0, bitme = Promise.resolve(); // bos — dalbadal neçə dinləmə heç nə eşitməyib
     const at = () => {
@@ -41,44 +130,30 @@
       bitme = new Promise((ok) => { r.onend = ok; setTimeout(ok, 600); }); // növbəti dinləmə əvvəlki tam bağlanandan sonra açılsın
       try { r.abort(); } catch {}
     };
-    /* Təzə dinləmə aç. iPhone birinci ifadədən və ya səhifə səs çalandan sonra xəta vermədən susur: nə mətn gəlir, nə də «bağlandı».
-       Ona görə hər yeni sözdə, deyilən ifadə bitəndə və uzun sükutda dinləmə təzələnir */
-    function tezele(sebeb, ms = 0, sus = false, hazirla = null) {
+    /* Təzə dinləmə aç: Android bəzən xəta vermədən susur. Hər yeni sözdə, ifadə bitəndə və uzun sükutda təzələnir */
+    function tezele(sebeb, sus = false) {
       if (!istenir) return;
-      qeyd(sebeb); at(); sakit = sus; const no = acNo, sert = bos > 1;
-      Promise.all([bitme, hazirla, new Promise((ok) => setTimeout(ok, ms || (ALMA ? 120 : 0)))]).then(async () => {
-        if (ALMA && ctx) { const c = ctx; if (sert) ctx = null; await Promise.race([sert ? c.close() : c.state === 'running' ? c.suspend() : 0, new Promise((ok) => setTimeout(ok, 300))]).catch(() => {}); }
+      qeyd(sebeb); at(); sakit = sus; const no = acNo;
+      bitme.then(() => {
         if (istenir && !rec && no === acNo) { basladi = 0; ac(); }
       });
     }
     function ac() {
-      const [dil, fasilesiz, bagla] = YOLLAR[dilNo]; qeyd(`yol ${dilNo + 1}: ${dil}`);
-      if (ALMA && ctx) { if (bagla) { ctx.close().catch(() => {}); ctx = null; } else if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+      const [dil, fasilesiz] = YOLLAR[dilNo]; qeyd(`yol ${dilNo + 1}: ${dil}`);
       const r = rec = new SR();
       // Brauzer nə açır, nə də xəta verirsə, istifadəçi bunu görsün və toxunub yenidən açsın
       clearTimeout(gozle); gozle = setTimeout(() => { if (r !== rec || !istenir) return; qeyd('cavab yoxdur'); if (esidib && bos < 3) { bos++; tezele('yenidən açılır'); } else veziyyet('gec'); }, esidib ? 2500 : 5000);
-      const nobetci = (vaxt, sus) => { clearTimeout(nobet); nobet = setTimeout(() => { if (r !== rec || !istenir) return; if (!sus) bos++; tezele(sus ? 'ifadə bitdi' : 'səs gəlmir', 0, sus); }, vaxt); };
+      const nobetci = (vaxt, sus) => { clearTimeout(nobet); nobet = setTimeout(() => { if (r !== rec || !istenir) return; if (!sus) bos++; tezele(sus ? 'ifadə bitdi' : 'səs gəlmir', sus); }, vaxt); };
       r.lang = dil; r.continuous = fasilesiz; r.interimResults = true; r.maxAlternatives = 5;
       metn = []; kesik = [];
-      r.onstart = r.onaudiostart = () => { if (r !== rec) return; clearTimeout(gozle); if (basladi) return; basladi = Date.now(); qeyd('açıldı'); nobetci(Math.min(14000, (ALMA ? 5000 : 9000) + bos * 2000), false); if (!sakit) veziyyet(bos > 2 ? 'susub' : 'dinleyir'); sakit = false; };
+      r.onstart = r.onaudiostart = () => { if (r !== rec) return; clearTimeout(gozle); if (basladi) return; basladi = Date.now(); qeyd('açıldı'); nobetci(Math.min(14000, 9000 + bos * 2000), false); if (!sakit) veziyyet(bos > 2 ? 'susub' : 'dinleyir'); sakit = false; };
       r.onresult = (e) => {
         if (r !== rec) return;
         clearTimeout(gozle);
-        // Hissələrin nömrəsi və mətni sonradan dəyişir, ona görə həmişə bütün mətnə baxılır
-        const hisse = [];
-        for (const x of Array.from(e.results)) {
-          const v = Array.from(x, (a) => a.transcript.trim()).filter(Boolean);
-          if (!v.length) continue;
-          const son = hisse[hisse.length - 1];
-          // Android eyni cümləni uzadıb yeni hissə kimi təkrar göndərir
-          if (son && g.KOK.acar(v[0]).startsWith(g.KOK.acar(son[0]))) hisse.pop();
-          hisse.push(v);
-        }
-        if (!hisse.length) return;
-        const sonuncu = e.results[e.results.length - 1].isFinal; bos = 0; nobetci(ALMA ? (sonuncu ? 600 : 1800) : (sonuncu ? 1500 : 5000), true);
-        if (!esidib) { esidib = true; qeyd('söz tanındı'); localStorage.setItem('basa-sal-mik', dilNo); }
-        const n = Math.max(...hisse.map((v) => v.length));
-        metn = Array.from({ length: n }, (_, k) => hisse.map((v) => v[k] || v[0]).join(' '));
+        const yeni = oxu(e.results); if (!yeni) return;
+        const sonuncu = e.results[e.results.length - 1].isFinal; bos = 0; nobetci(sonuncu ? 1500 : 5000, true);
+        if (!esidib) { esidib = true; qeyd('söz tanındı'); localStorage.setItem(YADDA, dilNo); }
+        metn = yeni;
         // Son söz hələ deyilə bilər: oxşarlıqla müqayisəni danışıq bir az dayananda bütün mətnə tətbiq et
         const turkce = !dil.startsWith('az'), bitib = sonuncu;
         clearTimeout(sabit); esit(metn, kesik, turkce, !bitib);
@@ -88,8 +163,7 @@
         if (r !== rec) return;
         clearTimeout(gozle);
         const x = e.error; qeyd('xəta: ' + x);
-        if (ALMA && x === 'service-not-allowed') { istenir = false; veziyyet('xidmet'); }
-        else if ((x === 'language-not-supported' || x === 'service-not-allowed') && dilNo < YOLLAR.length - 1) dilNo++; // onend yeni dillə açacaq
+        if ((x === 'language-not-supported' || x === 'service-not-allowed') && dilNo < YOLLAR.length - 1) dilNo++; // onend yeni dillə açacaq
         else if (x === 'not-allowed' || x === 'service-not-allowed') { istenir = false; veziyyet('icaze'); }
         else if (x === 'language-not-supported') { istenir = false; veziyyet('dil'); }
         else if (x === 'audio-capture') { istenir = false; veziyyet('mikrofon'); }
@@ -106,17 +180,12 @@
       try { r.start(); } catch { rec = null; veziyyet('icaze'); }
     }
     const ozum = {
-      basla() { if (!SR) return veziyyet('yoxdur'); istenir = true; dinleyen = ozum; bos = 0; sakit = false; q0 = Date.now(); sesNovu('play-and-record'); if (!rec) { basladi = 0; ac(); } },
-      dayan() { istenir = false; if (dinleyen === ozum) { dinleyen = null; sesNovu('auto'); } at(); },
+      basla() { if (!SR) return veziyyet('yoxdur'); istenir = true; dinleyen = ozum; bos = 0; sakit = false; q0 = Date.now(); if (!rec) { basladi = 0; ac(); } },
+      dayan() { istenir = false; if (dinleyen === ozum) dinleyen = null; at(); },
       /* İstifadəçi toxunub yenidən açır; indiyədək heç söz tanımayıbsa, növbəti yolu yoxla */
       yenile() {
-        if (esidib && ALMA && istenir && navigator.mediaDevices) { // işləyib sonra susub: mikrofonu ayrıca açıb-bağlamaq telefonun səs sistemini oyadır
-          bos = 2; return tezele('toxunuldu', 0, false, navigator.mediaDevices.getUserMedia({ audio: true }).then((a) => a.getTracks().forEach((x) => x.stop())).catch(() => {}).then(() => { bos = 0; }));
-        }
         at(); if (!esidib) dilNo = (dilNo + 1) % YOLLAR.length; ozum.basla();
       },
-      /* Apple: xəbərdarlıq çalınanda mikrofonu bağla, səs bitəndən sonra yenidən aç */
-      fasile(ms) { tezele('siqnal', ms); },
       /* Yeni kart: indiyə qədər deyilənlər artıq sayılmır */
       kes() { kesik = metn; if (rec && metn.length) tezele('yeni söz'); }
     };
@@ -131,7 +200,7 @@
     yazildi, yazilanlar: () => [...eslik].map(([a, b]) => `${a} → ${b}`),
     oyat, dinleyici, varmi: !!SR, ALMA, qeydler, yol: () => `${dilNo + 1}/${YOLLAR.length}`,
     cal(ad) { if (g.AYAR && !g.AYAR().ses) return;
-      if (ALMA && dinleyen) { if (!['faul', 'bitdi', 'qalib'].includes(ad)) return; dinleyen.fasile(1100); } // xırda siqnallar mikrofonu pozmasın
+      if (ALMA && dinleyen && !['faul', 'bitdi', 'qalib'].includes(ad)) return; // dinləyəndə xırda siqnallar lazım deyil
       sesAc(); try { EFFEKT[ad](); } catch {}
     },
     titre(n) { if (g.AYAR && !g.AYAR().vib) return; try { navigator.vibrate && navigator.vibrate(n); } catch {} }

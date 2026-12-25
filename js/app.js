@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 12; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 13; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -364,7 +364,7 @@
   const O = $('#oyunsahesi');
   let G = null, saatT = null, oyaq = null;
   const MIK = { dinleyir: 'Mikrofon dinləyir', icaze: 'Mikrofona icazə verilməyib, «Faul» düyməsini işlədin', dil: 'Brauzer Azərbaycan dilini tanımır, «Faul» düyməsini işlədin', mikrofon: 'Mikrofon tapılmadı, «Faul» düyməsini işlədin', internet: 'Mikrofon üçün internet lazımdır', yoxdur: 'Bu brauzer səsi tanımır, «Faul» düyməsini işlədin',
-    susub: 'Səs eşidilmir.', gec: navigator.standalone ? 'Ana ekran tətbiqində mikrofon açılmır, oyunu Safari-də açın.' : 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
+    susub: 'Səs eşidilmir.', baglaac: 'Telefon səsi vermir. Safari-ni tam bağlayıb oyunu yenidən açın.', gec: navigator.standalone ? 'Ana ekran tətbiqində mikrofon açılmır, oyunu Safari-də açın.' : 'Mikrofon açılmadı.', xidmet: 'iPhone-da diktə söndürülüb. Ayarlar → Ümumi → Klaviatura → Diktə (Dictation) yandırın.' };
   const mikGoster = (m, k) => { if (!m || !k) return; m.textContent = MIK[k] + ' '; m.className = k === 'dinleyir' ? 'isleyir' : 'xeta'; if (['susub', 'gec', 'xidmet', 'icaze', 'mikrofon'].includes(k)) m.insertAdjacentHTML('beforeend', '<button class="link" data-act="mik-yeniden">Toxun, yenidən aç</button>'); };
   let mikHal = '';
   const mikYaz = () => mikGoster($('#mik'), mikHal);
@@ -393,15 +393,15 @@
   }
   const sinaqci = SES.dinleyici((v) => { sinaqEsitdi = true; sinaqYaz('Eşitdim: ' + v[0] + '. Mikrofon işləyir.'); }, (k) => {
     if (sinaqEsitdi && ['dinleyir', 'susub'].includes(k)) return; // tanınan mətn ekranda qalsın
-    if (k === 'dinleyir') return sinaqYaz('Danışın, eşitdiyimi burada yazacağam…', true);
+    if (k === 'dinleyir') return sinaqYaz('Danışın, eşitdiyimi burada yazacağam…', !SES.ALMA);
     sinaqYaz(MIK[k] + (SES.ALMA && ['gec', 'xidmet'].includes(k) ? ' Linki WhatsApp və ya başqa tətbiqdən açmısınızsa, onu Safari-nin özündə açın.' : ''), k !== 'yoxdur');
     if (k === 'gec' && !sinaqIcaze) icazeYoxla();
   });
   SES.izle = diaqYaz;
   function sinaqDayan() { clearTimeout(sinaqT); sinaqT = null; sinaqci.dayan(); }
   const sinaqVaxt = () => { clearTimeout(sinaqT); sinaqT = setTimeout(sinaqDayan, 30000); };
-  function mikSina() { sinaqDayan(); sinaqIcaze = ''; sinaqEsitdi = false; $('#mikdiaq').hidden = false; sinaqYaz('Mikrofon açılır…'); sinaqci.basla(); sinaqVaxt(); }
-  function mikBasqa() { sinaqYaz('Başqa yolla açılır…'); sinaqci.yenile(); sinaqVaxt(); }
+  function mikSina() { sinaqDayan(); sinaqIcaze = ''; sinaqEsitdi = false; $('#mikdiaq').hidden = false; sinaqYaz('Mikrofon açılır…'); sinaqci.basla('Danışın'); sinaqVaxt(); }
+  function mikBasqa() { sinaqYaz('Başqa yolla açılır…'); sinaqci.yenile(true); sinaqVaxt(); }
   const qalan = () => G.hal === 'gedir' ? Math.max(0, G.son - Date.now()) : G.qaliq;
   function dondur(hal) { if (G.hal === 'gedir') G.qaliq = qalan(); G.hal = hal; }
   function davam() { G.son = Date.now() + G.qaliq; G.hal = 'gedir'; }
@@ -420,7 +420,7 @@
       <p class="qayda">${G.sin ? 'Danışma, səs çıxarma. Yalnız hərəkətlə göstər.' : 'Sözün özünü və kökünü demə. Ekranı qarşındakı görməsin.' + (S.mikrofon ? '<br>Mikrofon səni dinləyəcək, icazə istəsə, «İcazə ver» seç.' : '')}</p><button class="d esas" data-act="hazir">Hazıram</button><button class="link" data-act="cix">Geri</button></div>`;
   }
   function say3() {
-    mikHal = ''; if (S.mikrofon && !G.sin) kulak.basla();
+    mikHal = ''; if (S.mikrofon && !G.sin) kulak.basla('Üç, iki, bir');
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { if (G) oyaq = l; else l.release(); }).catch(() => {});
     const oz = G; let n = 3; G.hal = 'say';
     const addim = () => { if (G !== oz) return; if (!n) return meydan(); O.innerHTML = `<div class="hazir"><h1 class="reqem">${n--}</h1></div>`; SES.cal('saniye'); setTimeout(addim, 800); };
