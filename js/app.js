@@ -203,7 +203,7 @@
     },
     carx() {
       const n = dilimler().length;
-      return `<header class="bas"><h1>Çarx</h1></header><div class="carxyer">
+      return `<header class="bas qurbas"><button data-act="get" data-v="qur">‹ Geri</button><h1>Çarx</h1></header><div class="carxyer">
       <div class="carx"><svg viewBox="-104 -104 208 208" role="img" aria-label="${n} dilimli çarx"><g id="disk" style="transform:rotate(${bucaq}deg)">${carxHtml()}</g><circle r="13" fill="#fff"/></svg><i class="ox"></i></div>
       <button class="d esas" data-act="firlat">Çarxı fırlat</button></div>
       <div class="tor">${oyuncuHtml(true)}<section><h2>Dilimlər (${n})</h2>
@@ -241,7 +241,7 @@
   function ciz(yuxari) {
     document.body.dataset.rejim = gorunus === 'oyun' ? 'soz' : S.rejim;
     $('#ekran').className = 'v-' + gorunus; $('#ekran').innerHTML = V[gorunus](); OTAQ.yerlesdir();
-    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (gorunus === 'qur' ? 'oyun' : gorunus) ? 'page' : 'false'));
+    $$('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === (['qur', 'carx'].includes(gorunus) ? 'oyun' : gorunus) ? 'page' : 'false'));
     if (yuxari) scrollTo(0, 0);
   }
   const get = (v) => { sinaqDayan(); gorunus = v; ciz(true); };
@@ -546,7 +546,10 @@
   Object.assign(ACT, OTAQ.act);
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset.v, b); });
   // Telefonun «geri» hərəkəti seçimlərdən oyun siyahısına qaytarsın
-  addEventListener('popstate', () => { if (gorunus === 'qur' && !G) get('oyun'); });
+  addEventListener('popstate', () => {
+    if (G) return;
+    if (gorunus === 'carx') { bagla(); history.pushState({ qur: 1 }, ''); get('qur'); } else if (gorunus === 'qur') get('oyun');
+  });
   document.addEventListener('submit', (e) => {
     e.preventDefault(); const f = e.target, d = new FormData(f), ad = f.dataset.form;
     if (OTAQ.form(ad, d, f)) return;
