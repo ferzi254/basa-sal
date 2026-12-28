@@ -1,0 +1,16 @@
+/* Yazışmada proqramın məzəli cavabları: mövzu düz seçilir, tez-tez danışmır, təkrarlanmır */
+require('../js/kok.js'); require('../js/zarafat.js'); const Z = globalThis.ZARAFAT; let r = 0; const say = (ok, m, x = '') => { console.log(ok ? 'ok  ' : 'SƏHV', m, x); if (!ok) r = 1; };
+const NUM = { 'Salam uşaqlar': 'salam', 'hahahaha': 'gulus', 'mən acam': 'yemek', 'Çay var?': 'cay', 'cay icek': 'cay', 'yoruldum artıq': 'yuxu', 'UDDUM!!!': 'udus', 'internet zəifdir': 'internet', 'gəlirəm': 'gozle', 'səsin gəlmir': 'ses', 'sağol': 'sagol', 'yox': 'yox', 'hə': 'he', 'proqram, sən kimsən': 'proqram', 'Miray, gəl bura': 'proqram', 'MİRAY': 'proqram', 'bu gün hava yaxşıdır': null, 'heyvan': null, 'çaydan': null, 'pulemyot': null, '...': null, '': null };
+const seh = Object.entries(NUM).filter(([t, m]) => ((Z.movzu(t) || {}).ad || null) !== m).map(([t]) => `${t} → ${(Z.movzu(t) || {}).ad}`); say(!seh.length, 'mövzu seçimi', seh.join('; '));
+const hami = [...Z.MOVZU.flatMap((m) => m.c), ...Z.SUAL, ...Z.SMAYLIK, ...Z.TERS, ...Z.UMUMI];
+say(new Set(hami).size === hami.length && hami.every((x) => x.trim() === x && x.length > 8 && x.length < 90 && !/—|\p{Extended_Pictographic}/u.test(x)), 'cavablar', hami.length);
+const qb = [...Z.QEYBET.flat(), ...Z.QIRILDI]; say(Z.QEYBET.length >= 20 && Z.QEYBET.every((d) => d.length === 4 && d.every((x, i) => !i || x[0] !== d[i - 1][0])) && qb.every(([k, t]) => 'MS'.includes(k) && t.length > 3 && t.length < 90 && t.trim() === t && t.split('{ad}').length < 3 && !/—|\p{Extended_Pictographic}/u.test(t)), 'Miray ilə Sonanın qeybəti', Z.QEYBET.length + ' söhbət');
+let sad = 12345; const zer = () => (sad = (sad * 1103515245 + 12345) % 2147483648) / 2147483648, tes = (n) => Math.floor(zer() * n);
+// Söhbət: hər 6 saniyədə bir adi mesaj
+const z = {}, araliq = []; let son = 0, n = 0; for (let i = 1; i <= 5000; i++) if (Z.vaxtdir(z, 'bu gün hava yaxşıdır', i * 6000 + 1e6, zer())) { if (son) araliq.push(i - son); son = i; n++; }
+say(Math.min(...araliq) >= 5 && Math.max(...araliq) <= 8, 'adı çəkilməyən söhbətdə aralıq', `${Math.min(...araliq)}-${Math.max(...araliq)} mesaj, orta ${(5000 / n).toFixed(1)}`);
+const y = {}; say(Z.vaxtdir(y, 'proqram, salam', 1e6, 0.99) && !Z.vaxtdir(y, 'proqram', 1e6 + 2000, 0) && Z.vaxtdir(y, 'proqram', 1e6 + 6000, 0.99), 'çağırılanda cavab verir, sel kimi yazmır');
+const f = {}; let sel = 0; for (let i = 0; i < 50; i++) if (Z.vaxtdir(f, 'salam', 1e6 + i * 200, 0)) sel++; say(sel === 1, '10 saniyədə 50 mesaj', sel + ' cavab');
+const is = new Set(), l = Z.UMUMI.map(() => Z.cavab('bu gün hava yaxşıdır', { ad: '$& Əli' }, is, tes)); say(new Set(l).size === l.length && l.some((x) => x.includes('$& Əli')) && !l.some((x) => x.includes('{ad}')), 'siyahı bitməmiş təkrar yoxdur', l.length);
+let bos = 0; for (let i = 0; i < 3000; i++) for (const [t, x] of [['salam', {}], ['nə vaxt?', {}], [':x:', { smaylik: true }], ['alma', { ters: true }], ['proqram', { ters: true }]]) if (!Z.cavab(t, { ad: 'Əli', ...x }, is, tes)) bos++; say(!bos, 'cavab heç vaxt boş qalmır');
+const tc = Array.from({ length: 200 }, () => Z.cavab('salam', { ad: 'Əli', ters: true }, new Set(), tes)), tl = Z.TERS.map((t) => t.replace('{ad}', 'Əli')); say(tc.every((x) => tl.includes(x)) && new Set(tc).size === tl.length, '«Tərs səs»də öz cavabları', tl.length); process.exit(r);

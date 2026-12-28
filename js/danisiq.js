@@ -85,13 +85,14 @@
     }
     function ciz() {
       const D = d.D(); if (!D) { duyme.hidden = panel.hidden = true; acilib = false; const y0 = $('#odanis'); if (y0) y0.hidden = true; return; }
-      const lobbi = D.hal === 'lobbi', l = D.sd || [], y = $('#odanis'); duyme.hidden = lobbi; if (lobbi) acilib = false; panel.hidden = !acilib;
+      const lobbi = D.hal === 'lobbi', l = D.sd || [], y = $('#odanis'), q = $('#tercanli'); duyme.hidden = lobbi || !!q; /* «Tərs səs»də düymə aşağıdakı zolaqdadır */ if (lobbi) acilib = false; panel.hidden = !acilib;
       duyme.className = `${canli() ? (sus ? 'sus' : 'canli') : ''} ${['gedir', 'faul', 'pauza'].includes(D.hal) ? 'kartda' : ''}`; duyme.setAttribute('aria-label', canli() ? (sus ? 'Canlı danışıq, mikrofon bağlıdır' : 'Canlı danışıq açıqdır') : 'Canlı danışıq'); duyme.setAttribute('aria-expanded', acilib); const b = $('b', duyme); b.hidden = !l.length; b.textContent = l.length;
       const yaz = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; } };
+      if (q) { q.dataset.act = canli() ? 'o-danac' : 'o-danqosul'; q.disabled = qosulur; q.className = `d ikinci ${canli() ? (sus ? 'sus' : 'canli') : ''}`; yaz(q, (qosulur ? 'Mikrofon açılır…' : !canli() ? 'Canlı danışığa qoşul' : sus ? 'Mikrofon bağlıdır' : 'Canlı danışıq') + (l.length && !qosulur ? ` (${l.length})` : '')); }
       if (acilib) yaz(panel, `<header><h2>Canlı danışıq</h2><button data-act="o-danac" aria-label="Bağla">×</button></header>${ic(D)}`); if (y && lobbi) { y.hidden = false; yaz(y, `<h2>Canlı danışıq</h2>${ic(D)}`); }
     }
     addEventListener('pointerup', () => { for (const p of L.values()) if (p.au.srcObject && p.au.paused) cal(p); }); // brauzer səsi saxlayıbsa, toxunuş açır
-    addEventListener('pointerdown', (e) => { if (acilib && e.target.closest && !e.target.closest('#danpanel, #danduyme')) { acilib = false; ciz(); } });
+    addEventListener('pointerdown', (e) => { if (acilib && e.target.closest && !e.target.closest('#danpanel, #danduyme, #tercanli')) { acilib = false; ciz(); } });
     addEventListener('pagehide', () => { if (axin) cix(); });
     const act = { 'o-danac': () => { acilib = !acilib; ciz(); }, 'o-danqosul': qosul, 'o-dancix': () => cix(), 'o-dansus': () => sessiz(!sus) };
     return { act, tik, ciz, geldi, uygun, cix, canli, axinVer, baglar: L };

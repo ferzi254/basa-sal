@@ -32,6 +32,7 @@
   function hakim(no, toxum, indi) {
     const h = { no, bas: indi + 3200, esas: yeni(toxum), g: [], a: [0, 0], son: [0, 0], evvel: indi };
     const cari = (t) => Math.floor(addimda(t - h.bas));
+    h.gor = (t) => hesabla(h.esas, h.g, cari(t));
     h.donus = (k, l, t) => { // l: [[sıra, addım, yön], ...]
       if (!Array.isArray(l)) return false; let var_ = false;
       for (const x of l.slice(0, 12)) { if (!Array.isArray(x) || x[0] !== h.a[k] + 1 || !Number.isInteger(x[1]) || ![0, 1, 2, 3].includes(x[2])) continue; const n = Math.max(h.esas.n + 1, h.son[k] + 1, Math.min(x[1], Math.max(0, cari(t)) + 4)); h.a[k]++; h.son[k] = n; h.g.push([k, n, x[2]]); var_ = true; }
@@ -40,6 +41,18 @@
     h.tik = (t) => { if (t - h.evvel > 1200) h.bas += t - h.evvel; h.evvel = t; h.esas = hesabla(h.esas, h.g, cari(t) - GEC); h.g = h.g.filter((x) => x[1] > h.esas.n); return h.esas.s !== null; }; // telefon yatıbsa, oyun da dayanıb
     h.paket = (t) => ({ no, ms: t - h.bas, b: h.esas, g: h.g, a: h.a });
     return h;
+  }
+
+  /* Mirayın ilanı: hər addımda yemə yaxın və geniş yer qalan tərəfi seçir. Hərdən qabağındakını görmür ki, udmaq mümkün olsun */
+  function agil(st, k, zer = Math.random) {
+    const m = st.i[k], r = st.i[1 - k], dolu = new Set([...m.b.slice(0, -1), ...r.b.slice(0, -1)]), yem = new Set(st.y.map((y) => y[0])), qab = [0, 1, 2, 3].filter((y) => y !== (r.d + 2) % 4).map((y) => ireli(r.b[0], y));
+    if (zer() < (dolu.has(ireli(m.b[0], m.d)) ? 0.04 : 0.12)) return m.d; let en = -Infinity, sec = m.d;
+    for (const y of [m.d, (m.d + 1) % 4, (m.d + 3) % 4]) {
+      const b = ireli(m.b[0], y); if (dolu.has(b)) continue; const uz = new Map([[b, 0]]), l = [b]; let ya = 40;
+      for (let i = 0; i < l.length && l.length < 90; i++) { if (ya === 40 && yem.has(l[i])) ya = uz.get(l[i]); for (let d = 0; d < 4; d++) { const n = ireli(l[i], d); if (!dolu.has(n) && !uz.has(n)) { uz.set(n, uz.get(l[i]) + 1); l.push(n); } } }
+      const bal = -ya - (l.length < m.b.length + 6 ? 100 - l.length : 0) - (qab.includes(b) ? 12 : 0) + (y === m.d ? 0.5 : 0) + zer(); if (bal > en) { en = bal; sec = y; }
+    }
+    return sec;
   }
 
   /* ---- Hər telefonda: görünüş ---- */
@@ -68,6 +81,16 @@
     });
   }
 
+  /* Joystik. c: {x, y} mərkəz, d yön (0 yuxarı, 1 sağa, 2 aşağı, 3 sola, null heç biri). Barmaq uzağa gedəndə mərkəz də arxasınca gedir ki,
+     növbəti dönüşə qısa hərəkət bəs etsin. Çəpinə tutanda yön titrəməsin deyə o biri oxa keçmək üçün aydın fərq lazımdır */
+  const OLU = 8, CUB = 20;
+  function cubuq(c, px, py) {
+    let x = px - c.x, y = py - c.y; const u = Math.hypot(x, y); if (u < OLU) { c.d = null; return c; }
+    if (u > CUB) { const k = CUB / u; c.x += x * (1 - k); c.y += y * (1 - k); x *= k; y *= k; }
+    const a = Math.abs(x), b = Math.abs(y), yan = c.d === null ? a > b : c.d % 2 ? a * 1.4 > b : a > b * 1.4;
+    c.d = yan ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0; return c;
+  }
+
   function qur(d) {
     const { $, h, SES } = d; let H = null, V = null, secilen = [], goz = 0, yaySon = 0, donSon = 0, xalSon = [0, 0], reqem = -1, bitib = false;
     const menim = (D) => (D && D.il && D.il.l ? D.il.l.indexOf(d.men) : -1), indi = () => Date.now();
@@ -89,13 +112,14 @@
     function paketGeldi(p) { const D = d.D(); if (!D || !D.il || D.il.no !== p.no || !p.b) return; if (!V || V.no !== p.no) { V = oyuncu(p.no, menim(D)); xalSon = p.b.i.map((x) => x.x); reqem = -1; bitib = false; } V.paket(p, indi()); }
     function sahibLoop() {
       const R = d.R(); if (!H || !R || R.hal !== 'ilan' || !R.il || R.il.hal !== 'gedir') { H = null; return; }
+      const b = R.il.l.indexOf('miray'), g_ = b >= 0 && H.gor(indi()); if (g_ && g_.s === null && H.addim_ !== g_.n) { H.addim_ = g_.n; const y = agil(g_, b); if (y !== g_.i[b].d && H.donus(b, [[H.a[b] + 1, g_.n + 1, y]], indi())) yolla(); }
       if (H.tik(indi())) { const e = H.esas, M = R.il; M.hal = 'son'; M.son = { q: e.s, k: e.k, x: e.i.map((x) => x.x), b: { ...e, r: 0 } }; const o = e.s >= 0 && R.oy.find((x) => x.id === M.l[e.s]); if (o) o.xal += XAL; H = null; d.yay(); } else if (indi() - yaySon > 300) yolla();
     }
-    const dongu = setInterval(() => { if (H) sahibLoop(); const D = d.D(); if (V && V.g.length && D && D.hal === 'ilan' && indi() - donSon > 350) donYolla(); }, 40); // yolda itən dönüş təkrar gedir
+    const dongu = setInterval(() => { if (H) sahibLoop(); const D = d.D(); if (cub && cub.d !== null) don(cub.d); if (V && V.g.length && D && D.hal === 'ilan' && indi() - donSon > 350) donYolla(); }, 40); // yolda itən dönüş təkrar gedir
     function donYolla() { donSon = indi(); const D = d.D(); if (d.sahib()) { if (H && H.donus(menim(D), V.g, indi())) yolla(); } else d.gonder({ t: 'ild', id: d.men, no: V.no, g: V.g }); }
     function don(y) { const D = d.D(), i = menim(D); if (!V || i < 0 || D.hal !== 'ilan' || D.il.hal !== 'gedir' || V.no !== D.il.no) return; if (V.don(i ? (y + 2) % 4 : y, indi())) donYolla(); }
 
-    function olcu(c) { const b = c.parentNode.getBoundingClientRect(), alt = menim(d.D()) >= 0 ? 138 : 92, k = Math.max(10, Math.floor(Math.min((b.width - 4) / EN, (innerHeight - b.top - (d.D().il.hal === 'son' ? 260 : alt)) / UZ))), q = Math.min(3, devicePixelRatio || 1); c.style.width = k * EN + 'px'; c.style.height = k * UZ + 'px'; const e = Math.round(k * q) * EN; if (c.width !== e) { c.width = e; c.height = Math.round(k * q) * UZ; } }
+    function olcu(c) { const b = c.parentNode.getBoundingClientRect(), alt = menim(d.D()) >= 0 ? 160 : 92, k = Math.max(10, Math.floor(Math.min((b.width - 4) / EN, (innerHeight - b.top - (d.D().il.hal === 'son' ? 260 : alt)) / UZ))), q = Math.min(3, devicePixelRatio || 1); c.style.width = k * EN + 'px'; c.style.height = k * UZ + 'px'; const e = Math.round(k * q) * EN; if (c.width !== e) { c.width = e; c.height = Math.round(k * q) * UZ; } }
     function kadr() {
       goz = 0; const D = d.D(), c = $('#ilanm'); if (!c || !D || D.hal !== 'ilan') return; const i = menim(D);
       if (D.il.hal === 'son') { if (D.il.son) cek(c, D.il.son.b, 1, i === 1); return; }
@@ -107,15 +131,15 @@
     }
 
     function ekran(D) {
-      const M = D.il, i = menim(D), adi = (k) => d.adi(M.l[k]), alt = d.sahib() ? '<button class="link" data-act="o-et" data-v="lobbi">Otağın menyusu</button>' : '<button class="link" data-act="o-cix">Otaqdan çıx</button>';
+      const M = D.il, i = menim(D), adi = (k) => d.adi(M.l[k]), alt = d.menyu();
       if (M.hal === 'kim') {
-        const on = D.oy.filter((o) => o.on); secilen = secilen.filter((x) => on.some((o) => o.id === x));
+        const on = D.oy.filter((o) => o.on && !o.bot); secilen = secilen.filter((x) => on.some((o) => o.id === x));
         return `<div class="gemiler">${d.sahib() ? `<h1>Kim oynayır?</h1><p class="qayda">İki nəfər seçin, qalanlar izləyəcək.</p><div class="gkim">${on.map((o) => `<button class="d ikinci" data-act="o-ilansec" data-v="${h(o.id)}" aria-pressed="${secilen.includes(o.id)}">${h(o.ad)}</button>`).join('')}</div><button class="d esas" data-act="o-ilanbasla" ${secilen.length === 2 ? '' : 'disabled'}>Başla</button>` : '<h1>İlan</h1><p class="qayda">Otaq sahibi iki oyunçu seçir…</p>'}${alt}</div>`;
       }
       const sira = i === 1 ? [1, 0] : [0, 1], xal = (k) => (M.son ? M.son.x[k] : 0), lovhe = `<div class="ilanxal">${sira.map((k) => `<span class="r${k}"><b>${k === i ? 'Sən' : adi(k)}</b> <i id="ilanx${k}">${xal(k)}</i></span>`).join('')}</div>`;
-      if (M.hal === 'hazir') return `<div class="gemiler"><h1>İlan</h1>${i < 0 ? `<p class="qayda">${adi(0)} ilə ${adi(1)} oynayır.</p>` : `<p class="qayda">Sənin ilanın <b class="ilanreng r${i}">${i ? 'mavidir' : 'sarıdır'}</b> və aşağıdan başlayır.</p><ul class="ilanqayda"><li>Dönmək üçün ekranda barmağını çək və ya oxlara bas.</li><li>Yemə tez çatan böyüyür.</li><li>Özünə və ya rəqibin gövdəsinə dəyən uduzur.</li><li>Kənardan çıxan qarşı tərəfdən girir.</li></ul>`}
+      if (M.hal === 'hazir') return `<div class="gemiler"><h1>İlan</h1>${i < 0 ? `<p class="qayda">${adi(0)} ilə ${adi(1)} oynayır.</p>` : `<p class="qayda">Sənin ilanın <b class="ilanreng r${i}">${i ? 'mavidir' : 'sarıdır'}</b> və aşağıdan başlayır.</p><ul class="ilanqayda"><li>Aşağıdakı joystiki baş barmağınla istədiyin tərəfə çək, ilan ora dönür. Barmağını qaldırmaq lazım deyil.</li><li>Yemə tez çatan böyüyür.</li><li>Özünə və ya rəqibin gövdəsinə dəyən uduzur.</li><li>Kənardan çıxan qarşı tərəfdən girir.</li></ul>`}
         ${i >= 0 && !M.hz[i] ? '<button class="d esas" data-act="o-ilanhazir" data-v="ilanhazir">Hazıram</button>' : ''}<p class="qayda">${M.l.map((x, k) => (M.hz[k] ? '' : k === i ? '' : `${adi(k)} hələ hazır deyil`)).filter(Boolean).join('<br>') || (i >= 0 && !M.hz[i] ? 'Rəqib hazırdır, səni gözləyir.' : '')}</p>${alt}</div>`;
-      if (M.hal === 'gedir') return `<div class="ilanlar">${lovhe}<div class="ilanyer"><canvas id="ilanm" role="img" aria-label="Oyun meydanı"></canvas><div id="ilansay" hidden></div></div>${i >= 0 ? `<div class="ilanox">${[[0, 'Yuxarı'], [3, 'Sola'], [2, 'Aşağı'], [1, 'Sağa']].map(([y, a]) => `<button data-yon="${y}" aria-label="${a}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${y * 90}deg)"><path d="M12 5l8 11H4z"/></svg></button>`).join('')}</div>` : alt}</div>`;
+      if (M.hal === 'gedir') return `<div class="ilanlar${i >= 0 ? ' oynayan' : ''}">${lovhe}<div class="ilanyer"><canvas id="ilanm" role="img" aria-label="Oyun meydanı"></canvas><div id="ilansay" hidden></div></div>${i >= 0 ? `<div id="ilanpad"><div id="ilancub" role="img" aria-label="Joystik">${[0, 1, 2, 3].map((y) => `<svg viewBox="0 0 24 24" aria-hidden="true" style="--y:${y * 90}deg"><path d="M12 6l7 9H5z"/></svg>`).join('')}<i class="r${i}"></i></div></div>` : alt}</div>`;
       const s = M.son, q = s.q, ud = q === i, uduz = q < 0 ? 0 : 1 - q, seb = q < 0 ? 'İlanlar toqquşdu, xallar bərabərdir.' : s.k[0] && s.k[1] ? 'İlanlar toqquşdu, çox yem yeyən uddu.' : `${uduz === i ? 'Sən' : adi(uduz)} ${s.k[uduz] === 'oz' ? (uduz === i ? 'özünə dəydin.' : 'özünə dəydi.') : uduz === i ? 'rəqibin gövdəsinə dəydin.' : 'rəqibin gövdəsinə dəydi.'}`;
       return `<div class="gemiler"><h1>${q < 0 ? 'Heç-heçə' : i < 0 ? `${adi(q)} uddu!` : ud ? `Uddun! +${XAL}` : 'Uduzdun'}</h1><p class="qayda" role="status">${seb}</p>${lovhe}<div class="ilanyer"><canvas id="ilanm" role="img" aria-label="Son vəziyyət"></canvas></div>${i >= 0 || d.sahib() ? '<button class="d esas" data-act="o-et" data-v="ilanyeni">Yenidən oyna</button>' : ''}${d.sahib() && D.oy.filter((o) => o.on).length > 2 ? '<button class="d ikinci" data-act="o-et" data-v="ilanbasqa">Başqa oyunçular</button>' : ''}<div class="oxal">${d.xallar()}</div>${alt}</div>`;
     }
@@ -125,15 +149,22 @@
       if (M.hal === 'gedir' && H && (!V || V.no !== M.no)) setTimeout(() => { if (H) yolla(); }, 0);
       if (e && e.hal !== 'son' && M.hal === 'son') { if (!bitib) SES.cal('partlayis'); setTimeout(() => SES.cal(i >= 0 && M.son.q !== i ? 'bitdi' : 'qalib'), 600); }
     }
-    // Barmaqla çəkmək, oxlar, klaviatura
-    let bas = null; const oyunda = () => { const D = d.D(); return D && D.hal === 'ilan' && D.il.hal === 'gedir' && menim(D) >= 0; };
-    addEventListener('pointerdown', (e) => { if (!oyunda() || !e.target.closest) return; const b = e.target.closest('[data-yon]'); if (b) { don(+b.dataset.yon); return; } bas = e.target.closest('.ilanlar') && !e.target.closest('button') ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
-    addEventListener('pointermove', (e) => { if (!bas || e.pointerId !== bas.id || !oyunda()) return; const x = e.clientX - bas.x, y = e.clientY - bas.y; if (Math.max(Math.abs(x), Math.abs(y)) < 18) return; don(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0); bas.x = e.clientX; bas.y = e.clientY; });
-    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { bas = null; });
+    // Joystik (meydanın üstündə çəkmək də olur) və klaviatura
+    let cub = null; const oyunda = () => { const D = d.D(); return D && D.hal === 'ilan' && D.il.hal === 'gedir' && menim(D) >= 0; };
+    function cubCek() { // altlıq barmağın altına gəlir, başlıq barmaqla gedir
+      const e = $('#ilancub'); if (!e) return; const c = cub; e.classList.toggle('tutulub', !!c); e.dataset.d = c && c.d !== null ? c.d : '';
+      e.style.transform = c && c.pad ? `translate(${c.x - c.rx}px, ${c.y - c.ry}px)` : ''; e.lastElementChild.style.transform = c ? `translate(${c.px - c.x}px, ${c.py - c.y}px)` : '';
+    }
+    addEventListener('pointerdown', (e) => {
+      if (!oyunda() || !e.target.closest || !e.target.closest('.ilanlar') || e.target.closest('button')) return;
+      const p = e.target.closest('#ilanpad'), r = p && p.getBoundingClientRect(); cub = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, d: null, id: e.pointerId, pad: !!p, rx: r ? r.left + r.width / 2 : 0, ry: r ? r.top + r.height / 2 : 0 }; cubCek();
+    });
+    addEventListener('pointermove', (e) => { if (!cub || e.pointerId !== cub.id) return; if (!oyunda()) { cub = null; return; } cub.px = e.clientX; cub.py = e.clientY; cubuq(cub, e.clientX, e.clientY); if (cub.d !== null) don(cub.d); cubCek(); });
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (cub && e.pointerId === cub.id) { cub = null; cubCek(); } });
     addEventListener('keydown', (e) => { const y = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (y === undefined || !oyunda() || /INPUT|TEXTAREA/.test(e.target.tagName || '')) return; e.preventDefault(); don(y); });
     addEventListener('resize', () => { const c = $('#ilanm'); if (c && d.D() && d.D().hal === 'ilan') { olcu(c); if (!goz) goz = requestAnimationFrame(kadr); } });
     const act = { 'o-ilanhazir': () => { SES.oyat(); d.et('ilanhazir'); }, 'o-ilansec': (v) => { secilen = secilen.includes(v) ? secilen.filter((x) => x !== v) : [...secilen, v].slice(-2); yenile(); }, 'o-ilanbasla': () => d.et('ilankim', secilen) };
     return { emr, yenile, geldi, paketGeldi, donusGeldi, act, dongu, gor: () => V && V.gor(indi()) };
   }
-  g.ILAN = { EN, UZ, GEC, XAL, addimda, geri, yeni, addim, hesabla, hakim, oyuncu, qur };
+  g.ILAN = { EN, UZ, GEC, XAL, addimda, geri, yeni, addim, hesabla, hakim, oyuncu, cubuq, agil, qur };
 })(typeof window !== 'undefined' ? window : globalThis);

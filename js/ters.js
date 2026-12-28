@@ -126,5 +126,31 @@ Bu gün işə corabsız getdim
 Alma ağacdan düşüb yatır
 Zurna çalan yuxuya gedib`.split('\n');
 
-  g.TERS = { MAX, TEZLIK, CUMLE, kicilt, boyut, b64, b64ac, cevir, duzelt, yaz, cal, legv: () => yazan && yazan.legv() };
+  const xeta = (x) => (x.name === 'NotAllowedError' ? 'Mikrofona icazə verilməyib. Brauzerin ayarlarında icazə verin.' : x.name === 'NotFoundError' ? 'Mikrofon tapılmadı.' : x.name === 'NotSupportedError' ? 'Bu brauzer səs yaza bilmir.' : 'Səs yazılmadı. Bir də yoxlayın.');
+  /* Bir telefonda, otaqsız: biri cümlə deyir, telefon onu tərsinə səsləndirir, qalanlar əslini tapır */
+  function tek({ O, h, SES, bildir, tapildi, cixdi }) {
+    let hal = 'yaz', cumle = '', duz = null, trs = null, y = null, no = 0, tap = 0, cem = 0, var_ = false; const basqa = () => { const k = cumle; while (cumle === k) cumle = CUMLE[Math.floor(Math.random() * CUMLE.length)]; };
+    const d = (v, ad, sinif = 'ikinci') => `<button class="d ${sinif}" data-act="ters-et" data-v="${v}">${ad}</button>`, link = (v, ad) => `<button class="link" data-act="ters-et" data-v="${v}">${ad}</button>`;
+    function ciz() {
+      const ic = hal === 'hazir' ? `<h1>Hazırdır</h1><p class="qayda">Yoxla, sonra telefonu ortaya qoy.</p><div class="ikili">${d('duz', 'Düz dinlə')}${d('ters', 'Tərs dinlə')}</div>${d('ver', 'Hamıya səsləndir', 'esas')}${link('yeniden', 'Yenidən yaz')}`
+        : hal === 'tap' ? `<h1>Nə dedi?</h1><div class="tdinle">${d('ters', 'Tərs səsi dinlə', 'esas')}${d('yavas', 'Yavaş')}</div><p class="qayda">Tapan əslini ucadan desin.</p><div class="ikili">${d('tapdi', 'Tapdılar')}${d('yox', 'Tapan olmadı')}</div>`
+        : hal === 'son' ? `<p>${cem} cümlədən ${tap} tapılıb</p><h1>${var_ ? 'Düz tapdınız!' : 'Tapan olmadı'}</h1><div class="ikili">${d('duz', 'Əslini dinlə')}${d('ters', 'Tərsini dinlə')}</div>${d('yeni', 'Növbəti cümlə', 'esas')}`
+        : `<h1>Bir cümlə de</h1><p class="tcumle">${h(cumle)}</p>${hal === 'yaz' ? link('basqa', 'Başqa cümlə') : ''}<p class="qayda">Telefonu bir nəfər götürsün. Bunu və ya öz cümləsini desin, ən çox ${MAX} saniyə. Qalanlar eşitməsin.</p><button class="d ${hal === 'yaz' ? 'esas' : 'faul'}" data-act="ters-et" data-v="yaz" ${hal === 'acilir' ? 'disabled' : ''}>${hal === 'yazir' ? 'Dayandır <span id="tsan">0.0 s</span>' : hal === 'acilir' ? 'Mikrofon açılır…' : 'Danışmağa başla'}</button>`;
+      O.innerHTML = `<div class="ters">${ic}${link('cix', 'Oyundan çıx')}</div>`;
+    }
+    const cl = (p, s) => { const c = SES.kontekst(); if (p && c) cal(c, p, s); };
+    async function basla() {
+      if (hal === 'yazir') return y && y.dayan(); if (hal !== 'yaz') return; const oz = ++no; hal = 'acilir'; ciz();
+      try {
+        y = await yaz(SES.kontekst(), (s) => { if (oz !== no) return; if (hal === 'acilir') { hal = 'yazir'; ciz(); } const e = O.querySelector('#tsan'); if (e) e.textContent = `${Math.min(MAX, s).toFixed(1)} s`; });
+        const p = await y.soz; if (oz !== no) return; if (p) { duz = p; trs = cevir(p); hal = 'hazir'; } else { hal = 'yaz'; bildir('Səs eşidilmədi. Mikrofona yaxın danışın.'); }
+      } catch (x) { if (oz !== no) return; hal = 'yaz'; bildir(xeta(x)); }
+      ciz();
+    }
+    const bitdi = (t) => { if (hal !== 'tap') return; cem++; var_ = t; if (t) { tap++; tapildi(); } hal = 'son'; ciz(); cl(duz); }, yeni = () => { duz = trs = null; hal = 'yaz'; basqa(); ciz(); };
+    const ET = { yaz: basla, basqa: () => { basqa(); ciz(); }, duz: () => cl(duz), ters: () => cl(trs), yavas: () => cl(trs, 0.7), ver: () => { hal = 'tap'; ciz(); cl(trs); }, yeniden: () => { hal = 'yaz'; ciz(); }, tapdi: () => bitdi(true), yox: () => bitdi(false), yeni, cix: () => { no++; if (yazan) yazan.legv(); if (calan) try { calan.stop(); } catch {} cixdi(); } };
+    yeni(); return (v) => { if (Object.hasOwn(ET, v)) ET[v](); };
+  }
+
+  g.TERS = { xeta, tek, MAX, TEZLIK, CUMLE, kicilt, boyut, b64, b64ac, cevir, duzelt, yaz, cal, legv: () => yazan && yazan.legv() };
 })(typeof window !== 'undefined' ? window : globalThis);

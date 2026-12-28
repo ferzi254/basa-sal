@@ -49,13 +49,13 @@
     };
   }
 
-  /* rol: 'sahib' oyunçuları dinləyir, 'qonaq' otaq sahibini dinləyir */
+  /* rol: 'sahib' oyunçuları dinləyir, 'qonaq' otaq sahibini dinləyir, 'meydan' — sahibsiz otaq, hamı hamını dinləyir (öz mesajı da qayıdır) */
   async function qos(kod, rol, gelen, hal) {
     const xam = await crypto.subtle.importKey('raw', enc.encode(kod), 'PBKDF2', false, ['deriveBits']);
     const bit = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('basa-sal-otaq-1'), iterations: 150000 }, xam, 384));
     const acar = await crypto.subtle.importKey('raw', bit.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
     const ad = 'basasal/' + [...bit.slice(32)].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const oz = ad + (rol === 'sahib' ? '/o' : '/s'), qarsi = ad + (rol === 'sahib' ? '/s' : '/o');
+    const oz = ad + { sahib: '/o', qonaq: '/s', meydan: '/m' }[rol], qarsi = ad + { sahib: '/s', qonaq: '/o', meydan: '/m' }[rol];
     const gorulen = new Set();
     let qebul = Promise.resolve();                         // şifrə açılışı növbə ilə, mesajlar bir-birini ötməsin
     const al = (y) => { qebul = qebul.then(() => ac(y)); };

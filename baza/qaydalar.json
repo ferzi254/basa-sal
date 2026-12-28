@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sirr": {
+      "$id": {
+        ".write": "newData.exists() && $id.matches(/^[a-z0-9]{20}$/) && newData.child('a').isString() && newData.child('n').isString() && newData.child('k').isString() && newData.child('ad').isString() && newData.child('gor').isBoolean() && newData.child('r').isNumber() && newData.child('x').isNumber() && newData.child('h').isNumber() && newData.child('hx').isNumber() && newData.child('g').isNumber() && newData.child('gx').isNumber() && newData.child('s').isNumber() && ((newData.child('gor').val() === true && newData.child('ad').val().length >= 1 && newData.child('ad').val().length <= 20) || (newData.child('gor').val() === false && newData.child('ad').val().length <= 20)) && newData.child('r').val() >= 0 && newData.child('r').val() <= 7 && newData.child('r').val() % 1 === 0 && newData.child('x').val() >= 0 && newData.child('x').val() % 1 === 0 && newData.child('h').val() % 1 === 0 && newData.child('g').val() % 1 === 0 && newData.child('hx').val() >= 0 && newData.child('gx').val() >= 0 && newData.child('gx').val() <= 1500 && newData.child('h').val() * 604800000 <= now - 331200000 && newData.child('h').val() * 604800000 > now - 936000000 && newData.child('g').val() * 86400000 <= now + 14400000 && newData.child('g').val() * 86400000 > now - 72000000 && newData.child('s').val() === newData.child('h').val() * 1000000 + newData.child('hx').val() && ((!data.exists() && newData.child('a').val().length === 40 && newData.child('hx').val() === newData.child('x').val() && newData.child('gx').val() === newData.child('x').val()) || (data.exists() && newData.child('a').val() === data.child('a').val() && newData.child('n').val() !== data.child('n').val() && newData.child('k').val() === data.child('a').val() + newData.child('n').val() && newData.child('x').val() >= data.child('x').val() && ((newData.child('h').val() === data.child('h').val() && newData.child('hx').val() - data.child('hx').val() === newData.child('x').val() - data.child('x').val()) || (newData.child('h').val() !== data.child('h').val() && newData.child('hx').val() === newData.child('x').val() - data.child('x').val())) && ((newData.child('g').val() === data.child('g').val() && newData.child('gx').val() - data.child('gx').val() === newData.child('x').val() - data.child('x').val()) || (newData.child('g').val() !== data.child('g').val() && newData.child('gx').val() === newData.child('x').val() - data.child('x').val()))))",
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "k": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "ad": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "gor": {
+          ".validate": "newData.isBoolean()"
+        },
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "x": {
+          ".validate": "newData.isNumber()"
+        },
+        "h": {
+          ".validate": "newData.isNumber()"
+        },
+        "hx": {
+          ".validate": "newData.isNumber()"
+        },
+        "g": {
+          ".validate": "newData.isNumber()"
+        },
+        "gx": {
+          ".validate": "newData.isNumber()"
+        },
+        "s": {
+          ".validate": "newData.isNumber()"
+        },
+        "$basqa": {
+          ".validate": false
+        }
+      }
+    },
+    "adlar": {
+      "$k": {
+        ".read": true,
+        ".write": "(newData.isString() && $k.length <= 20 && root.child('sirr').child(newData.val()).child('ad').val().replace('İ', 'i').replace('ı', 'i').toLowerCase().replace(' ', '_') === $k && (!data.exists() || data.val() === newData.val() || root.child('sirr').child(data.val()).child('ad').val().replace('İ', 'i').replace('ı', 'i').toLowerCase().replace(' ', '_') !== $k)) || (!newData.exists() && data.exists() && root.child('sirr').child(data.val()).child('ad').val().replace('İ', 'i').replace('ı', 'i').toLowerCase().replace(' ', '_') !== $k)",
+        ".validate": "newData.isString() && newData.val().length === 20"
+      }
+    },
+    "siyahi": {
+      ".read": "(query.orderByChild === 'x' || query.orderByChild === 's') && query.limitToLast <= 100",
+      ".indexOn": [
+        "x",
+        "s"
+      ],
+      "$id": {
+        ".write": "(newData.exists() && root.child('adlar').child(newData.child('ad').val().replace('İ', 'i').replace('ı', 'i').toLowerCase().replace(' ', '_')).val() === $id && root.child('sirr').child($id).child('gor').val() === true && newData.child('ad').val() === root.child('sirr').child($id).child('ad').val() && newData.child('r').val() === root.child('sirr').child($id).child('r').val() && newData.child('x').val() === root.child('sirr').child($id).child('x').val() && newData.child('s').val() === root.child('sirr').child($id).child('s').val()) || (!newData.exists() && root.child('sirr').child($id).child('gor').val() === false)",
+        "ad": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "r": {
+          ".validate": "newData.isNumber()"
+        },
+        "x": {
+          ".validate": "newData.isNumber()"
+        },
+        "s": {
+          ".validate": "newData.isNumber()"
+        },
+        "$basqa": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

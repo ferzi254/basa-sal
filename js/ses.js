@@ -25,6 +25,10 @@
     su() { ton(420, 0, 0.09, 'sine', 0.2); ton(240, 0.07, 0.22, 'sine', 0.22); },
     deydi() { kuy(0.3, 0.5); ton(120, 0, 0.25, 'square', 0.22); },
     partlayis() { kuy(0.95, 0.8); ton(90, 0, 0.5, 'sawtooth', 0.35); ton(55, 0.1, 0.7, 'square', 0.25); },
+    das() { ton(210, 0, 0.05, 'square', 0.16); ton(1250, 0, 0.03, 'triangle', 0.2); },
+    kart() { kuy(0.09, 0.35); },
+    fiska() { ton(2100, 0, 0.04, 'triangle', 0.16); ton(2500, 0.06, 0.05, 'triangle', 0.16); },
+    zer() { for (let i = 0; i < 5; i++) ton(300 + (i % 2) * 140, i * 0.07, 0.04, 'square', 0.14); },
     tiq() { ton(1500, 0, 0.025, 'square', 0.07); },
     qalib() { [523, 659, 784, 1047].forEach((f, i) => ton(f, i * 0.1, 0.25, 'triangle', 0.28)); }
   };

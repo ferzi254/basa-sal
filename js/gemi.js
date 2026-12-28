@@ -13,12 +13,31 @@
   function tesadufi() {
     for (;;) { const l = []; for (const n of FILO) { const ola = []; for (let x = 0; x < N * N; x++) for (const d of n > 1 ? [false, true] : [false]) { const k = xanalar(x, n, d); if (sigir(k, l)) ola.push(k); } if (!ola.length) break; l.push(ola[Math.floor(Math.random() * ola.length)]); } if (l.length === FILO.length) return l; }
   }
+  /* Barmaqla çəkilən gəmi: du sağa, dv aşağı xana sayı. Lövhədən çıxmır, ok: başqa gəmiyə toxunmur */
+  function surusdur(l, i, du, dv) {
+    const k = l[i], n = k.length, dik = n > 1 && k[1] - k[0] === N, ic = (x, son) => Math.max(0, Math.min(son, x)), y = xanalar(ic(Math.floor(k[0] / N) + dv, N - (dik ? n : 1)) * N + ic(k[0] % N + du, N - (dik ? 1 : n)), n, dik);
+    return { k: y, ok: sigir(y, l.filter((_, j) => j !== i)) };
+  }
+  /* Gəmini çevir: ən yaxın uyğun yer. Heç yerdə sığmırsa, null */
+  function cevrilmis(l, i) {
+    const k = l[i], n = k.length, dik = !(k[1] - k[0] === N), orta = (y) => [y.reduce((c, x) => c + Math.floor(x / N), 0) / n, y.reduce((c, x) => c + x % N, 0) / n], [s, u] = orta(k), basqa = l.filter((_, j) => j !== i); let en = null, uz = 99;
+    if (n > 1) for (let x = 0; x < N * N; x++) { const y = xanalar(x, n, dik); if (!sigir(y, basqa)) continue; const [a, b] = orta(y), m = Math.hypot(a - s, b - u); if (m < uz) { uz = m; en = y; } }
+    return en;
+  }
   /* Bir atış: v — lövhənin açıq hissəsi (. naməlum, o boş, x yaralı, # batmış) */
   function vur(gemiler, v, x) {
     const a = v.split(''), k = gemiler.find((l) => l.includes(x)); if (!k) { a[x] = 'o'; return { v: a.join(''), n: 'bos', g: [x] }; }
     a[x] = 'x'; if (!k.every((y) => a[y] === 'x')) return { v: a.join(''), n: 'vur', g: [x] };
     k.forEach((y) => qonsu(y).forEach((z) => { if (a[z] === '.') a[z] = 'o'; })); k.forEach((y) => { a[y] = '#'; }); // batan geminin ətrafı boşdur
     return { v: a.join(''), n: 'bat', g: k };
+  }
+  /* Mirayın atışı: yalnız lövhənin açıq hissəsinə baxır. Qalan gəmilərin sığa biləcəyi yerləri sayır, yaralı gəminin ardını axtarır.
+     Hər dəfə ən yaxşısını seçmir ki, udmaq mümkün olsun */
+  function agil(v, bat, zer = Math.random) {
+    const q = FILO.slice(); bat.forEach((n) => q.splice(q.indexOf(n), 1)); const yara = [...v].flatMap((c, x) => (c === 'x' ? [x] : [])), say = Array(N * N).fill(0);
+    for (const n of q) for (let x = 0; x < N * N; x++) for (const d of n > 1 ? [false, true] : [false]) { const k = xanalar(x, n, d); if (k && k.every((y) => v[y] === '.' || v[y] === 'x') && yara.every((y) => k.includes(y))) k.forEach((y) => { if (v[y] === '.') say[y]++; }); }
+    const yan = (x) => !yara.length || yara.some((y) => Math.abs(y - x) === N || Math.abs(y - x) === 1), l = say.flatMap((s, x) => (s && yan(x) ? [x] : [])).sort((a, b) => say[b] - say[a]); if (!l.length) return v.indexOf('.');
+    const ust = l.filter((x) => say[x] === say[l[0]]); return yara.length || zer() < 0.5 ? ust[Math.floor(zer() * ust.length)] : l[Math.floor(zer() * l.length)];
   }
   const batan = (gemiler, v) => gemiler.filter((k) => v[k[0]] === '#').map((k) => k.length);
 
@@ -39,7 +58,7 @@
     const bitir = (q) => { M.hal = 'son'; M.qalib = q; M.l.forEach((x, k) => { x.g = R.gx[k]; }); const o = R.oy.find((x) => x.id === M.l[q].id); if (o) o.xal += XAL; return true; };
     if (a === 'gemivur' && M.hal === 'gedir' && i === M.nov && Number.isInteger(v)) {
       const q = 1 - i, y = M.l[q]; if (y.v[v] !== '.') return false;
-      const s = vur(R.gx[q], y.v, v); y.v = s.v; y.bat = batan(R.gx[q], s.v); M.son = { no: ((M.son && M.son.no) || 0) + 1, q, x: v, n: s.n, g: s.g };
+      const s = vur(R.gx[q], y.v, v), z = M.l[i]; y.v = s.v; z.at = (z.at || 0) + 1; z.dy = (z.dy || 0) + (s.n !== 'bos'); y.bat = batan(R.gx[q], s.v); M.son = { no: ((M.son && M.son.no) || 0) + 1, q, x: v, n: s.n, g: s.g };
       if (y.bat.length === FILO.length) return bitir(i);
       if (s.n === 'bos') M.nov = q; return true;
     }
@@ -48,58 +67,68 @@
     return false;
   }
 
+  /* Gəmilərin yuxarıdan görünüşü, burnu sağa: 1 kater, 2 gözətçi gəmisi, 3 kreyser. Bir xana 100 vahiddir */
+  const X_ = 'stroke="#14242f" stroke-width="5" stroke-linejoin="round"', top_ = (x, r) => `<path d="M${x} 50h${r * 2.6}" stroke="#14242f" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="50" r="${r}" fill="#51626f" ${X_}/>`;
+  const govde = (e, r, y) => `<path d="M10 ${50 - y}Q3 50 10 ${50 + y}L${e - 46} ${52 + y}Q${e - 18} ${46 + y} ${e - 3} 50Q${e - 18} ${54 - y} ${e - 46} ${48 - y}Z" fill="${r}" ${X_}/>`;
+  const SEKIL = {
+    1: govde(100, '#fff', 27) + '<path d="M19 34Q15 50 19 66L56 68Q74 63 84 50Q74 37 56 32Z" fill="#d99a55"/><rect x="0" y="40" width="13" height="20" rx="4" fill="#d81f2a" ' + X_ + '/><rect x="27" y="35" width="25" height="30" rx="6" fill="#ffc02e" ' + X_ + '/><path d="M52 37q12 13 0 26z" fill="#4fb3ff" ' + X_ + '/>',
+    2: govde(200, '#e9eff3', 29) + '<path d="M20 33Q16 50 20 67L152 69Q174 63 186 50Q174 37 152 31Z" fill="#9db0bd"/><rect x="66" y="31" width="42" height="38" rx="7" fill="#fff" ' + X_ + '/><path d="M96 37v26" stroke="#4fb3ff" stroke-width="9" stroke-linecap="round"/><circle cx="44" cy="50" r="11" fill="#d81f2a" ' + X_ + '/>' + top_(136, 14),
+    3: govde(300, '#d3dde4', 32) + '<path d="M20 30Q16 50 20 70L250 72Q273 65 286 50Q273 35 250 28Z" fill="#8398a7"/><circle cx="54" cy="50" r="19" fill="#5f7685" stroke="#fff" stroke-width="4"/><path d="M47 42v16M61 42v16M47 50h14" stroke="#fff" stroke-width="4"/><rect x="112" y="27" width="54" height="46" rx="8" fill="#fff" ' + X_ + '/><path d="M154 35v30" stroke="#4fb3ff" stroke-width="9" stroke-linecap="round"/><circle cx="130" cy="50" r="10" fill="#d81f2a" ' + X_ + '/><circle cx="92" cy="50" r="9" fill="#51626f" ' + X_ + '/>' + top_(190, 14) + top_(234, 13)
+  };
+  const sekil = (n, dik, sinif = '') => `<svg class="gsek${dik ? ' dik' : ''}${sinif}" style="--n:${n}" viewBox="0 0 ${dik ? 100 : n * 100} ${dik ? n * 100 : 100}" aria-hidden="true">${dik ? `<g transform="translate(0 ${n * 100}) rotate(-90)">${SEKIL[n]}</g>` : SEKIL[n]}</svg>`;
+  /* Batan gəmilər açıq lövhədən tapılır: gəmilər toxunmur, ona görə yan-yana olan # xanaları bir gəmidir */
+  const batanlar = (v) => [...v].flatMap((c, x) => { if (c !== '#' || (x % N && v[x - 1] === '#') || (x >= N && v[x - N] === '#')) return []; const ad = v[x + N] === '#' ? N : 1, k = [x]; while ((ad === N || k[k.length - 1] % N < N - 1) && v[k[k.length - 1] + ad] === '#') k.push(k[k.length - 1] + ad); return [k]; });
+
   /* Ekran: hamıda. d — otağın köməkçiləri */
   function qur(d) {
     const YER = 'basa-sal-gemi', { $, h, SES } = d;
     let duz = null, gozle = null, secilen = []; // duz: öz düzülüşüm; gozle: göndərilən atış
+    let nis = null, atildi = 0, tut = null, suruldu = 0; // nis: nişan alan barmaq; tut: çəkilən gəmi
     const oxu = () => { try { return JSON.parse(localStorage.getItem(YER) || 'null'); } catch { return null; } };
     const yadda = () => { try { localStorage.setItem(YER, JSON.stringify(duz)); } catch {} };
-    const acar = (D) => `${D.ep}/${D.gm.no}`, sirada = () => duz.g.findIndex((k) => !k);
-    function hazirla(D) { if (duz && duz.acar === acar(D)) return; const x = oxu(); duz = x && x.acar === acar(D) ? x : { acar: acar(D), g: FILO.map(() => null), sec: 0, dik: false }; gozle = null; }
+    const acar = (D) => `${D.ep}/${D.gm.no}`;
+    function hazirla(D) { if (duz && duz.acar === acar(D)) return; const x = oxu(); duz = x && x.acar === acar(D) && duzgun(x.g) ? x : { acar: acar(D), g: tesadufi() }; gozle = tut = nis = null; yadda(); }
     const dikdir = (k) => k.length > 1 && k[1] - k[0] === N;
-    function lovha(v, gemiler, { act = '', son = null, sinif = '', sec = -1, ad = '' } = {}) {
-      const yer = new Map(); (gemiler || []).forEach((k, i) => k && k.forEach((x, j) => yer.set(x, { i, j, n: k.length, dik: dikdir(k) })));
-      const batmis = new Set([...v].flatMap((c, x) => (c === '#' ? [x] : [])));
+    function lovha(v, gemiler, { act = '', son = null, sinif = '', ad = '' } = {}) {
+      const yer = new Map(); (gemiler || batanlar(v)).forEach((k) => k.forEach((x, j) => yer.set(x, { j, n: k.length, dik: dikdir(k) })));
       const bir = (x) => {
         const y = yer.get(x), c = v[x], yeni = son && son.g.includes(x); let s = '';
-        if (y) s += ` gemi${y.dik ? ' dik' : ''}${y.j === 0 ? ' bas' : ''}${y.j === y.n - 1 ? ' son' : ''}${y.i === sec ? ' sec' : ''}`;
-        s += c === 'o' ? ' bosh' : c === 'x' ? ' vur' : batmis.has(x) ? ' bat' : ''; if (yeni) s += ` yeni ${son.n}`;
-        const ad_ = `${'ABCDEFGH'[x % N]}${Math.floor(x / N) + 1}${c === 'o' ? ', boş' : c === 'x' ? ', yaralı' : c === '#' ? ', batıb' : ''}`;
-        return act ? `<button class="x${s}" data-act="${act}" data-v="${x}" aria-label="${ad_}" ${c !== '.' && act === 'o-gemivur' ? 'disabled' : ''}><i></i></button>` : `<span class="x${s}"><i></i></span>`;
+        if (y) s += ' gemi'; const gemi_ = y && !y.j ? sekil(y.n, y.dik, `${c === '#' ? ' batib' : ''}${gemiler ? '' : ' tapilan'}`) : '';
+        s += c === 'o' ? ' bosh' : c === 'x' ? ' vur' : c === '#' ? ' bat' : ''; if (yeni) s += ` yeni ${son.n}`; const mermi = son && son.x === x ? '<em></em>' : '';
+        const ad_ = `${'ABCDEFGH'[x % N]}${Math.floor(x / N) + 1}${c === 'o' ? ', boş' : c === 'x' ? ', yaralı' : c === '#' ? ', batıb' : ''}${act === 'o-gemicevir' ? ', gəmini çevir' : ''}`;
+        return act && (act !== 'o-gemicevir' || y) ? `<button class="x${s}" data-act="${act}" data-v="${x}" aria-label="${ad_}" ${c !== '.' ? 'aria-disabled="true"' : ''}>${gemi_}<i></i>${mermi}</button>` : `<span class="x${s}">${gemi_}<i></i>${mermi}</span>`;
       };
       return `<div class="lovha ${sinif}" ${act ? 'role="group"' : 'role="img"'} aria-label="${h(ad)}">${Array.from({ length: N * N }, (_, x) => bir(x)).join('')}</div>`;
     }
-    const filo = (bat, ad) => { const q = [...bat]; return `<div class="filo" role="img" aria-label="${ad}: ${FILO.length - bat.length} gəmi qalıb">${FILO.map((n) => { const i = q.indexOf(n); if (i >= 0) q.splice(i, 1); return `<span class="${i >= 0 ? 'bat' : ''}">${'<i></i>'.repeat(n)}</span>`; }).join('')}</div>`; };
-    const alt = () => (d.sahib() ? '<button class="link" data-act="o-et" data-v="lobbi">Otağın menyusu</button>' : '<button class="link" data-act="o-cix">Otaqdan çıx</button>');
+    const filo = (bat, ad) => { const q = [...bat]; return `<div class="filo" role="img" aria-label="${ad}: ${FILO.length - bat.length} gəmi qalıb">${FILO.map((n) => { const i = q.indexOf(n); if (i >= 0) q.splice(i, 1); return sekil(n, false, i >= 0 ? ' batib' : ''); }).join('')}</div>`; };
+    const alt = () => d.menyu();
 
     function ekran(D) {
       const M = D.gm, i = M.l ? M.l.findIndex((x) => x.id === d.men) : -1, adi = (k) => d.adi(M.l[k].id); let ic;
       if (M.hal === 'kim') {
-        const on = D.oy.filter((o) => o.on); secilen = secilen.filter((x) => on.some((o) => o.id === x));
+        const on = D.oy.filter((o) => o.on && !o.bot); secilen = secilen.filter((x) => on.some((o) => o.id === x));
         ic = d.sahib() ? `<h1>Kim döyüşür?</h1><p class="qayda">İki nəfər seçin, qalanlar izləyəcək.</p><div class="gkim">${on.map((o) => `<button class="d ikinci" data-act="o-gemisec" data-v="${h(o.id)}" aria-pressed="${secilen.includes(o.id)}">${h(o.ad)}</button>`).join('')}</div><button class="d esas" data-act="o-gemibasla" ${secilen.length === 2 ? '' : 'disabled'}>Başla</button>` : '<h1>Gəmi döyüşü</h1><p class="qayda">Otaq sahibi iki oyunçu seçir…</p>';
         return `<div class="gemiler">${ic}${alt()}</div>`;
       }
       if (M.hal === 'duz' && i < 0) ic = `<h1>Gəmilər düzülür</h1><p class="qayda">${M.l.map((x, k) => `${adi(k)}: ${x.hazir ? 'hazırdır' : 'düzür…'}`).join('<br>')}</p>`;
       else if (M.hal === 'duz') {
-        hazirla(D); const hazir = M.l[i].hazir, qal = duz.g.filter((k) => !k).length;
+        hazirla(D); const hazir = M.l[i].hazir;
         if (hazir) ic = `<h1>Gəmilərin hazırdır</h1><p class="qayda">${adi(1 - i)} hələ düzür…</p>${lovha(BOS, duz.g, { ad: 'Mənim gəmilərim' })}<button class="link" data-act="o-et" data-v="gemideyis">Yerlərini dəyiş</button>`;
-        else ic = `<h1>Gəmilərini düz</h1><p class="qayda">${qal ? 'Gəmini seç, xanaya toxun. Gəmilər toxunmasın.' : 'Yerini dəyişmək üçün gəmiyə toxun.'}</p>
-          <div class="tersane">${FILO.map((n, k) => `<button data-act="o-gemial" data-v="${k}" class="${duz.g[k] ? 'qoyulub' : ''}" aria-pressed="${duz.sec === k}" aria-label="${n} xanalıq gəmi${duz.g[k] ? ', qoyulub' : ''}">${'<i></i>'.repeat(n)}</button>`).join('')}</div>
-          ${lovha(BOS, duz.g, { act: 'o-gemiqoy', sec: duz.sec, ad: 'Mənim gəmilərim' })}
-          <div class="gduyme"><button class="d ikinci" data-act="o-gemicevir">Çevir: ${duz.dik ? 'şaquli' : 'üfüqi'}</button><button class="d ikinci" data-act="o-gemitesaduf">Təsadüfi düz</button></div>
-          <button class="d esas" data-act="o-gemihazir" ${qal ? 'disabled' : ''}>${qal ? `${qal} gəmi qalıb` : 'Hazıram'}</button>`;
+        else ic = `<h1>Gəmilərini düz</h1><p class="qayda">Gəmini barmağınla çək. Çevirmək üçün üstünə toxun.</p>
+          ${lovha(BOS, duz.g, { act: 'o-gemicevir', sinif: 'duzen', ad: 'Mənim gəmilərim' })}
+          <div class="gduyme"><button class="d ikinci" data-act="o-gemitesaduf">Qarışdır</button><button class="d esas" data-act="o-gemihazir">Hazıram</button></div>`;
       } else if (i < 0) { // izləyən: iki lövhə, gəmilərin yeri göstərilmir
         ic = `<h1>${M.hal === 'son' ? `${adi(M.qalib)} uddu!` : `${adi(M.nov)} vurur`}</h1><div class="gizle">${M.l.map((x, k) => `<div><p>${adi(k)}</p>${lovha(x.v, x.g, { son: M.son && M.son.q === k ? M.son : null, ad: adi(k) })}${filo(x.bat, adi(k))}</div>`).join('')}</div>`;
       } else {
         hazirla(D); const q = 1 - i, men_ = M.l[i], o = M.l[q], novbem = M.hal === 'gedir' && M.nov === i, s = M.son, bit = M.hal === 'son';
         const yox = !bit && !D.oy.some((x) => x.id === o.id && x.on);
         const xeber = yox ? `${adi(q)} otaqda deyil. Qayıdanda oyun davam edəcək.` : bit ? (M.teslim ? (M.qalib === i ? `${adi(q)} təslim oldu.` : 'Təslim oldun.') : M.qalib === i ? 'Bütün gəmilərini batırdın.' : 'Bütün gəmilərin batdı.')
-          : !s ? (novbem ? 'Bir xanaya toxun.' : 'Birinci o başlayır.') : s.q === q ? (s.n === 'bat' ? 'Batırdın! Davam et.' : s.n === 'vur' ? 'Dəydi! Gəminin qalanını tap.' : 'Boşa getdi, növbə keçdi.') : s.n === 'bat' ? 'Bir gəmini batırdı.' : s.n === 'vur' ? 'Gəmin yaralandı.' : 'O boşa atdı.';
+          : !s ? (novbem ? 'Barmağını lövhədə gəzdir, buraxanda atəş açılır.' : 'Birinci o başlayır.') : s.q === q ? (s.n === 'bat' ? 'Batırdın! Davam et.' : s.n === 'vur' ? 'Dəydi! Gəminin qalanını tap.' : 'Boşa getdi, növbə keçdi.') : s.n === 'bat' ? 'Bir gəmini batırdı.' : s.n === 'vur' ? 'Gəmin yaralandı.' : 'O boşa atdı.';
         ic = `<h1>${bit ? (M.qalib === i ? `Uddun! +${XAL}` : 'Uduzdun') : novbem ? 'Sənin növbən: vur!' : `${adi(M.nov)} vurur…`}</h1><p class="qayda" role="status">${xeber}</p>
-          <div class="gbas"><b>${adi(q)}</b>${filo(o.bat, adi(q))}</div>${lovha(o.v, o.g, { act: bit ? '' : 'o-gemivur', son: s && s.q === q ? s : null, sinif: novbem || bit ? '' : 'gozleyir', ad: `${adi(q)} lövhəsi` })}
-          <div class="gbas"><b>Mənim gəmilərim</b>${filo(men_.bat, 'Mənim')}</div>${lovha(men_.v, duz.g.every(Boolean) ? duz.g : men_.g, { son: s && s.q === i ? s : null, sinif: 'kicik', ad: 'Mənim gəmilərim' })}`;
+          <div class="gbas"><b>${adi(q)}</b>${filo(o.bat, adi(q))}</div>${lovha(o.v, o.g, { act: bit ? '' : 'o-gemivur', son: s && s.q === q ? s : null, sinif: novbem ? 'nisanli' : bit ? '' : 'gozleyir', ad: `${adi(q)} lövhəsi` })}
+          <div class="gbas"><b>Gəmilərim</b>${filo(men_.bat, 'Mənim')}</div>${lovha(men_.v, duz.g, { son: s && s.q === i ? s : null, sinif: `kicik${s && s.q === i && s.n !== 'bos' ? ' silkele' : ''}`, ad: 'Mənim gəmilərim' })}`;
       }
-      if (M.hal === 'son') { const duyme = `${i >= 0 || d.sahib() ? '<button class="d esas" data-act="o-et" data-v="gemiyeni">Yenidən oyna</button>' : ''}${d.sahib() && D.oy.filter((o) => o.on).length > 2 ? '<button class="d ikinci" data-act="o-et" data-v="gemibasqa">Başqa oyunçular</button>' : ''}`; ic = (i < 0 ? ic.replace('</h1>', '</h1>' + duyme) : ic.replace('</p>', '</p>' + duyme)) + `<div class="oxal">${d.xallar()}</div>`; }
+      if (M.hal === 'son') { const duyme = `${i >= 0 || d.sahib() ? '<button class="d esas" data-act="o-et" data-v="gemiyeni">Yenidən oyna</button>' : ''}${d.sahib() && D.oy.filter((o) => o.on).length > 2 ? '<button class="d ikinci" data-act="o-et" data-v="gemibasqa">Başqa oyunçular</button>' : ''}`; ic = (i < 0 ? ic.replace('</h1>', '</h1>' + duyme) : ic.replace('</p>', '</p>' + duyme)) + (M.l.some((x) => x.at) ? `<p class="qayda gsay">${M.l.map((x, k) => `<span>${k === i ? 'Sən' : adi(k)}: ${x.at || 0} atış, ${x.at ? Math.round(100 * x.dy / x.at) : 0}% dəqiq</span>`).join('')}</p>` : '') + `<div class="oxal">${d.xallar()}</div>`; }
       return `<div class="gemiler">${ic}${M.hal === 'gedir' && i >= 0 ? '<button class="link" data-act="o-gemiteslim">Təslim ol</button>' : ''}${alt()}</div>`;
     }
     const yenile = () => { const D = d.D(); if (D && D.hal === 'gemi' && $('#osehne')) d.deyis($('#osehne'), ekran(D)); };
@@ -107,32 +136,49 @@
     function geldi(evvel, D) {
       const M = D.gm, e = evvel && evvel.hal === 'gemi' && evvel.gm && evvel.gm.no === M.no ? evvel.gm : null; if (gozle && (!e || M.hal !== 'gedir' || (M.son && M.son.no !== gozle.no))) gozle = null;
       if (!e) return; const s = M.son, i = M.l ? M.l.findIndex((x) => x.id === d.men) : -1;
-      if (s && (!e.son || e.son.no !== s.no)) { SES.cal({ bos: 'su', vur: 'deydi', bat: 'partlayis' }[s.n]); if (s.n !== 'bos') SES.titre(s.n === 'bat' ? [120, 60, 260] : 90); }
-      if (M.hal === 'son' && e.hal !== 'son') setTimeout(() => SES.cal(i >= 0 && M.qalib !== i ? 'bitdi' : 'qalib'), 700);
+      if (s && (!e.son || e.son.no !== s.no)) { setTimeout(() => { SES.cal({ bos: 'su', vur: 'deydi', bat: 'partlayis' }[s.n]); if (s.n !== 'bos') SES.titre(s.n === 'bat' ? [120, 60, 260] : 90); }, 380); } // mərmi düşəndə
+      if (M.hal === 'son' && e.hal !== 'son') setTimeout(() => SES.cal(i >= 0 && M.qalib !== i ? 'bitdi' : 'qalib'), 1100);
       else if (M.hal === 'gedir' && M.nov === i && (e.hal !== 'gedir' || e.nov !== i)) SES.titre([60, 50, 60]);
     }
     function vurGonder() { gozle.vaxt = Date.now(); d.et('gemivur', gozle.x); }
     function tik() { const D = d.D(); if (gozle && D && D.hal === 'gemi' && Date.now() - gozle.vaxt > 2500) vurGonder(); } // yolda itən atış
-    function qoy(x) {
-      const l = duz.g, i = l.findIndex((k) => k && k.includes(x));
-      if (i >= 0) { if (duz.sec === i) return cevir(); duz.sec = i; duz.dik = l[i].length > 1 ? dikdir(l[i]) : duz.dik; return yenile(); }
-      if (duz.sec < 0) return; const k = yerTap(x, duz.sec, duz.dik); if (!k) return d.bildir('Bura sığmır. Gəmilər bir-birinə toxunmasın.');
-      const teze = !l[duz.sec]; l[duz.sec] = k; if (teze) duz.sec = sirada(); yadda(); yenile();
+    function cevir(x) {
+      const i = duz.g.findIndex((k) => k.includes(x)); if (i < 0 || duz.g[i].length < 2 || Date.now() - suruldu < 350) return;
+      const y = cevrilmis(duz.g, i); if (!y) return d.bildir('Burada çevrilmir, yer yoxdur.'); duz.g[i] = y; yadda(); yenile();
     }
-    /* Toxunulan xana gəminin içində qalmaqla uyğun gələn ilk yer */
-    function yerTap(x, i, dik) { const basqa = duz.g.filter((_, j) => j !== i), n = FILO[i], ad = dik ? N : 1, u = dik ? Math.floor(x / N) : x % N; for (let a = 0; a < n && a <= u; a++) { const k = xanalar(x - a * ad, n, dik); if (sigir(k, basqa)) return k; } return null; }
-    function cevir() {
-      const k = duz.sec >= 0 && duz.g[duz.sec]; if (k && k.length > 1) { const y = yerTap(k[0], duz.sec, !dikdir(k)); if (!y) return d.bildir('Burada çevrilmir, yer yoxdur.'); duz.g[duz.sec] = y; duz.dik = dikdir(y); yadda(); } else duz.dik = !duz.dik;
-      yenile();
+    /* Nişan: barmağın altındakı xananın sətri və sütunu işıqlanır, buraxanda atəş açılır, lövhədən kənarda buraxanda yox */
+    const altda = (e) => { const b = document.elementFromPoint(e.clientX, e.clientY); return b && b.closest('.nisanli .x'); };
+    function nisanla(b) { const l = $('.nisanli'); if (!l) return; const x = b ? [...l.children].indexOf(b) : -1; [...l.children].forEach((c, y) => { c.classList.toggle('xett', x >= 0 && x !== y && (y % N === x % N || Math.floor(y / N) === Math.floor(x / N))); c.classList.toggle('hedef', x === y); }); }
+    function ates(x) {
+      const D = d.D(), M = D && D.gm; if (!M || M.hal !== 'gedir' || gozle) return; if (M.l[M.nov].id !== d.men) return d.bildir('İndi növbə qarşı tərəfdədir.'); if (M.l[1 - M.nov].v[x] !== '.') return;
+      SES.oyat(); SES.cal('kec'); nisanla(null); const b = $(`#osehne [data-act=o-gemivur][data-v="${x}"]`); gozle = { x, no: M.son ? M.son.no : 0 }; if (b) b.classList.add('atilir'); vurGonder();
     }
+    /* Gəmini çəkmək: yeri xana-xana göstərilir, uyğun deyilsə, gəmi əvvəlki yerinə qayıdır */
+    function cekildi(e) {
+      const dx = e.clientX - tut.x, dy = e.clientY - tut.y; if (!tut.r && Math.hypot(dx, dy) < 7) return;
+      tut.r = surusdur(duz.g, tut.i, Math.round(dx / tut.en), Math.round(dy / tut.en)); tut.l.style.setProperty('--dx', dx + 'px'); tut.l.style.setProperty('--dy', dy + 'px');
+      [...tut.l.children].forEach((c, x) => { c.classList.toggle('tutulur', duz.g[tut.i].includes(x)); c.classList.toggle('ola', tut.r.ok && tut.r.k.includes(x)); c.classList.toggle('olmaz', !tut.r.ok && tut.r.k.includes(x)); });
+    }
+    function buraxildi(qoy) {
+      const t = tut; tut = null; if (!t.r) return; suruldu = Date.now(); [...t.l.children].forEach((c) => c.classList.remove('tutulur', 'ola', 'olmaz'));
+      if (!qoy) return; if (!t.r.ok) return d.bildir('Gəmilər bir-birinə toxunmasın.'); duz.g[t.i] = t.r.k; yadda(); yenile();
+    }
+    addEventListener('pointerdown', (e) => {
+      const b = !e.button && e.target.closest && e.target.closest('.lovha .x'), l = b && b.parentNode; if (!b || nis !== null || tut) return;
+      if (l.classList.contains('nisanli')) { nis = e.pointerId; nisanla(b); }
+      else if (l.classList.contains('duzen') && duz) { const x = [...l.children].indexOf(b), i = duz.g.findIndex((k) => k.includes(x)); if (i >= 0) tut = { i, l, id: e.pointerId, x: e.clientX, y: e.clientY, en: l.children[1].offsetLeft - l.children[0].offsetLeft, r: null }; }
+    });
+    addEventListener('pointermove', (e) => { if (tut && e.pointerId === tut.id) cekildi(e); else if (nis === e.pointerId || (nis === null && e.pointerType === 'mouse' && $('.nisanli'))) nisanla(altda(e)); });
+    addEventListener('pointerup', (e) => { if (tut && e.pointerId === tut.id) buraxildi(true); else if (nis === e.pointerId) { const b = altda(e); nis = null; nisanla(null); atildi = Date.now(); if (b) ates(+b.dataset.v); } });
+    addEventListener('pointercancel', (e) => { if (tut && e.pointerId === tut.id) buraxildi(false); else if (nis === e.pointerId) { nis = null; nisanla(null); } });
     const act = {
       'o-gemisec': (v) => { secilen = secilen.includes(v) ? secilen.filter((x) => x !== v) : [...secilen, v].slice(-2); yenile(); }, 'o-gemibasla': () => d.et('gemikim', secilen),
-      'o-gemial': (v) => { duz.sec = +v; const k = duz.g[+v]; if (k && k.length > 1) duz.dik = dikdir(k); yenile(); }, 'o-gemiqoy': (v) => qoy(+v), 'o-gemicevir': cevir,
-      'o-gemitesaduf': () => { duz.g = tesadufi(); duz.sec = -1; yadda(); yenile(); }, 'o-gemihazir': () => { SES.oyat(); duz.sec = -1; yadda(); if (duzgun(duz.g)) d.et('gemihazir', duz.g); },
-      'o-gemivur': (v) => { const D = d.D(), M = D && D.gm; if (!M || M.hal !== 'gedir' || gozle) return; if (M.l[M.nov].id !== d.men) return d.bildir('İndi növbə qarşı tərəfdədir.'); SES.oyat(); const b = $(`#osehne [data-act=o-gemivur][data-v="${+v}"]`); gozle = { x: +v, no: M.son ? M.son.no : 0 }; if (b) b.classList.add('atilir'); vurGonder(); },
+      'o-gemicevir': (v) => cevir(+v),
+      'o-gemitesaduf': () => { duz.g = tesadufi(); yadda(); yenile(); }, 'o-gemihazir': () => { SES.oyat(); if (duzgun(duz.g)) d.et('gemihazir', duz.g); },
+      'o-gemivur': (v) => { if (Date.now() - atildi > 400) ates(+v); }, // klaviatura; barmaq və siçan yuxarıda atəş açır
       'o-gemiteslim': async () => { if (await d.sor('Təslim olursunuz? Qarşı tərəf udacaq.', 'Təslim ol')) d.et('gemiteslim'); }
     };
     return { yenile, geldi, tik, act };
   }
-  g.GEMI = { N, FILO, XAL, BOS, duzgun, tesadufi, vur, xanalar, sigir, emr, qur };
+  g.GEMI = { N, FILO, XAL, BOS, duzgun, tesadufi, vur, agil, batanlar, sekil, xanalar, sigir, surusdur, cevrilmis, emr, qur };
 })(typeof window !== 'undefined' ? window : globalThis);
