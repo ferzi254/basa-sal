@@ -3,7 +3,7 @@
    sur və burax (daşı, kartı barmaqla sürüşdürüb qoymaq), avto (öz-özünə edilən gediş), SECIM (əlavə seçimlər), dairevi (oyunçular masanın dövrəsində oturur).
    R.ms hamıya göndərilir, R.mx (qarışdırılmış dəstə, bazar) yalnız otağı quran telefonda qalır */
 (function (g) {
-  const XAL = 3, AVTO = 10000, OYUN = Object.create(null), BOT = ['Miray', 'Sona', 'Adəm', 'Nuray', 'Tuncay', 'Kənan', 'Leyla', 'Rəşad', 'Günel'], BOTSK = ['m1', 's1', 'k2', 'q7', 'k6', 'k1', 'q1', 'k3', 'q4']; // AVTO: otaqda növbəsi çatan bu qədər ms gözlənir
+  const XAL = 3, AVTO = 10000, OYUN = Object.create(null), BOT = ['Miray', 'Sona', 'Adəm', 'Aytən', 'Tuncay', 'Kənan', 'Leyla', 'Rəşad', 'Günel'], BOTSK = ['m1', 's1', 'k2', 'q7', 'k6', 'k1', 'q1', 'k3', 'q4']; // AVTO: otaqda növbəsi çatan bu qədər ms gözlənir
   const qaris = (l, zer = Math.random) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(zer() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 
   /* Kart bir ədəddir: işarə * 20 + dəyər (6-10, 11 valet, 12 dama, 13 karol, 14 tuz) */
