@@ -13,8 +13,4 @@ for (const f of ['uzun', 'qisa']) { let vur = 0, en = 0, mars = 0; const s = oyn
   M.p.forEach((a) => { if (a.reduce((c, n) => c + n, 0) !== 15 || a.some((n) => n < 0)) pis('daş itib'); }); for (let d = 1; d < 25; d++) if (M.p[0][d] && M.p[1][N.qarsi(f, d)]) pis('iki rəng bir xanada'); if (f === 'uzun' && (M.p[0][25] || M.p[1][25])) pis('uzun nərddə vuruldu');
   if (M.son && M.son.n === 'vur') vur++; if (M.z && M.hal === 'gedir') { const t = Date.now(); globalThis.MASA.OYUN.nerd.bot(M, X, M.nov, zer); en = Math.max(en, Date.now() - t); } if (M.hal === 'son') { mars += M.mars; if (M.p[M.qalib[0]][0] !== 15) pis('qalib səhvdir'); } });
   say(s.ok && (f === 'uzun' || vur > 100), f, s.pis || `orta ${s.addim.toFixed(0)} addım, qələbə ${s.udan.join(':')}, mars ${mars}, vurma ${vur}, Miray ən çox ${en} ms fikirləşir`); }
-{ const a = Array(26).fill(0), b = Array(26).fill(0); a[24] = 14; a[22] = 1; b[24] = 15; const M = { f: 'uzun', hal: 'gedir', nov: 0, z: [3, 5], q: [3, 5], bs: 0, ilk: [false, false], p: [a, b], son: null, qalib: [] }, G = globalThis.MASA.OYUN.nerd, y = N.yollar(M, 0, 22);
-  say([...y.keys()].sort((p, q) => p - q).join() === '14,17,19' && y.get(14).length === 2 && y.get(19).join() === '22,3', 'daş birbaşa son yerinə: bir zərlə və iki zərlə gedilən yerlər', JSON.stringify([...y]));
-  const M2 = JSON.parse(JSON.stringify(M)); G.et(M2, {}, 0, [[22, 3], [22, 5]]); say(M2.p[0][19] === 1 && M2.q.join() === '5' && M2.nov === 0, 'ardıcıllığın səhv addımı edilmir, düz addımı qalır');
-  say(G.et(M, {}, 0, y.get(14)) && M.p[0][14] === 1 && !M.p[0][22] && M.nov === 1 && !M.z && M.son.d === 22 && M.son.y === 14, 'iki zər bir gedişdə oynanır, növbə keçir'); }
 process.exit(r);

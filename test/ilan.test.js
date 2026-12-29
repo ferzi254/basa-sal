@@ -16,8 +16,6 @@ e = I.addim(st(A, [c(8, 5), c(7, 5), c(6, 5)]), []); say(e.s === -1, 'baş-başa
 const cek = (yol, d = null) => { const k = { x: 0, y: 0, d }, l = []; let [x, y] = [0, 0]; for (const [u, v] of yol) { const n = Math.ceil(Math.hypot(u, v) / 3); for (let j = 0; j < n; j++) { x += u / n; y += v / n; I.cubuq(k, x, y); if (k.d !== null && k.d !== l.at(-1)) l.push(k.d); } } return l.join(''); };
 say(cek([[40, 0]]) === '1' && cek([[-40, 0]]) === '3' && cek([[0, -40]]) === '0' && cek([[0, 40]]) === '2', 'joystik dörd tərəfi tanıyır');
 say(cek([[6, 0], [-6, 0], [0, 6]]) === '', 'joystik: barmağın titrəməsi dönüş deyil'); say(cek([[150, 0], [0, -36], [-36, 0], [0, 36]]) === '1032', 'joystik: uzağa çəkəndən sonra da 36 piksellik hərəkət dönüşə bəs edir');
-say(cek([[14, 0], [0, -14], [-14, 0], [0, 14], [14, 0]]) === '10321' && cek([[90, 0], [0, 13]]) === '12', 'joystik: 14 piksellik qısa sürüşdürmə dönüşə bəs edir, barmağı qaldırmaq lazım deyil');
-say(cek([[30, 4], [28, -5]]) === '1' && cek([[3, 30], [-4, 26]]) === '2', 'joystik: düz sürüşdürəndə barmağın yana əyilməsi yönü dəyişmir');
 { const k = { x: 0, y: 0, d: null }, l = new Set(); for (let j = 0; j < 200; j++) { I.cubuq(k, 20 + (j % 2 ? 1.5 : -1.5), -20 + (j % 3 ? 1.5 : -1.5)); l.add(k.d); } say(l.size === 1, 'joystik: çəpinə tutanda yön titrəmir'); }
 // Gecikən internet: iki oyunçu, paketlər 60–450 ms gec, 10%-i itir, sırası pozulur. Heç bir dönüş itməməli, hamıda eyni nəticə olmalıdır
 function oyna(toxum, gec, itki) {

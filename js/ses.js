@@ -4,13 +4,7 @@
   // iPhone, iPad və Mac Safari: dinləmə bir dəfə zorla kəsilsə, sonrakılar kar açılır, Azərbaycan dili də yoxdur
   const ALMA = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Apple/.test(navigator.vendor || '') && /Safari/.test(navigator.userAgent));
   const oyat = () => { if (ALMA && dinleyen) return; sesAc(); };
-  /* Səs kanalını açır və ya oyadır. Telefon onu öz-özünə yatırır (ekran sönəndə, zəng gələndə, başqa proqrama keçəndə; iPhone-da hal «interrupted» olur), bağlananı isə təzədən qurmaq lazımdır.
-     Oyanma bir an çəkir, ona görə vəd qaytarır */
-  const sesAc = () => { try { if (ctx && ctx.state === 'closed') ctx = null; ctx = ctx || new (g.AudioContext || g.webkitAudioContext)(); if (ctx.state !== 'running') return ctx.resume(); } catch {} return null; };
-  /* Yatmış kanalı yalnız toxunuş oyadır, oyun səsləri isə çox vaxt toxunuşsuz gəlir (rəqibin gedişi). Ona görə hər toxunuşda və səhifəyə qayıdanda kanal yoxlanır: səs gah gəlib, gah itməsin */
-  const oyadan = () => { if (!(ALMA && dinleyen) && (!ctx || ctx.state !== 'running')) sesAc(); };
-  if (g.addEventListener) for (const ad of ['pointerdown', 'touchend', 'keydown']) g.addEventListener(ad, oyadan, { capture: true, passive: true });
-  if (g.document && g.document.addEventListener) g.document.addEventListener('visibilitychange', () => { if (!g.document.hidden && ctx) oyadan(); });
+  const sesAc = () => { try { ctx = ctx || new (g.AudioContext || g.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch {} };
   function ton(tezlik, bas, muddet, tip = 'sine', guc = 0.2) {
     if (!ctx) return;
     const o = ctx.createOscillator(), q = ctx.createGain(), t = ctx.currentTime + bas;
@@ -18,9 +12,9 @@
     q.gain.setValueAtTime(0.0001, t); q.gain.exponentialRampToValueAtTime(guc, t + 0.01); q.gain.exponentialRampToValueAtTime(0.0001, t + muddet);
     o.connect(q).connect(ctx.destination); o.start(t); o.stop(t + muddet + 0.02);
   }
-  function kuy(muddet, guc, tezlik = 1800) { // partlayış, kart və daş səsi: sönən küy
+  function kuy(muddet, guc) { // partlayış səsi: sönən küy
     if (!ctx) return; const n = Math.floor(ctx.sampleRate * muddet), b = ctx.createBuffer(1, n, ctx.sampleRate), l = b.getChannelData(0); for (let i = 0; i < n; i++) l[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), q = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(tezlik, ctx.currentTime); f.frequency.exponentialRampToValueAtTime(tezlik / 15, ctx.currentTime + muddet); q.gain.value = guc; s.connect(f).connect(q).connect(ctx.destination); s.start();
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), q = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(1800, ctx.currentTime); f.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + muddet); q.gain.value = guc; s.connect(f).connect(q).connect(ctx.destination); s.start();
   }
   const EFFEKT = {
     faul() { for (let i = 0; i < 3; i++) { ton(150, i * 0.22, 0.18, 'sawtooth', 0.45); ton(158, i * 0.22, 0.18, 'square', 0.3); } },
@@ -31,11 +25,10 @@
     su() { ton(420, 0, 0.09, 'sine', 0.2); ton(240, 0.07, 0.22, 'sine', 0.22); },
     deydi() { kuy(0.3, 0.5); ton(120, 0, 0.25, 'square', 0.22); },
     partlayis() { kuy(0.95, 0.8); ton(90, 0, 0.5, 'sawtooth', 0.35); ton(55, 0.1, 0.7, 'square', 0.25); },
-    /* Daş, kart və zər səsi telefonun balaca dinamikində də eşidilsin deyə orta tezlikdədir */
-    das() { kuy(0.06, 0.55, 3000); ton(900, 0, 0.05, 'triangle', 0.3); ton(430, 0.02, 0.07, 'square', 0.14); },
-    kart() { kuy(0.14, 0.55, 3600); ton(1300, 0, 0.03, 'triangle', 0.14); },
+    das() { ton(210, 0, 0.05, 'square', 0.16); ton(1250, 0, 0.03, 'triangle', 0.2); },
+    kart() { kuy(0.09, 0.35); },
     fiska() { ton(2100, 0, 0.04, 'triangle', 0.16); ton(2500, 0.06, 0.05, 'triangle', 0.16); },
-    zer() { kuy(0.5, 0.28, 2600); for (let i = 0; i < 7; i++) ton(520 + (i % 3) * 190, i * 0.07, 0.045, 'square', 0.15); ton(260, 0.55, 0.08, 'triangle', 0.3); },
+    zer() { for (let i = 0; i < 5; i++) ton(300 + (i % 2) * 140, i * 0.07, 0.04, 'square', 0.14); },
     tiq() { ton(1500, 0, 0.025, 'square', 0.07); },
     qalib() { [523, 659, 784, 1047].forEach((f, i) => ton(f, i * 0.1, 0.25, 'triangle', 0.28)); }
   };
@@ -219,8 +212,7 @@
     kontekst() { sesAc(); return ctx; }, oyat, dinleyici, varmi: !!SR, ALMA, qeydler, yol: () => `${dilNo + 1}/${YOLLAR.length}`,
     cal(ad) { if (g.AYAR && !g.AYAR().ses) return;
       if (ALMA && dinleyen && !['faul', 'bitdi', 'qalib'].includes(ad)) return; // dinləyəndə xırda siqnallar lazım deyil
-      const p = sesAc(), cal_ = () => { try { EFFEKT[ad](); } catch {} }, t = Date.now(); if (!ctx) return; if (ctx.state === 'running') return cal_();
-      if (p && p.then) p.then(() => { if (ctx && ctx.state === 'running' && Date.now() - t < 700) cal_(); }, () => {}); // kanal yatmışdı: oyanan kimi çalınır, gec oyananda köhnə səslər yığılıb birdən çalınmır
+      sesAc(); try { EFFEKT[ad](); } catch {}
     },
     titre(n) { if (g.AYAR && !g.AYAR().vib) return; try { navigator.vibrate && navigator.vibrate(n); } catch {} }
   };

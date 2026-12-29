@@ -4,7 +4,7 @@
   const KOD = 'UMUMI-SOHBET-1', NEBZ = 6000, YOX = 20000, COX = 60, TARIX = 40, UZUN = 200, MIRAY = 'proqram', SONA = 'sona', GIZLI = 'basa-sal-gizli', RAZI = 'basa-sal-sohbet', ZR = g.ZARAFAT, SM = g.SMAYLIK;
   const temiz = (t, n) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
   /* Miray və Sona adından yalnız öz cavabları keçir: başqası onların adından istədiyini yaza bilməsin */
-  const QEYB = (k) => [...ZR.QEYBET.flat(), ...ZR.QIRILDI].filter((x) => x[0] === k).map((x) => x[1]), PR = { proqram: 'Miray', sona: 'Sona' }, CAVAB = { proqram: [...ZR.MOVZU.flatMap((m) => m.c), ...ZR.SUAL, ...ZR.UMUMI, ...ZR.SMAYLIK, ...QEYB('M'), ...ZR.ADLILAR('M')], sona: [...QEYB('S'), ...ZR.ADLILAR('S')] };
+  const QEYB = (k) => [...ZR.QEYBET.flat(), ...ZR.QIRILDI].filter((x) => x[0] === k).map((x) => x[1]), PR = { proqram: 'Miray', sona: 'Sona' }, CAVAB = { proqram: [...ZR.MOVZU.flatMap((m) => m.c), ...ZR.SUAL, ...ZR.UMUMI, ...ZR.SMAYLIK, ...QEYB('M')], sona: QEYB('S') };
   for (const k in CAVAB) CAVAB[k] = CAVAB[k].map((c) => c.split('{ad}')); const onundur = (id, t) => CAVAB[id].some(([a, b]) => (b === undefined ? t === a : t.length >= a.length + b.length && t.length <= a.length + b.length + 20 && t.startsWith(a) && t.endsWith(b)));
   function qur(d) { // d: {$, h, men, ad, sv, kimlik, bildir, sor, adla, L (localStorage), yenile, qos, gozle, sakit} (son üçü testdə)
     const { h, men } = d, oy = new Map(), tez = new Map(), cavabli = new Map(), gorulen = new Set(), z = { islenen: new Set() }; let bag = null, b0 = null, xett = false, t = null, sonN = 0, l = [], tarixT = 0, zarT = null, q = null, sonYazi = 0, qeybSay = 0, gelis = 0; const v = (d.gozle || 1400) / 1400, vq = d.sakit || 1, bot = (id) => Object.hasOwn(PR, id), islQ = new Set();
@@ -24,9 +24,7 @@
     function botYaz(id, t) { const x = { m: d.kimlik() + d.kimlik(), t, pr: id === SONA ? 2 : 1 }; if (!xett || !elave(x, id, '', true)) return; gonder({ t: 'yazi', ...ozum(), x }); ciz(); }
     const sonra = (id, t) => { zarT = setTimeout(() => { zarT = null; botYaz(id, t); }, 1400 * v * (1 + Math.random())); };
     function zarafat(y) {
-      const kesildi = !!q; q = null; if (!novbeci() || zarT) { z.say = (z.say || 0) + 1; return; } const sm = !!SM.tap(y.t), m = !sm && ZR.movzu(y.t), kim = sm ? '' : ZR.muraciet(y.t), cagir = !!kim || (!!m && m.ad === 'proqram');
-      /* Mirayın və ya Sonanın adı çəkilib: adı çəkilən özü, mesajda deyilənə uyğun cavab verir */
-      if (kim) { if (y.v - (z.adli || 0) < 2500 * v) return; z.adli = z.son = y.v; z.say = 0; return sonra(kim === 'S' ? SONA : MIRAY, ZR.adli(y.t, kim, { ad: y.ad }, z.islenen, (n) => Math.floor(Math.random() * n))); }
+      const kesildi = !!q; q = null; if (!novbeci() || zarT) { z.say = (z.say || 0) + 1; return; } const sm = !!SM.tap(y.t), m = !sm && ZR.movzu(y.t), cagir = !!m && m.ad === 'proqram';
       if (kesildi && !cagir) { const [k, t] = birini(ZR.QIRILDI); z.say = 0; z.son = y.v; return sonra(k === 'S' ? SONA : MIRAY, t.replace('{ad}', () => y.ad)); }
       if (!ZR.vaxtdir(z, y.t, y.v, Math.random(), { ara: 9000 * v, az: 2, cox: 4 })) return;
       sonra(MIRAY, ZR.cavab(y.t, { ad: y.ad, smaylik: sm }, z.islenen, (n) => Math.floor(Math.random() * n)));
@@ -68,7 +66,7 @@
 
     const deyis = (el, x) => { if (el && el._h !== x) { el._h = x; el.innerHTML = x; return true; } return false; }, sv = (n) => (n > 0 ? ` <em class="svn" title="Səviyyə">${n}</em>` : ''), razi = () => !!d.L.getItem(RAZI) && !!d.ad();
     const XEBER = 'Burada tanımadığın adamlar da olur. Telefon nömrəni, ünvanını və soyadını yazma.';
-    const gorunus = () => `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>Söhbət otağı</h1></header><div class="tor">${!razi()
+    const gorunus = () => `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>Ümumi söhbət</h1></header><div class="tor">${!razi()
       ? `<section class="genis"><h2>Girməzdən əvvəl</h2><p>${XEBER}</p><p class="ust10">Kimsə xoşuna gəlməsə, adına toxunub onu gizlədə bilərsən.</p><button class="d esas ust10" data-act="sh-gir">Daxil ol</button></section>`
       : `<section class="genis shyaz"><h2 id="shbas"></h2><ul id="shl" class="shl"></ul><div id="shsm" class="smpanel" hidden><div class="smtab" role="tablist" aria-label="Smaylik mövzuları">${SM.MOVZU.map((m, i) => `<button type="button" role="tab" data-act="sh-smtab" data-v="${i}" aria-label="${h(m.ad)}">${m.l[0].svg}</button>`).join('')}</div><div class="smler"></div></div><form class="sira shform" data-form="sh-yazi"><button type="button" class="smac" data-act="sh-smac" aria-label="Smayliklər" aria-expanded="false">${SM.MOVZU[0].l[0].svg}</button><input name="t" maxlength="${UZUN}" placeholder="Mesaj yaz" aria-label="Mesaj" autocomplete="off" enterkeyhint="send"><button class="d esas">Göndər</button></form><p class="izah ust10">${XEBER}</p></section><section class="genis"><h2>Burada olanlar</h2><ul id="shoy" class="shoy"></ul></section>`}</div>`;
     const ic = (t) => { const s = SM.tap(t); return s ? `${s.svg}<span>${h(s.ad)}</span>` : h(t); };
