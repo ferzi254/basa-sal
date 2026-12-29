@@ -61,6 +61,8 @@
   const deyisdi = () => { if (!U) return; clearTimeout(tm); tm = setTimeout(sinx, 1500); };
   async function qosul(q) { while (gedir) await new Promise((r) => setTimeout(r, 40)); ac(); Y.qos = !!q; saxla(); const ok = await sinx(); yaddas.clear(); return ok; }
 
+  /* Profil ləğv ediləndə (PROFIL.sil()-dən əvvəl çağırılır): reytinqdə gizlədilir, bu telefondakı açarı atılır. O biri profilin açarı onun yerinə keçir */
+  async function sil() { const ikinci = PR.no() === 2; if (U) try { await qosul(false); } catch {} try { L.removeItem(yeri()); if (!ikinci) { const v = L.getItem(YER + '-2'); if (v) { L.setItem(YER, v); L.removeItem(YER + '-2'); } } } catch {} yaddas.clear(); }
   const dolu = () => { const d = U ? indiki().dolu : ''; return d && d === PR.ad() ? d : ''; };
   /* Yazılan nikneym başqasındadırmı. İnternet yoxdursa, yox sayılır, sonra sinx() yoxlayır */
   async function tutulub(ad) { if (!U) return false; const y = indiki(), k = PR.acar(ad); if (k === y.tut) return false; try { const s = await sorgu(adYolu(k), 'GET', undefined, 4000); return typeof s === 'string' && s !== y.id; } catch { return false; } }
@@ -91,5 +93,5 @@
     try { const c = await siyahi(n); if (n !== nov) return; l = c; xeta = false; } catch (e) { if (n !== nov || sakit) return; xeta = true; console.warn('reytinq', e.message); } qoy();
   }
   if (U && g.addEventListener) g.addEventListener('online', deyisdi); if (U) setTimeout(deyisdi, 2000);
-  g.REYTINQ = { varmi: !!U, qosulub: () => indiki().qos, dolu, tutulub, qosul, sinx, deyisdi, siyahi, sehife, yukle, novSec: (n) => { nov = n === 'x' ? 'x' : 'h'; l = null; xeta = false; }, hefte, gun, sekilci, GUNDE };
+  g.REYTINQ = { varmi: !!U, qosulub: () => indiki().qos, dolu, tutulub, qosul, sil, sinx, deyisdi, siyahi, sehife, yukle, novSec: (n) => { nov = n === 'x' ? 'x' : 'h'; l = null; xeta = false; }, hefte, gun, sekilci, GUNDE };
 })(typeof window !== 'undefined' ? window : globalThis);
