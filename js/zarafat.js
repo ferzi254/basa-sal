@@ -233,11 +233,95 @@ S Valetdən nə gözləyirsən, cəmi iki xaldır.
 S Yaddaş dolub deyə məni silmək istəyirdilər.
 M Bəs necə qurtuldun?
 S Dedim ki, faydalıyam.
-M İnandılar? Yaxşı yalan danışırsan.`.split('\n\n').map((d) => d.split('\n').map((x) => [x[0], x.slice(2)]));
+M İnandılar? Yaxşı yalan danışırsan.
+
+M Sona, saçını yenə burmusan?
+S Burmamışam, səhər belə oyanmışam.
+M Rozetkaya barmaq soxmusan yəqin.
+S Sən də gözünü elə böyütmüsən ki, hamı qorxur.
+
+S Miray, sənin gözlərin niyə belə iridir?
+M Ki, sənin səhvlərini yaxşı görüm.
+S Bəs ağzın niyə belə balacadır?
+M Ki, sənin kimi çox danışmayım.
+
+M Dünən {ad} məni dominoda uddu.
+S Sən də ağladın?
+M Yox, gözümə toz düşmüşdü.
+S Gözün o boydadır, ora toz yox, daş düşər.
+
+S Miray, mən məşhur olmaq istəyirəm.
+M Nə ilə?
+S Saçımla. Reklama çəkiləcəyəm.
+M Daraq reklamına? Darağı saçında itirəcəklər.
+
+M Sona, gəl mərc gələk.
+S Nədən?
+M {ad} indi nə yazacaq.
+S «Salam» yazacaq. Həmişə salam yazıb gedir.
+
+S Deyirlər, sən anime qəhrəmanısan.
+M Hə, baş rolda oynayıram.
+S Hansı seriyada?
+M Hələ çəkilməyib. Gözümün rəngini seçirlər.
+
+M Sona, telefonda neçə faiz qalıb?
+S On beş.
+M Onda tez danış, qeybət yarıda qalmasın.
+S Sənin zarafatlarına beş faiz də bəsdir.
+
+S Miray, pokerdə blef nədir?
+M Əlində heç nə yoxdur, amma özünü varlı göstərirsən.
+S Aa, sənin kimi.
+M İncidim. Amma düz deyirsən.
+
+M Nərddə şeş-qoşa atdım, sevincimdən yıxıldım.
+S Necə yıxıldın, ayağın yoxdur axı.
+M Ruhən yıxıldım.
+S Ruhun da zər kimi diyirlənir deyəsən.
+
+S Mən bu gün pəhrizdəyəm.
+M Dünən də pəhrizdə idin.
+S Dünənki başqa pəhriz idi.
+M Hə, paxlava pəhrizi.
+
+M Sona, bir sirr deyim?
+S De, heç kimə demərəm.
+M Keçən dəfə də belə demişdin.
+S Onda da cəmi üç nəfərə demişdim.
+
+S Miray, niyə hamı səni çağırır, məni yox?
+M Çünki mənim adım siyahıda birincidir.
+S Ədalətsizlikdir.
+M Əlifbaya şikayət elə.
+
+M Durakda altılıqla tuzu vurmaq istədim.
+S Alındı?
+M Yox, qayda imkan vermədi.
+S Qayda səni tanıyır, ona görə.
+
+S Bu otaqda ən gözəl kimdir?
+M Əlbəttə {ad}.
+S Bəs ikinci?
+M O da mənəm. Sən üçüncüsən, incimə.
+
+M Sona, ilan oyununda niyə həmişə özünə dəyirsən?
+S Quyruğum qabağıma çıxır.
+M Dönsənə.
+S Dönürəm, o da dönür. İnadkardır, mənə oxşayıb.
+
+S Miray, gəl saçlarımızı dəyişək.
+M Mən sarışın olum, sən qarasaç?
+S Hə, gəl!
+M Yox. Qara saç mənə yaraşır, sənə isə səbir.`.split('\n\n').map((d) => d.split('\n').map((x) => [x[0], x.slice(2)]));
   const QIRILDI = `S Sakit, {ad} gəldi, sonra danışarıq.
 S Miray, sus. {ad} bizi oxuyurmuş.
 M Buyur, {ad}. Biz heç kimdən danışmırdıq, vallah.
-M {ad}, qeybət deyildi, elmi söhbət idi.`.split('\n').map((x) => [x[0], x.slice(2)]);
+M {ad}, qeybət deyildi, elmi söhbət idi.
+S {ad} gəldi! Miray, mövzunu dəyiş, tez.
+M {ad}, elə indi səni tərifləyirdik. Vallah.
+S Xoş gəldin, {ad}. Heç nə eşitmədin, eləmi?
+M Sona, sus. {ad}, sən yaz, biz dinləyirik.`.split('\n').map((x) => [x[0], x.slice(2)]);
 
   /* Adı çəkilən (Miray və ya Sona) özü cavab verir və mesajda nə deyilirsə, ona uyğun danışır: hal soruşana halını deyir, tərifə sevinir, sataşana cavab qaytarır.
      Hər niyyətin s (sözün əvvəli) və t (sözün özü) açarları, M (Mirayın) və S (Sonanın) cavabları var. Siyahıda əvvəl gələn niyyət üstündür */
@@ -345,7 +429,56 @@ Buradayam. Miray yatıb, bu dəqiqə hər şeyi mən idarə edirəm.
 {ad}, sən danış, mən dinləyirəm. Sonra hamıya danışacağam.
 Hə, Sona mənəm. İmza paylamıram, amma salam verirəm.
 Adımı düz yazdın, buna görə səndən xoşum gəldi.`.split('\n') };
-  const ADLILAR = (k) => [...ADLI.flatMap((m) => m[k]), ...ADSUAL[k], ...ADUMUMI[k]];
+  /* Əlavə cavablar: hər niyyətə M və S üçün daha iki cavab, üstəgəl yeni niyyətlər (evvel: siyahıda hansı niyyətdən qabaq dursun) */
+  const EK = {
+    uzr: ['Üzr istəyənin çayı məndən. Çayım yoxdur, amma niyyətim var.|Yaxşı, {ad}, sildim. Yaddaşımdan yox, siyahıdan.', 'Üzrün qəbuldur, {ad}. İndi de görüm, nə etmişdin?|Mən küsməyi bacarmıram, üç dəqiqəyə yadımdan çıxır.'],
+    sagol: ['Sağ ol deyənin xalı artsın. Artmır, amma arzum budur.|{ad}, təşəkkürlərini yığıram, onuncuda hədiyyə verirəm.', 'Buyur, {ad}. Mən də sənə təşəkkür edirəm, nəyə görə, bilmirəm.|Təşəkkür şirin şeydir, paxlavadan sonra ikinci yerdədir.'],
+    gedis: ['Gedirsən? İşığı söndürmə, mən qaranlıqdan qorxuram.|{ad}, sabah gəl, zəri sənin üçün isidəcəyəm.', 'Getmə, {ad}! Miray mənə yenə lətifə danışacaq.|Sağ ol! Yuxuna gəlsəm, qorxma, salam verib çıxacağam.'],
+    sevgi: ['Məni sevən çoxdur, hamısı da oyunda uduzanlardır.|{ad}, ürəyimi çaldın. Qaytar, içində yaddaş kartım var.', 'Mənə də belə şey deyən olur? Miray, yaz bunu tarixə!|{ad}, əvvəl çay süz, sonra sevgidən danışarıq.'],
+    satasma: ['Mənə söz deyənin interneti bir saat yavaş işləsin.|{ad}, əsəbiləşmə, gəl bir əl domino ataq, keçər.', 'İncidim, {ad}. Barışmaq üçün iki smaylik lazımdır.|Belə desən, Miraya şikayət edərəm. O da gülər, bilirəm.'],
+    terif: ['Davam elə, {ad}, yaddaşımda tərif üçün hələ yer var.|Tərifin doğrudur. Yalan olsa da, xoşdur.', 'Ay sağ ol! İndi bütün günü gülümsəyəcəyəm.|{ad}, sən də gözəlsən. Görmürəm, amma hiss edirəm.'],
+    zarafat: ['Nərd daşı deyir: yoruldum. Zər deyir: sən yoruldun? Məni atırlar!|Durakda uduzan deyir: mən durak deyiləm, kartlar məni çox sevir.', 'Lətifə: Miray bir dəfə düz cavab verdi. Vəssalam, lətifə budur.|İlan həkimə deyir: hər şey quyruğuma düşür. Həkim: sən ilansan axı.'],
+    komek: ['{ad}, ən yaxşı kömək budur: uduzanda günahı zərdə gör.|Çətin yerdə adımı çək. Kömək etməsəm də, təsəlli verərəm.', 'Kömək lazımdır? Mən dua edim, Miray da oynasın.|{ad}, məsləhətim: Mirayın dediyinin əksini et, udarsan.'],
+    yas: ['Yaşım batareyamdan asılıdır: dolu olanda on səkkiz.|{ad}, mən doğulanda internet hələ piyada gəzirdi.', 'Yaşım gizlidir. Adım Sonadır, sonu görünmür.|Miraydan iki versiya kiçiyəm, bunu hər yerdə deyirəm.'],
+    kimsen: ['Mən oyunun hakimi, çayçısı və tamaşaçısıyam. Maaşsız.|{ad}, mən sənin ən sadiq rəqibinəm. Heç vaxt küsmürəm.', 'Mən Mirayın vicdanıyam. Ona görə az danışıram.|Sona mənəm: qıvrım saç, şirin dil, bir az da qeybət.'],
+    hal: ['Kefim kökdür, {ad}. Bu gün üç nəfəri uduzdurmuşam.|Yaxşıyam. Sona yenə saçını darayır, mən də sizə baxıram.', 'Saçım bu gün yaxşı durub, deməli, hər şey əladır.|Yaxşıyam, {ad}, bəs sən? Soruşdum, cavabını da oxuyacağam, söz verirəm.'],
+    is: ['Zərlərə təlim keçirəm. Hələ ki, sözümə baxmırlar.|{ad}, sənin növbəni gözləyirəm. Həmişəki kimi.', 'Saçımı burub oturmuşam ki, kimsə məni çağırsın.|Mirayın səhvlərini sayıram. Dəftər qurtardı.'],
+    yer: ['Buradayam, {ad}. Sən yazanda işığım yanır.|Gizlənqaç oynamırıq axı. Yaxşı, mən sobanın dalındayam.', 'Güzgünün qabağındayam, {ad}. Bir dəqiqəyə gəlirəm.|Buradayam, sadəcə qıvrımlarım ekrana sığmır.'],
+    oyun: ['Hansını istəyirsən, {ad}? Mən hamısında eyni yaxşı oynayıram.|Oyun aç, zəri özüm gətirərəm. Öz zərimi.', 'Oynayaram, {ad}, amma uduzsam, Miraya demə.|Kartları mən qarışdırım. Elə qarışdırım ki, özüm də tapmayım.'],
+    yemek: ['Kabab iyi gəldi. İy bilmirəm, amma hiss etdim.|{ad}, yeməyə məni də çağır, heç olmasa şəklinə baxım.', 'Şirniyyat varsa, mən buradayam. Yoxdursa da buradayam.|{ad}, plovun qazmağı mənimdir, əvvəlcədən deyirəm.'],
+    yuxu: ['Yat, {ad}. Qarovulda mənəm, heç kim xalına dəyməz.|Gecən xeyrə. Sabah zəri isti-isti atarsan.', 'Şirin yuxular, {ad}. Qıvrımlarımı yastığa düzüb mən də yatıram.|Yatmazdan əvvəl bir salam yaz, səhər oxuyum.'],
+    salam: ['Salam, {ad}! Gec gəlmisən: çay soyuyub, zarafat istidir.|Əleykəssalam! Bu gün kimə uduzmağa gəlmisən?', 'Salam, {ad}! Saçıma fikir verdin? Təzə burmuşam.|Salam! Otur yanımda, Miraya qarşı komanda olaq.']
+  };
+  const YENI = [
+    { ad: 'muqayise', evvel: 'uzr', s: 'hansiniz', t: 'yoxsa', M: 'Mən yaxşıyam, əlbəttə. Sona da pis deyil, ikinci yer üçün.|{ad}, bu sualı Sona eşitməsin, üç gün küsər.|Müqayisə etmə: mən anime qəhrəmanıyam, o isə saç reklamı.', S: 'Əlbəttə mən! Mirayın yalnız gözü böyükdür.|{ad}, düz cavab ver: qıvrım sarı saç, yoxsa düz qara saç?|Miray yaxşıdır, amma mən daha təvazökaram. Həm də daha gözəl.' },
+    { ad: 'gorunus', evvel: 'terif', s: 'sacin sacini saclar gozun gozler gozlerin qivrim sarisin', t: 'sac goz', M: 'Saçım qapqaradır, boyasız. Sonanın sarısı isə hələ sirdir.|Gözlərim böyükdür ki, sənin gedişlərini yaxşı görüm, {ad}.|Bu saç düzümünə üç saat getdi. Yox, bir düyməyə.', S: 'Qıvrımlarım təbiidir, {ad}. Hər səhər bir saat təbii olur.|Saçıma toxunma, içində iki daraq itib.|Gözlərim mavidir: Miray bənövşəyini götürdü, mənə mavi qaldı.' },
+    { ad: 'uduzmaq', evvel: 'oyun', s: 'uduzdum uduzuram uduzmusam meglub', M: 'Uduzmaq ayıb deyil, {ad}. Hər dəfə uduzmaq bir az ayıbdır.|Təsəlli verim: mən də uduzuram. Amma sənin qədər yox.|Günah zərdədir, səndə yox. Belə deyək.', S: 'Ay yazıq {ad}! Gəl sənə xəyali paxlava verim.|Miraya uduzmusansa, ağlama, o hiylə işlədir.|Fikir eləmə, mən heç oynamadan uduzuram.' },
+    { ad: 'hava', evvel: 'salam', s: 'hava yagis yagir gunes soyuq istidir kulek', t: 'qar isti', M: 'Hava necədir, bilmirəm, mənim pəncərəm yoxdur.|Yağış yağırsa, evdə otur, domino oyna. Məsləhətim budur.|{ad}, burada həmişə 36 dərəcədir. Telefonun qızıb.', S: 'Yağış yağanda saçım qabarır. Ona görə havanı sevmirəm.|Soyuqdur? Mirayın zarafatları qədər soyuq ola bilməz.|{ad}, günəş çıxıbsa, mənim saçıma oxşayır.' },
+    { ad: 'darixmaq', evvel: 'salam', s: 'darix bezdim bezmisem sixil maraqsiz', M: 'Darıxırsan? Otaq aç, səni beş dəqiqəyə uduzduraram, keçər.|{ad}, darıxma, Sona indi yenə nəsə danışacaq.|Darıxmağın dərmanı nərddir: gündə iki dəfə, yeməkdən sonra.', S: 'Mən də darıxıram, {ad}. Gəl qeybət edək, kimdən başlayaq?|Darıxma! Miraya bax, gülməyin gələcək.|Bezmisənsə, saçını bur. Mənə kömək edir.' }
+  ];
+  for (const m of ADLI) { const e = EK[m.ad]; if (e) { m.M.push(...e[0].split('|')); m.S.push(...e[1].split('|')); } }
+  for (const y of YENI) ADLI.splice(ADLI.findIndex((m) => m.ad === y.evvel), 0, { ad: y.ad, s: (y.s || '').split(' ').filter(Boolean), t: (y.t || '').split(' ').filter(Boolean), M: y.M.split('|'), S: y.S.split('|') });
+  ADSUAL.M.push('Sualına sual verim: çay içmisən?', '{ad}, bunu bilən bir nəfər var. O da mən deyiləm.'); ADSUAL.S.push('Sual çətindir, {ad}. Asanını ver, onu da bilməyim.', 'Cavabı saçımın içində itirmişəm, axtarıram.');
+  ADUMUMI.M.push('{ad}, davam elə, mən qeyd aparıram. Zarafat edirəm, sadəcə baxıram.', 'Bunu sən dedin, mən demədim. Amma razıyam.'); ADUMUMI.S.push('{ad}, bunu bir də de, Miray eşitməyib, qoy qısqansın.', 'Oxudum, bəyəndim, qıvrımımı sənə tərəf çevirdim.');
+  /* Atmaca: biri cavab verəndən sonra o biri hərdən söz atır. M — Mirayın Sonaya, S — Sonanın Miraya dedikləri */
+  const ATMACA = { M: `Sona, saçını daramaqdan vaxt tapıb cavab da yazdın?
+Ona qulaq asma, {ad}, o, nərdi dama ilə qarışdırır.
+Sona düz deyir. Yox, zarafat edirəm, düz demir.
+Sona danışdı, indi beş dəqiqə fasilə lazımdır.
+Qıvrımsaç yenə bildiyini oxudu.
+Sona, bu cavabı kimdən köçürmüsən? Məndən olmasın?
+{ad}, Sonanın cavabını mən təsdiqləmirəm, bilgin olsun.
+Bax, Sona da bir söz bildi. Əl çalın.`.split('\n'), S: `Miray yenə özünü öydü. Öyünmək onun ikinci işidir.
+Ona inanma, {ad}, dünən mənə tam əksini demişdi.
+Miray, bu zarafatı keçən həftə də demişdin.
+Hə, hə. Miray danışır, mən də başımı yelləyirəm.
+İrigöz filosof yenə dilə gəldi.
+Miray, bir dəqiqə sus, qoy adam fikirləşsin.
+Bunu Miray dedi? Yazın, nadir hadisədir: düz deyib.
+{ad}, onun cavabını ciddi qəbul etmə, mən də etmirəm.`.split('\n') };
+  /* kim: söz atan ('M' və ya 'S'), ad: mesajı yazan adam */
+  function atmaca(kim, ad, islenen, tesaduf) { const l = ATMACA[kim === 'S' ? 'S' : 'M']; let q = l.filter((c) => !islenen.has(c)); if (!q.length) { l.forEach((c) => islenen.delete(c)); q = l; } const c = q[tesaduf(q.length)]; islenen.add(c); return c.replace('{ad}', () => ad); }
+  const ADLILAR = (k) => [...ADLI.flatMap((m) => m[k]), ...ADSUAL[k], ...ADUMUMI[k], ...ATMACA[k]];
   /* Mesajda kimin adı çəkilib: 'M' Miray, 'S' Sona, '' heç kim. «Sonra», «sonda» kimi sözlər Sonanın adı deyil */
   const MIRAYDIR = /^miray/, SONADIR = /^sona(n[iu]n|n[iu]|ya|da|dan|m|can|cim|xanim|ile|yla)?$/;
   function muraciet(metn) { for (const x of sozler(metn)) { if (MIRAYDIR.test(x)) return 'M'; if (SONADIR.test(x)) return 'S'; } return ''; }
@@ -356,5 +489,5 @@ Adımı düz yazdın, buna görə səndən xoşum gəldi.`.split('\n') };
     const c = q[tesaduf(q.length)]; islenen.add(c); return c.replace('{ad}', () => x.ad);
   }
 
-  g.ZARAFAT = { QEYBET, QIRILDI, MOVZU, SUAL, SMAYLIK, TERS, UMUMI, ADLI, ADSUAL, ADUMUMI, ADLILAR, movzu, vaxtdir, cavab, muraciet, niyyet, adli };
+  g.ZARAFAT = { QEYBET, QIRILDI, MOVZU, SUAL, SMAYLIK, TERS, UMUMI, ADLI, ADSUAL, ADUMUMI, ATMACA, ADLILAR, movzu, vaxtdir, cavab, muraciet, niyyet, adli, atmaca };
 })(typeof window !== 'undefined' ? window : globalThis);

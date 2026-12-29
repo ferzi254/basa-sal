@@ -453,3 +453,48 @@ body:not(.sozde) #oyunsahesi.otaqda { --ust: calc(60px + env(safe-area-inset-top
 /* «Domino Elvin» proqramının üzü: iki domino daşı */
 .loqolu .dloqo { display: grid; place-items: center; } .dloqo svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgb(4 24 27 / .4)); animation: dloqo 4s ease-in-out infinite; } @keyframes dloqo { 50% { transform: rotate(-4deg) translateY(-3px); } }
 .loqolu .dloqo + div .oyunadi { font-size: clamp(34px, 12.2vw, 56px); } .loqolu:has(.dloqo) { margin-left: 0; gap: 10px; }
+/* Yazışmada Mirayın və Sonanın şəkli adının yanındadır. Avatarlar hərəkətsizdir */
+.shl li.pr b, #yazpanel li.pr b { display: flex; align-items: center; gap: 6px; }
+.uzbas { font-size: 15px; font-weight: 700; color: var(--sakit); margin: 14px 0 8px; } .uzler { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+/* Mafiya: gecə tünd, gündüz açıq səhnə; oyunçular kartlarla düzülür */
+[data-rejim=mafia] { --masa: #241a3a; --masa2: #17102a; } [data-oyun=mafia] { --r: #4a3478; --r2: #2c1d4d; }
+.mfmasa { width: 100%; display: grid; gap: 10px; justify-items: center; align-content: start; padding: 10px; border-radius: 22px; background: rgb(255 255 255 / .06); transition: background .6s; }
+.mfmasa.f-gece { background: linear-gradient(#0a0718, #1b1340); } .mfmasa.f-seher, .mfmasa.f-gunduz { background: linear-gradient(#3b6ea5, #2a4d7a); } .mfmasa.f-ses, .mfmasa.f-hokm { background: linear-gradient(#5a2340, #3a1830); }
+.mfsehne { width: 84px; height: 63px; } .mfrol { font-size: 14px; padding: 4px 12px; border-radius: 14px; background: rgb(4 24 27 / .45); } .mfrol b { color: var(--sari); } .mfrol.r-m b { color: #ff7b7b; }
+.mfkart { width: min(100%, 320px); display: grid; gap: 6px; padding: 16px; border-radius: 18px; background: #fff; color: var(--yazi); box-shadow: 0 8px 22px rgb(0 0 0 / .4); animation: kdus .4s cubic-bezier(.2, 1.3, .4, 1) both; } .mfkart > b { font-size: 30px; font-weight: 900; } .mfkart small { font-weight: 700; } .mfkart p { font-size: 15px; }
+.mfkart.r-m { background: #2a0f14; color: #fff; } .mfkart.r-m > b { color: #ff5a5a; } .mfkart.r-m small { color: #ffb4b4; } .mfkart.r-h > b { color: #1e8a4c; } .mfkart.r-k > b { color: #1c6fd1; }
+.mfler { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .mfler.say9, .mfler.say10, .mfler.say7, .mfler.say8 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mfo { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 8px 4px 6px; border-radius: 14px; background: rgb(4 24 27 / .55); border: 3px solid transparent; color: #fff; transition: transform .12s; } .mfo b, .mfo small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mfo b { font-size: 14px; } .mfo small { min-height: 17px; color: inherit; opacity: .9; font-size: 12px; }
+.mfo.olar { border-color: rgb(255 192 46 / .55); cursor: pointer; } .mfo.secili { border-color: var(--sari); background: rgb(255 192 46 / .22); transform: scale(1.04); } .mfo.olu { opacity: .45; filter: grayscale(1); } .mfo.r-m small { color: #ff8a8a; font-weight: 700; } .mfo.b-m { border-color: #ff5a5a; } .mfo.b-t { border-color: #4fd89a; }
+.mfo > i { position: absolute; top: -7px; right: -5px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--sari); color: #2b1f00; font-style: normal; font-weight: 800; font-size: 14px; line-height: 24px; } .mfo > em { position: absolute; top: -7px; left: -5px; padding: 0 7px; border-radius: 10px; background: #d81f2a; font-style: normal; font-size: 11px; font-weight: 800; line-height: 20px; }
+.mfsoz { list-style: none; width: 100%; padding: 0; display: grid; gap: 4px; text-align: left; font-size: 14px; } .mfsoz li { padding: 5px 10px; border-radius: 10px; background: rgb(4 24 27 / .45); } .mfsoz li.k { background: rgb(216 31 42 / .45); } .mfsoz li:last-child { animation: gelir .25s ease-out; }
+.mfiki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); } .malt .mfiki .d { width: 100%; min-height: 48px; padding: 6px; font-size: 14px; } .mfr { font-size: 14px !important; } .mfr.r-m { color: #ff7b7b; }
+/* «Oyun aç»: oyunun səhifəsində parametrlər, ümumi və ya privat seçimi, gözləmə səhifəsi */
+.oyunac .mforma { display: grid; gap: 8px; } .oyunac .msay { width: 100%; margin-top: 8px; } .oyunac .mforma button[aria-pressed=true], .oyunac .msay button[aria-pressed=true] { background: #fff6dc; outline: 3px solid var(--sari); }
+.acnov { margin-top: 12px; } .acnov button { transition: opacity .15s, transform .1s; } .acnov button[aria-pressed=false] { opacity: .45; } .acnov button[aria-pressed=true] { outline: 4px solid var(--yazi); outline-offset: 2px; }
+.acduyme { width: 100%; min-height: 58px; font-size: 19px; margin-top: 14px; } .gozle { text-align: center; } .gsay { font-size: 22px; margin-bottom: 4px; } .gsay b { font-size: 46px; font-weight: 900; color: var(--masa); } .gozle .d { width: 100%; min-height: 54px; }
+.otaqyarat.tek { grid-template-columns: 1fr; }
+.oyunac.bagli .acduyme { margin-top: 0; } .acbas { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .acbas h2 { margin: 0 0 8px; } .acbas .link { min-height: 40px; }
+/* Düymələrin rəngi işinə görə fərqlidir: yaşıl — oyun açmaq, sarı — dərhal oynamaq, mavi — ümumi, tünd — privat, bənövşəyi — söhbət otağı */
+.d.acduyme { background: #1e8a4c; color: #fff; } .acnov button:first-child { background: #2f7fe0; color: #fff; } .acnov button + button { background: #10292c; color: #fff; } .acnov button[aria-pressed=true] { outline-color: var(--sari); }
+.sohbetac { background: #5b4bd6; color: #fff; }
+.otaqac.qayit { background: #e9f9ef; color: var(--yazi); box-shadow: inset 0 0 0 3px #1e8a4c; } .otaqac.qayit b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #1e8a4c; }
+/* Düymələr yığcamdır: ana səhifədəki oyun düymələri, oyun səhifəsindəki «Oyun aç», «Dərhal oyna», «Ümumi / Privat» və seçimlər. Toxunmaq üçün hündürlük 44 pikseldən az deyil */
+.oyunlar { gap: 9px; } .oyt { min-height: 68px; gap: 12px; padding: 7px 14px 10px 9px; border-radius: 18px; box-shadow: inset 0 -4px 0 var(--r2); } .oyts { width: 52px; height: 52px; border-radius: 14px; } .oyts svg { width: 42px; height: 42px; }
+.oyta b { font-size: 18px; } .oyta small { font-size: 13.500px; margin-top: 1px; } .oyt i { width: 10px; height: 10px; border-width: 3px 3px 0 0; }
+.v-oyun .otaqac { padding: 10px 14px; border-radius: 16px; margin-bottom: 9px; } .v-oyun .otaqac b { font-size: 16px; } .v-oyun .otaqac small { font-size: 13px; } .otaqac i { font-size: 24px; } .sohbetac svg { width: 28px; height: 28px; } .loqolu { margin-bottom: 12px; }
+.v-oyna section, .v-sohbet section, .v-kart section { padding: 14px; } .v-oyna .tor, .v-sohbet .tor { gap: 9px; } .oynabas { margin-bottom: 10px; font-size: 15px; } .v-oyna h2, .v-sohbet h2 { margin-bottom: 8px; }
+.d.acduyme, .tezoyna .d { min-height: 46px; font-size: 17px; } .d.acduyme { margin-top: 10px; } .oyunac.bagli .acduyme { margin-top: 0; } .tezoyna .izah, .oyunac.bagli .izah { margin: 6px 0 0; font-size: 13px; }
+.otaqyarat { gap: 8px; } .otaqyarat button { padding: 9px 8px; border-radius: 14px; gap: 2px; } .otaqyarat svg { width: 26px; height: 26px; } .otaqyarat b { font-size: 16px; } .otaqyarat small { font-size: 12.500px; line-height: 1.25; }
+.oyunac .mforma { gap: 6px; } .oyunac .mforma button { padding: 7px 12px; border-radius: 10px; } .oyunac .mforma b { font-size: 16px; } .oyunac .mforma small { font-size: 13px; line-height: 1.3; } .oyunac .msay { gap: 6px; margin-top: 6px; } .oyunac .msay button { min-height: 44px; border-radius: 10px; } .acnov { margin-top: 10px; }
+.malt .d, .gozle .d, .gemiler > .d { min-height: 48px; } .gsay { font-size: 18px; } .gsay b { font-size: 38px; } #umumi button { padding: 6px 10px 6px 6px; } #umumi .oyts { width: 42px; height: 42px; } #umumi .oyts svg { width: 34px; height: 34px; }
+/* Oyunun öz səhifəsi tünddür: bölmələr ağ yox, oyunun rənginin tünd çalarıdır */
+#ekran.v-oyna, #ekran.v-kart { --kart: var(--masa2); --yazi: #fff; --sakit: #c9d6d8; --xett: rgb(255 255 255 / .18); color: #fff; }
+.v-oyna section { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); } .v-oyna section :focus-visible { outline-color: var(--sari); }
+.v-oyna .ikinci, .v-oyna .oyunac .mforma button, .v-oyna .oyunac .msay button, .v-oyna #umumi button { background: rgb(255 255 255 / .1); color: #fff; } .v-oyna #umumi i { color: var(--sari); } .v-oyna #umumi small, .v-oyna .mforma small { color: #c9d6d8; }
+.v-oyna .oyunac .mforma button[aria-pressed=true], .v-oyna .oyunac .msay button[aria-pressed=true] { background: rgb(255 192 46 / .2); outline: 3px solid var(--sari); }
+.v-oyna input:not([type=checkbox]) { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .35); color: #fff; } .v-oyna input::placeholder { color: #b6c6c8; }
+.v-oyna .acar i { background: rgb(255 255 255 / .28); } .v-oyna .acar[aria-checked=true] i { background: #2fbf71; } .v-oyna .acnov button + button { background: #05191b; } .v-oyna .link { color: #fff; }
+.v-oyna .acnov button[aria-pressed=false] { opacity: .7; }
+/* Aktiv oyunlar siyahısında privat oyun: kilid işarəsi ilə, girmək üçün açar istəyir */
+#umumi button > i svg { width: 16px; height: 16px; fill: currentColor; vertical-align: -3px; margin-right: 3px; } #umumi .qifilli > i { color: var(--sari); }

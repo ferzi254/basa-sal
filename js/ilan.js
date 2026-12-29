@@ -61,7 +61,13 @@
     o.paket = (p, t) => { if (o.p && p.ms <= o.p.ms) return; if (!o.p && men >= 0) o.sira = p.a[men]; o.p = p; const c = t - p.ms; o.bas = o.bas === null || c < o.bas || c - o.bas > 1200 ? c : o.bas + (c - o.bas) * 0.02; if (men >= 0) o.g = o.g.filter((x) => x[0] > p.a[men]); };
     o.vaxt = (t) => (o.bas === null ? null : t - o.bas);
     o.gor = (t) => { if (!o.p) return null; const f = Math.min(addimda(t - o.bas), o.p.b.n + GEC + 9), n = Math.floor(f), st = hesabla(o.p.b, [...o.p.g, ...o.g.map((x) => [men, Math.max(x[1], o.p.b.n + 1), x[2]])], n); return { st, f: st.n < n || f < 0 ? 1 : f - n }; };
-    o.don = (d, t) => { const v = men >= 0 && o.gor(t); if (!v || v.st.s !== null || o.g.length > 5) return false; const son = o.g.length ? o.g[o.g.length - 1] : null, var_ = son && son[1] > v.st.n, y = var_ ? son[2] : v.st.i[men].d; if (d === y || d === (y + 2) % 4) return false; if (o.g.filter((x) => x[1] > v.st.n).length > 2) return false; o.sonN = Math.max(v.st.n + 1, o.sonN + 1); o.g.push([++o.sira, o.sonN, d]); return true; };
+    /* Yeni dönüş hələ icra olunmamış son dönüşlə müqayisə edilir: həm göndərilməmiş (o.g), həm də sahibin artıq qəbul etdiyi (o.p.g) dönüşlər sayılır.
+       Yoxsa joystik bir tərəfdə tutulanda eyni dönüş hər dəfə yenidən növbəyə düşür və sonrakı dönüş saniyələrlə gecikir */
+    o.don = (d, t) => {
+      const v = men >= 0 && o.gor(t); if (!v || v.st.s !== null || o.g.length > 5) return false;
+      const q = [...o.p.g.filter((x) => x[0] === men).map((x) => [x[1], x[2]]), ...o.g.map((x) => [x[1], x[2]])].filter((x) => x[0] > v.st.n).sort((a, b) => a[0] - b[0]), son = q[q.length - 1], y = son ? son[1] : v.st.i[men].d;
+      if (d === y || d === (y + 2) % 4 || q.length > 2) return false; o.sonN = Math.max(v.st.n + 1, son ? son[0] + 1 : 0); o.g.push([++o.sira, o.sonN, d]); return true;
+    };
     return o;
   }
 
@@ -81,14 +87,20 @@
     });
   }
 
-  /* Joystik yerində sabitdir, yön barmağın harada durmasına görə yox, hara sürüşməsinə görə seçilir. c: {x, y} hesabın başladığı nöqtə, d yön (0 yuxarı, 1 sağa, 2 aşağı, 3 sola, null hələ yoxdur).
-     Barmaq HISS piksel sürüşən kimi ilan ora dönür və hesab həmin nöqtədən təzədən başlayır: növbəti dönüşə də qısa sürüşdürmə bəs edir, barmağı qaldırmaq lazım deyil.
-     Çəpinə sürüşəndə yön titrəməsin deyə bir oxun o birindən aydın çox olması gözlənir */
-  const HISS = 10;
+  /* Joystik. Altlığı ekranda yerindən tərpənmir, başlığı barmaqla gedir. c: {x, y} başlığın sıfır nöqtəsi, d yön (0 yuxarı, 1 sağa, 2 aşağı, 3 sola, null heç biri).
+     Yön başlığın hansı tərəfə əyilməsidir və barmaq orada durduqca qalır: ilan dönə bilmədiyi anda itmir, dönüş təkrar yoxlanır.
+     Başlıq CUB pikseldən uzağa getmir (barmaq irəli getsə, sıfır nöqtəsi arxasınca gəlir) və seçilən oxun üstünə oturur, ona görə növbəti dönüşə
+     hansı tərəfə olur-olsun təxminən CUB piksellik hərəkət bəs edir. Çəpinə tutanda yön titrəməsin deyə o biri oxa keçmək üçün FERQ qədər üstünlük lazımdır.
+     Barmaq seçilən tərəfə irəliləyərkən yana düşən hissə sayılmır: başlığı sağdan yuxarıya qövslə aparanda bir dönüş olur, iki yox */
+  const OLU = 7, CUB = 12, FERQ = 1.15;
   function cubuq(c, px, py) {
-    const x = px - c.x, y = py - c.y, a = Math.abs(x), b = Math.abs(y); if (Math.max(a, b) < HISS) return c;
-    if (Math.max(a, b) < Math.min(a, b) * 1.25 && Math.hypot(x, y) < HISS * 2.2) return c; // tam çəpdir: bir az da gözlə
-    c.d = a > b ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0; c.x = px; c.y = py; return c;
+    const dx = px - (c.sx ?? px), dy = py - (c.sy ?? py); c.sx = px; c.sy = py; // əvvəlki nöqtədən bəri hərəkət
+    if (c.d !== null) { const ireli = [-dy, dx, dy, -dx][c.d], yana = Math.abs(c.d % 2 ? dy : dx); if (ireli > 0 && ireli >= yana * 0.3) { if (c.d % 2) c.y = py; else c.x = px; } }
+    let x = px - c.x, y = py - c.y; if (Math.hypot(x, y) < OLU) { c.d = null; return c; }
+    const a = Math.abs(x), b = Math.abs(y), yan = c.d === null ? a > b : c.d % 2 ? a * FERQ > b : a > b * FERQ, yon = yan ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0;
+    if (yon !== c.d) { c.d = yon; if (yan) { c.y = py; y = 0; } else { c.x = px; x = 0; } } // oxun üstünə oturur: çəpinə sürüşdürəndə artıq dönüş çıxmır
+    if (yan && a > CUB) c.x += x - Math.sign(x) * CUB; else if (!yan && b > CUB) c.y += y - Math.sign(y) * CUB;
+    return c;
   }
 
   function qur(d) {
@@ -137,7 +149,7 @@
         return `<div class="gemiler">${d.sahib() ? `<h1>Kim oynayır?</h1><p class="qayda">İki nəfər seçin, qalanlar izləyəcək.</p><div class="gkim">${on.map((o) => `<button class="d ikinci" data-act="o-ilansec" data-v="${h(o.id)}" aria-pressed="${secilen.includes(o.id)}">${h(o.ad)}</button>`).join('')}</div><button class="d esas" data-act="o-ilanbasla" ${secilen.length === 2 ? '' : 'disabled'}>Başla</button>` : '<h1>İlan</h1><p class="qayda">Otaq sahibi iki oyunçu seçir…</p>'}${alt}</div>`;
       }
       const sira = i === 1 ? [1, 0] : [0, 1], xal = (k) => (M.son ? M.son.x[k] : 0), lovhe = `<div class="ilanxal">${sira.map((k) => `<span class="r${k}"><b>${k === i ? 'Sən' : adi(k)}</b> <i id="ilanx${k}">${xal(k)}</i></span>`).join('')}</div>`;
-      if (M.hal === 'hazir') return `<div class="gemiler"><h1>İlan</h1>${i < 0 ? `<p class="qayda">${adi(0)} ilə ${adi(1)} oynayır.</p>` : `<p class="qayda">Sənin ilanın <b class="ilanreng r${i}">${i ? 'mavidir' : 'sarıdır'}</b> və aşağıdan başlayır.</p><ul class="ilanqayda"><li>Barmağını joystikin və ya meydanın üstündə istədiyin tərəfə qısaca sürüşdür: ilan dərhal ora dönür. Barmağını qaldırmaq lazım deyil.</li><li>Yemə tez çatan böyüyür.</li><li>Özünə və ya rəqibin gövdəsinə dəyən uduzur.</li><li>Kənardan çıxan qarşı tərəfdən girir.</li></ul>`}
+      if (M.hal === 'hazir') return `<div class="gemiler"><h1>İlan</h1>${i < 0 ? `<p class="qayda">${adi(0)} ilə ${adi(1)} oynayır.</p>` : `<p class="qayda">Sənin ilanın <b class="ilanreng r${i}">${i ? 'mavidir' : 'sarıdır'}</b> və aşağıdan başlayır.</p><ul class="ilanqayda"><li>Joystikin başlığını istədiyin tərəfə çək: ilan ora dönür. Barmağını qaldırmadan başqa tərəfə çəkə bilərsən, qısa hərəkət bəs edir.</li><li>Yemə tez çatan böyüyür.</li><li>Özünə və ya rəqibin gövdəsinə dəyən uduzur.</li><li>Kənardan çıxan qarşı tərəfdən girir.</li></ul>`}
         ${i >= 0 && !M.hz[i] ? '<button class="d esas" data-act="o-ilanhazir" data-v="ilanhazir">Hazıram</button>' : ''}<p class="qayda">${M.l.map((x, k) => (M.hz[k] ? '' : k === i ? '' : `${adi(k)} hələ hazır deyil`)).filter(Boolean).join('<br>') || (i >= 0 && !M.hz[i] ? 'Rəqib hazırdır, səni gözləyir.' : '')}</p>${alt}</div>`;
       if (M.hal === 'gedir') return `<div class="ilanlar${i >= 0 ? ' oynayan' : ''}">${lovhe}<div class="ilanyer"><canvas id="ilanm" role="img" aria-label="Oyun meydanı"></canvas><div id="ilansay" hidden></div></div>${i >= 0 ? `<div id="ilanpad"><div id="ilancub" role="img" aria-label="Joystik">${[0, 1, 2, 3].map((y) => `<svg viewBox="0 0 24 24" aria-hidden="true" style="--y:${y * 90}deg"><path d="M12 6l7 9H5z"/></svg>`).join('')}<i class="r${i}"></i></div></div>` : alt}</div>`;
       const s = M.son, q = s.q, ud = q === i, uduz = q < 0 ? 0 : 1 - q, seb = q < 0 ? 'İlanlar toqquşdu, xallar bərabərdir.' : s.k[0] && s.k[1] ? 'İlanlar toqquşdu, çox yem yeyən uddu.' : `${uduz === i ? 'Sən' : adi(uduz)} ${s.k[uduz] === 'oz' ? (uduz === i ? 'özünə dəydin.' : 'özünə dəydi.') : uduz === i ? 'rəqibin gövdəsinə dəydin.' : 'rəqibin gövdəsinə dəydi.'}`;
@@ -151,15 +163,15 @@
     }
     // Joystik (meydanın üstündə çəkmək də olur) və klaviatura
     let cub = null; const oyunda = () => { const D = d.D(); return D && D.hal === 'ilan' && D.il.hal === 'gedir' && menim(D) >= 0; };
-    function cubCek() { // altlıq yerindən tərpənmir, başlıq seçilən yönə əyilir
-      const e = $('#ilancub'); if (!e) return; const c = cub, y = c && c.d !== null ? [[0, -1], [1, 0], [0, 1], [-1, 0]][c.d] : null; e.classList.toggle('tutulub', !!c); e.dataset.d = y ? c.d : '';
-      e.lastElementChild.style.transform = y ? `translate(${y[0] * 26}px, ${y[1] * 26}px)` : '';
+    function cubCek() { // altlıq yerindən tərpənmir, başlıq barmağın getdiyi tərəfə əyilir
+      const e = $('#ilancub'); if (!e) return; const c = cub, sixil = (v) => Math.max(-28, Math.min(28, v * 2.2)); e.classList.toggle('tutulub', !!c); e.dataset.d = c && c.d !== null ? c.d : '';
+      e.lastElementChild.style.transform = c ? `translate(${sixil(c.px - c.x)}px, ${sixil(c.py - c.y)}px)` : '';
     }
     addEventListener('pointerdown', (e) => {
       if (!oyunda() || !e.target.closest || !e.target.closest('.ilanlar') || e.target.closest('button')) return;
-      cub = { x: e.clientX, y: e.clientY, d: null, id: e.pointerId }; cubCek();
+      cub = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, d: null, id: e.pointerId }; cubCek();
     });
-    addEventListener('pointermove', (e) => { if (!cub || e.pointerId !== cub.id) return; if (!oyunda()) { cub = null; return; } const k = cub.d; for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) cubuq(cub, q.clientX, q.clientY); cubuq(cub, e.clientX, e.clientY); if (cub.d !== null) don(cub.d); if (cub.d !== k) cubCek(); }); // aradakı nöqtələr də sayılır: cəld sürüşdürmə itmir
+    addEventListener('pointermove', (e) => { if (!cub || e.pointerId !== cub.id) return; if (!oyunda()) { cub = null; return; } for (const q of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) { cubuq(cub, q.clientX, q.clientY); if (cub.d !== null) don(cub.d); } cub.px = e.clientX; cub.py = e.clientY; cubuq(cub, e.clientX, e.clientY); if (cub.d !== null) don(cub.d); cubCek(); }); // aradakı nöqtələr də sayılır: cəld hərəkət itmir
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (cub && e.pointerId === cub.id) { cub = null; cubCek(); } });
     addEventListener('keydown', (e) => { const y = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (y === undefined || !oyunda() || /INPUT|TEXTAREA/.test(e.target.tagName || '')) return; e.preventDefault(); don(y); });
     addEventListener('resize', () => { const c = $('#ilanm'); if (c && d.D() && d.D().hal === 'ilan') { olcu(c); if (!goz) goz = requestAnimationFrame(kadr); } });

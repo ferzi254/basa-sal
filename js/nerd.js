@@ -104,7 +104,10 @@
       o += `<rect data-act="o-m" data-v="${d}" ${a[d] && qay.has(d) ? `data-sur="${d}"` : ''} ${yol.has(d) ? `data-hed="${d}"` : ''} x="${x - 14}" y="${u ? 0 : HUN / 2}" width="28" height="${HUN / 2}" fill="transparent" ${yol.has(d) || (a[d] && qay.has(d)) ? 'role="button"' : ''} aria-label="${d}-ci xana${n ? `, ${n} daş` : ''}"/>`;
     }
     [[a[25], men, HUN / 2 + 34], [b[25], 1 - men, HUN / 2 - 34]].forEach(([n, k, y]) => { if (n) o += `${das(EN / 2, y, k, k === men && sec === 25 ? '#ffc02e' : '', 3)}<text x="${EN / 2}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${k ? '#fff' : '#1b1d22'}">${n}</text>${k === men && qay.has(25) ? `<rect data-act="o-m" data-v="25" data-sur="25" x="${EN / 2 - 15}" y="${y - 15}" width="30" height="30" fill="transparent"/>` : ''}`; });
-    const z = M.z || (s && s.z), q = M.q.slice(), at = teze && !!s && s.n === 'at'; if (z) { const l2 = z[0] === z[1] ? Array(4).fill(z[0]) : z, bas = M.nov === men ? 280 : 100; l2.forEach((n, j) => { const ix = q.indexOf(n), var_ = ix >= 0; if (var_) q.splice(ix, 1); o += zerSvg(n, bas + (j - (l2.length - 1) / 2) * 40, HUN / 2, !var_, at, j, M.n); }); }
+    const z = M.z || (s && s.z), q = M.q.slice(), at = teze && !!s && s.n === 'at'; if (z) { // həmişə iki zər görünür. Qoşa düşəndə dörd gediş var: yanında neçəsinin qaldığı yazılır, ikisi oynananda birinci zər, hamısı oynananda ikincisi də solur
+      const qosa = z[0] === z[1], qalan = M.z ? M.q.length : 0, bas = M.nov === men ? 280 : 100; z.forEach((n, j) => { let var_; if (qosa) var_ = qalan > (j ? 0 : 2); else { const ix = q.indexOf(n); var_ = ix >= 0; if (var_) q.splice(ix, 1); } o += zerSvg(n, bas + (j - 0.5) * 40, HUN / 2, !var_, at, j, M.n); });
+      if (qosa && qalan) o += `<text class="nqosa" x="${bas + 46}" y="${HUN / 2 + 7}" font-size="20" font-weight="800" fill="#ffc02e" aria-label="${qalan} gediş qalıb">×${qalan}</text>`;
+    }
     return `<div class="nlovha"><svg viewBox="0 0 ${EN} ${HUN}" role="group" aria-label="Nərd taxtası">${TERIF}<rect width="${EN}" height="${HUN}" rx="12" fill="#3d1f0e"/><rect x="8" y="5" width="172" height="${HUN - 10}" fill="#1d6b52"/><rect x="${EN - 180}" y="5" width="172" height="${HUN - 10}" fill="#1d6b52"/>${o}</svg></div>`;
   }
   function ekran(M, i, U) {

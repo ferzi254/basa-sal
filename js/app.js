@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 17; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 18; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES, PR = window.PROFIL, RY = window.REYTINQ;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -247,8 +247,8 @@
       return `<header class="bas loqolu">${LOQO}<div>${OYUNADI}<p class="muellif">Powered by Elvin</p></div></header>
       <button class="d qurasdir" data-act="qurasdir" ${qurOlar() ? '' : 'hidden'}>Telefona quraşdır</button>
       ${OTAQ.qayitHtml()}
-      <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Şifrə ilə və ya ümumi otaqların siyahısından'}</small></span><i>›</i></button>
-      <button class="otaqac sohbetac" data-act="get" data-v="sohbet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8zm0 4v2h7v-2z"/></svg><span><b>Söhbət otağı</b><small>Hamı ilə yazış, Miray və Sona da oradadır</small></span><i>›</i></button>
+      ${OTAQ.icinde() ? `<button class="otaqac" data-act="get" data-v="otaq"><span><b>Otağa qayıt: ${OTAQ.kod()}</b><small>Otaq açıqdır</small></span><i>›</i></button>` : ''}
+      <button class="otaqac sohbetac" data-act="get" data-v="sohbet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8zm0 4v2h7v-2z"/></svg><span><b>Söhbət otağı</b><small>Hamı ilə yazış, ümumi otaq aç</small></span><i>›</i></button>
       ${RY.varmi ? '<button class="otaqac" data-act="get" data-v="reytinq"><span><b>Reytinq</b><small>Bütün oyunçular</small></span><i>›</i></button>' : ''}
       <div class="oyunlar">${OY.ANA.map((id) => OY.duyme(id, 'oyunac')).join('')}</div><p class="versiya">Versiya ${VERSIYA}</p>`;
     },
