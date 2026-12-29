@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const VERSIYA = 16; // sw.js-dəki AD ilə birlikdə artır
+  const VERSIYA = 17; // sw.js-dəki AD ilə birlikdə artır
   const { KATEQORIYALAR, SINEMA } = window.SOZLER, KART = window.SOZLER.KARTLAR.map((t) => ({ t })), K = window.KOK, SES = window.SES, PR = window.PROFIL, RY = window.REYTINQ;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const h = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -241,14 +241,14 @@
     otaq: () => OTAQ.gorunus(),
     profil: () => PR.sehife(h, OY, OTAQ.icinde()),
     reytinq: () => RY.sehife(h),
-    sohbet: () => (OTAQ.icinde() ? '<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>Ümumi söhbət</h1></header><section><p>İndi bir otaqdasan. Ümumi söhbətə girmək üçün əvvəl otaqdan çıx.</p><button class="d esas ust10" data-act="get" data-v="otaq">Otağa qayıt</button></section>' : OTAQ.sohbet.gorunus()),
+    sohbet: () => (OTAQ.icinde() ? '<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>Söhbət otağı</h1></header><section><p>İndi bir otaqdasan. Söhbət otağına girmək üçün əvvəl otaqdan çıx.</p><button class="d esas ust10" data-act="get" data-v="otaq">Otağa qayıt</button></section>' : OTAQ.sohbet.gorunus()),
     oyun() {
       return `<header class="bas loqolu">${LOQO}<div>${OYUNADI}<p class="muellif">Powered by Elvin</p></div></header>
-      ${PR.kart(h)}
       <button class="d qurasdir" data-act="qurasdir" ${qurOlar() ? '' : 'hidden'}>Telefona quraşdır</button>
       ${OTAQ.qayitHtml()}
       <button class="otaqac" data-act="get" data-v="otaq"><span><b>${OTAQ.icinde() ? `Otağa qayıt: ${OTAQ.kod()}` : 'Otağa qoşul'}</b><small>${OTAQ.icinde() ? 'Otaq açıqdır' : 'Şifrə ilə və ya ümumi otaqların siyahısından'}</small></span><i>›</i></button>
-      <div class="ikikart"><button class="otaqac" data-act="get" data-v="sohbet"><span><b>Ümumi söhbət</b><small>Hamı ilə yazış</small></span></button>${RY.varmi ? '<button class="otaqac" data-act="get" data-v="reytinq"><span><b>Reytinq</b><small>Bütün oyunçular</small></span></button>' : ''}</div>
+      <button class="otaqac sohbetac" data-act="get" data-v="sohbet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8zm0 4v2h7v-2z"/></svg><span><b>Söhbət otağı</b><small>Hamı ilə yazış, Miray və Sona da oradadır</small></span><i>›</i></button>
+      ${RY.varmi ? '<button class="otaqac" data-act="get" data-v="reytinq"><span><b>Reytinq</b><small>Bütün oyunçular</small></span><i>›</i></button>' : ''}
       <div class="oyunlar">${OY.ANA.map((id) => OY.duyme(id, 'oyunac')).join('')}</div><p class="versiya">Versiya ${VERSIYA}</p>`;
     },
     kart: () => `<header class="bas qurbas"><button data-act="get" data-v="oyun">‹ Oyunlar</button><h1>Kart oyunları</h1></header><div class="oyunlar">${OY.KART.map((id) => OY.duyme(id, 'oyunac')).join('')}</div>`,
@@ -313,9 +313,9 @@
     if (gorunus === 'reytinq') RY.yukle(ryYer); else if (gorunus === 'sohbet' && !OTAQ.icinde()) OTAQ.sohbet.ac();
     prCiz(); if (yuxari) scrollTo(0, 0);
   }
-  /* Sağ yuxarıdakı profil işarəsi (js/profil.js). Ana səhifədə yoxdur, orada profil kartı var */
-  document.body.insertAdjacentHTML('beforeend', '<button id="prduyme" data-act="pr-ac" aria-label="Profil"></button>');
-  const prCiz = () => { $('#prduyme').innerHTML = PR.nisan(52); };
+  /* Sağ yuxarıdakı kompakt profil düyməsi (js/profil.js): şəkil və ya hərf, küncündə səviyyə. Ana səhifədə də odur */
+  document.body.insertAdjacentHTML('beforeend', '<button id="prduyme" data-act="pr-ac" aria-label="Profil"></button>'); const prDuyme = $('#prduyme');
+  const prCiz = () => { prDuyme.innerHTML = PR.nisan(44) + (PR.ad() ? `<b title="Səviyyə">${PR.sv()}</b>` : ''); prDuyme.setAttribute('aria-label', PR.ad() ? `Profil: ${PR.ad()}, səviyyə ${PR.sv()}` : 'Profil: nikneym yaz'); };
   /* «Sözlər» səhifəsi oyunun və ya otağın içindən açılır, geri düyməsi ora qaytarır */
   let sozdenGeri = 'oyun';
   const get = (v) => { sinaqDayan(); if (v === 'sozler' && gorunus !== v) { sozdenGeri = gorunus; acikSiyahi = ''; history.pushState({ soz: 1 }, ''); } if (gorunus === 'sohbet' && v !== 'sohbet') OTAQ.sohbet.cix(); gorunus = v; ciz(true); };
@@ -580,7 +580,7 @@
     f.dataset.gedir = 1; const dolu = await RY.tutulub(a); delete f.dataset.gedir; return dolu ? x('Bu nikneym tutulub, başqasını yaz.') : f.isConnected ? a : '';
   }
   const adYazildi = () => RY.sinx().then(() => { if (RY.dolu()) bildir(`«${RY.dolu()}» tutulub, başqasını yaz`); });
-  const prPencere = () => pencere(`<h2>Profil</h2>${PR.profiller(h, OTAQ.icinde())}<div class="sutun ust10">${document.body.classList.contains('oyunda') ? '' : '<button class="d ikinci" data-act="pr-bax">Profil səhifəsi</button>'}<button class="link" data-act="bagla">Bağla</button></div>`);
+  const prPencere = () => pencere(`<h2>Profil</h2>${PR.profiller(h, OTAQ.icinde())}<div class="sutun ust10">${document.body.classList.contains('oyunda') ? '' : '<button class="d ikinci" data-act="pr-bax">Profil səhifəsi: şəkil, ad, nəticələr</button>'}<button class="link" data-act="bagla">Bağla</button></div>`);
   const ryYer = () => ($('#ryic') ? { el: $('#ryic'), h } : null); if (RY.varmi) setInterval(() => { if (gorunus === 'reytinq' && !document.hidden) RY.yukle(ryYer, true); }, 10000); // açıq cədvəl özü yenilənir
   PR.dinle(({ xal, s, artdi }) => { bildir(artdi ? `Səviyyə ${s}${PR.unvan(s) === PR.unvan(s - 1) ? '' : ': ' + PR.unvan(s)}! +${xal} xal` : `+${xal} xal`); RY.deyisdi(); });
   /* «Tərs səs» bir telefonda, otaqsız: js/ters.js */
@@ -646,6 +646,8 @@
     'pr-kec': (v) => { if (OTAQ.icinde()) return; RY.sinx(); if (!PR.kec(+v)) return; bagla(); ciz(); bildir(PR.ad() ? `${PR.ad()} profilinə keçdin` : 'Profil dəyişdi'); RY.deyisdi(); },
     'pr-yeni': () => adForma('İkinci profil', 'Xalı və səviyyəsi ayrıca yığılır. İstədiyin vaxt o birinə keçə bilərsən.', 'pr-yeni', 'Əlavə et'),
     'profil-reng': (v) => { PR.rengYaz(+v); ciz(); RY.deyisdi(); },
+    'profil-cins': (v) => { const y = scrollY; PR.cinsYaz(v); ciz(); scrollTo(0, y); }, 'profil-sekil': (v) => { const y = scrollY; PR.sekilYaz(v); ciz(); scrollTo(0, y); bildir(v ? 'Şəklin seçildi' : 'Şəkil götürüldü'); },
+    'pr-sil': async () => { if (OTAQ.icinde()) return bildir('Əvvəl otaqdan çıx.'); const a = PR.ad(); if (!await sor(`${a ? `«${a}» profili` : 'Bu profil'} silinsin? Nikneym, şəkil, xal və nəticələr geri qayıtmayacaq.`, 'Sil')) return; await RY.sil(); PR.sil(); get('oyun'); bildir('Profil silindi'); },
     'ry-nov': (v) => { RY.novSec(v); ciz(); },
     'ry-qosul': async () => { const ok = await RY.qosul(true); if (gorunus === 'reytinq') ciz(); bildir(ok ? 'Reytinqdə görünürsən' : 'İnternet olanda görünəcəksən'); },
     'ry-cix': async () => { if (!await sor('Nikneymin və xalın reytinqdən silinsin?', 'Sil')) return; const ok = await RY.qosul(false); if (gorunus === 'reytinq') ciz(); bildir(ok ? 'Reytinqdən silindin' : 'İnternet olanda siyahıdan silinəcəksən'); },
