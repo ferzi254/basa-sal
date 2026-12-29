@@ -4,6 +4,7 @@ window.OTAQ_QUR = function (d) {
   const { S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, vaxtYaz, tesaduf, kimlik, REJIM } = d;
   const YER = 'basa-sal-otaq', HERF = 'ABCDEFGHKMNPQRSTUVXYZ23456789';
   const SM = window.SMAYLIK, TS = window.TERS, ZR = window.ZARAFAT, MS = window.MASA, OY = window.OYUNLAR, PR = window.PROFIL, MINI = ['cesaret', 'ters', 'gemi', 'ilan', ...Object.keys(MS.OYUN)];
+  const ILKOYUN = window.MARKA && window.MARKA.domino ? 'domino' : ''; // «Domino Elvin»də otaq söz oyunu ilə yox, domino ilə açılır
   let men = localStorage.getItem('basa-sal-men');
   if (!men) { men = kimlik() + kimlik(); localStorage.setItem('basa-sal-men', men); }
   let bag = null, rol = '', kod = '', ad = '', xett = false, saatT = null, oyaq = null, linkKod = '', yerli = false; // yerli: otaqsız oyun, hər şey bu telefonda gedir, şəbəkəyə heç nə göndərilmir
@@ -339,9 +340,9 @@ window.OTAQ_QUR = function (d) {
     if (bag !== oz) return b.bagla();
     bag = b;
     if (sahib()) {
-      R = evvelki || { ep: kimlik(), n: 0, hal: 'lobbi', oy: [], kom: [], bolgu: 'tek', e: '', nov: '', netice: [], mesaj: [], qov: [], kart: 0, qaliq: 0, carx: null, dc: null, faul: null, acix: !!yeni.acix, oyun: yeni.oyun || '' }; // acix: ümumi otaqdır, oyun: seçilmiş mini oyun (boşdursa, söz oyunu)
+      R = evvelki || { ep: kimlik(), n: 0, hal: 'lobbi', oy: [], kom: [], bolgu: 'tek', e: '', nov: '', netice: [], mesaj: [], qov: [], kart: 0, qaliq: 0, carx: null, dc: null, faul: null, acix: !!yeni.acix, oyun: yeni.oyun || ILKOYUN }; // acix: ümumi otaqdır, oyun: seçilmiş mini oyun (boşdursa, söz oyunu)
       if (evvelki) { R.sd = null; R.n += 1000; R.oy.forEach((o) => { o.on = o.id === men || !!o.bot; }); if (['say', 'gedir', 'faul', 'pauza'].includes(R.hal)) { R.hal = 'hazir'; R.netice = []; R.faul = null; R.qaliq = R.vaxt * 1000; } if (['firlanir', 'secim', 'dc'].includes(R.hal)) { R.hal = 'carx'; R.dc = null; } if (R.hal === 'ilan' && R.il.hal === 'gedir') R.il = { ...R.il, no: R.ilno = R.ilno + 1, hal: 'hazir', hz: [false, false] }; if (R.hal === 'ters') R.tr = { ...R.tr, hal: 'yaz', ses: null, kim: '' }; }
-      R.yaz = R.yaz || []; R.yazQ = R.yazQ || []; R.yazNo = R.yazNo || 0;
+      R.yaz = R.yaz || []; R.yazQ = R.yazQ || []; R.yazNo = R.yazNo || 0; if (ILKOYUN && !R.oyun && R.hal === 'lobbi') R.oyun = ILKOYUN;
       if (!tap(R.oy, men)) R.oy.unshift({ id: men, ad, xal: 0, k: '', on: true });
       yay();
     } else bag.gonder({ t: 'salam', id: men, ad, sv: PR.sv(), sk: PR.sk() });
@@ -772,7 +773,7 @@ window.OTAQ_QUR = function (d) {
     /* Oyun ekranındakı «Geri»: otaq sahibi hamını otağın menyusuna qaytarır, qonaq otaqdan, otaqsız oynayan oyundan çıxır */
     'o-geri': async () => { if (!D) return; if (yerli || !sahib()) return act['o-cix'](); const M = D.ms || D.gm || D.il, gedir = ['hazir', 'say', 'gedir', 'faul', 'pauza', 'ters', 'firlanir', 'dc'].includes(D.hal) || (M && ['gedir', 'raund', 'duz', 'hazir'].includes(M.hal)); if (!gedir || await sor('Oyun dayandırılsın? Hamı otağın menyusuna qayıdacaq.', 'Dayandır')) et('lobbi'); },
     'o-cix': async () => { const s = sahib(); if (yerli) { const M = D && (D.ms || D.gm || D.il); if (!M || !['gedir', 'raund'].includes(M.hal) || await sor('Oyun yarımçıq qalsın?', 'Çıx')) cix(); return; } if (await sor(s ? 'Otaq bağlansın? Hamı oyundan çıxacaq.' : 'Otaqdan çıxırsınız?', s ? 'Bağla' : 'Çıx')) cix(); },
-    'o-paylas': async () => { const m = { title: 'Vurma başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
+    'o-paylas': async () => { const m = { title: d.PAD || 'Vurma başa sal', text: `Otağa qoşul: ${kod}`, url: link() }; try { if (navigator.share) await navigator.share(m); else { await navigator.clipboard.writeText(m.url); bildir('Link kopyalandı.'); } } catch (e) { if (e.name !== 'AbortError') bildir('Link: ' + m.url); } },
     'o-versil': async () => { if (await sor('Yazılan sözlərin hamısı silinsin?', 'Sil') && R) { S.verilen = []; yaz(); yay(); } },
     'o-bolgu': ist((v) => { R.bolgu = v; if (v === 'komanda') komandaDuzelt(); }),
     'o-qaris': ist(() => { const l = [...R.oy]; for (let i = l.length - 1; i > 0; i--) { const j = tesaduf(i + 1); [l[i], l[j]] = [l[j], l[i]]; } l.forEach((o, i) => { o.k = R.kom[i % R.kom.length].id; }); }),

@@ -17,9 +17,10 @@
   };
   // Üz icon.svg-nin özüdür, göz bəbəkləri style.css-də sola-sağa baxır
   /* Oyunun adı: hər hərf ayrıca əyilir və növbə ilə hoppanır. Ekran oxuyan adı bütöv oxuyur */
-  const OYUNADI = `<h1 class="oyunadi" aria-label="Vurma başa sal">${['Vurma', 'başa sal'].map((s, i) => `<span class="adsetir" aria-hidden="true">${[...s].map((x, j) => (x === ' ' ? ' ' : `<b style="--n:${i * 5 + j}">${x}</b>`)).join('')}</span>`).join(' ')}</h1>`;
+  const MARKA = window.MARKA || null, PAD = MARKA ? MARKA.ad : 'Vurma başa sal'; // «Domino Elvin» qovluğunda proqramın adı və üzü başqadır (js/marka.js)
+  const OYUNADI = `<h1 class="oyunadi" aria-label="${PAD}">${(MARKA ? MARKA.setir : ['Vurma', 'başa sal']).map((s, i) => `<span class="adsetir" aria-hidden="true">${[...s].map((x, j) => (x === ' ' ? ' ' : `<b style="--n:${i * 5 + j}">${x}</b>`)).join('')}</span>`).join(' ')}</h1>`;
   /* Üzə basanda acıqlı baxır, dalbadal vuranda özündən gedir, sonra ayılır. Hallar (acig, bayil, ayil) style.css-dədir */
-  const LOQO = `<button class="loqo" data-act="loqo" aria-label="Üz: toxunanda acıqlanır"><svg aria-hidden="true" viewBox="0 0 512 512"><g class="uz"><path class="govde" d="M168 108h176a66 66 0 0 1 66 66v122a66 66 0 0 1-66 66h-78l-72 62c-7 6-17 1-17-8v-54h-9a66 66 0 0 1-66-66V174a66 66 0 0 1 66-66z"/>
+  const LOQO = MARKA ? `<span class="loqo dloqo" aria-hidden="true">${window.OYUNLAR.hamisi.domino.sekil}</span>` : `<button class="loqo" data-act="loqo" aria-label="Üz: toxunanda acıqlanır"><svg aria-hidden="true" viewBox="0 0 512 512"><g class="uz"><path class="govde" d="M168 108h176a66 66 0 0 1 66 66v122a66 66 0 0 1-66 66h-78l-72 62c-7 6-17 1-17-8v-54h-9a66 66 0 0 1-66-66V174a66 66 0 0 1 66-66z"/>
     <ellipse cx="200" cy="186" rx="35" ry="41" fill="#fff"/><ellipse cx="312" cy="186" rx="35" ry="41" fill="#fff"/><g class="bebek"><circle cx="214" cy="192" r="19" fill="#10292c"/><circle cx="326" cy="192" r="19" fill="#10292c"/></g>
     <g class="qapaq"><path d="M158 140h84v46h-84zM270 140h84v46h-84z"/></g><path class="xgoz" d="M181 166l38 40M219 166l-38 40M293 166l38 40M331 166l-38 40"/><path class="qas" d="M156 132l84 40M356 132l-84 40"/>
     <g class="xagiz" fill="#d81f2a"><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(32 256 293)"/><rect x="188" y="277" width="136" height="32" rx="8" transform="rotate(-32 256 293)"/></g>
@@ -216,7 +217,7 @@
   const qurOlar = () => !!window.QURASDIR && !matchMedia('(display-mode: standalone)').matches;
   const qurYenile = () => { const x = $('.qurasdir'); if (x) x.hidden = !qurOlar(); };
   window.addEventListener('beforeinstallprompt', qurYenile);
-  window.addEventListener('appinstalled', () => { window.QURASDIR = null; qurYenile(); bildir('Quraşdırıldı. Proqramlar menyusunda «Vurma başa sal»ı açın.'); });
+  window.addEventListener('appinstalled', () => { window.QURASDIR = null; qurYenile(); bildir(`Quraşdırıldı. Proqramlar menyusunda «${PAD}» proqramını açın.`); });
   async function qurasdir() {
     const t = window.QURASDIR; window.QURASDIR = null; qurYenile(); // bir təklif bir dəfə işləyir, imtina ediləndə brauzer yenisini göndərir
     if (t) try { await t.prompt(); } catch {}
@@ -590,7 +591,7 @@
     tersT = window.TERS.tek({ O, h, SES, bildir, tapildi: () => PR.soz('ters', 1), cixdi: () => { tersT = null; O.hidden = true; O.innerHTML = ''; document.body.classList.remove('oyunda'); ciz(true); } });
   }
 
-  const OTAQ = window.OTAQ_QUR({ adSor, oynaAc: (id) => { oynaId = id; get('oyna'); }, S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, ayar, ayarHtml, vaxtHtml, menbeHtml, verenHtml, qalanHtml, vaxtYaz, tesaduf, kimlik, REJIM, mikGoster, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
+  const OTAQ = window.OTAQ_QUR({ PAD, adSor, oynaAc: (id) => { oynaId = id; get('oyna'); }, S, $, $$, h, K, SES, O, yaz, ciz, get, bildir, sor, secim, acarHtml, ayar, ayarHtml, vaxtHtml, menbeHtml, verenHtml, qalanHtml, vaxtYaz, tesaduf, kimlik, REJIM, mikGoster, hovuz, cesaretHovuz, qalanSay, carxHtml, sozOlcu, islenen: () => islenen, gorunus: () => gorunus, pencere: () => P });
 
   /* ---------- Hadisələr ---------- */
   const ACT = {

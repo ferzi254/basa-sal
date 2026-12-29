@@ -26,7 +26,9 @@
   for (const id of SIRA) { const [ad, iz] = AD[id] || [OYUN[id].ad, OYUN[id].iz]; hamisi[id] = { ad, iz, sekil: svg(SEKIL[id]), mini: !['soz', 'sinema', 'cesaret'].includes(id), ayar: AYAR[id] }; }
   /* Üç kart oyunu bir düymənin içindədir. ANA: düymələrin sırası, 'kart' qrupdur, oyun deyil (hamisi-də yoxdur) */
   const KART = ['durak', 'bura', 'poker'], QRUP = { kart: { ad: 'Kart oyunları', iz: KART.map((id) => hamisi[id].ad).join(', '), sekil: svg(SEKIL.kart) } };
-  const ANA = SIRA.filter((id) => id !== 'bura' && id !== 'poker').map((id) => (id === 'durak' ? 'kart' : id));
+  /* «Domino Elvin» proqramı (js/marka.js, yalnız o qovluqda) eyni koddur, amma söz oyunları düymələrdə görünmür: yalnız masa oyunları, gəmi və ilan */
+  const DM = !!(g.MARKA && g.MARKA.domino), SOZLU = ['soz', 'sinema', 'cesaret', 'ters'];
+  const ANA = SIRA.filter((id) => id !== 'bura' && id !== 'poker' && !(DM && SOZLU.includes(id))).map((id) => (id === 'durak' ? 'kart' : id));
   /* Oyun düyməsi. secili verilsə, seçim düyməsidir (otaqda), verilməsə, oyuna aparır */
   const duyme = (id, act, secili) => { const x = hamisi[id] || QRUP[id]; return `<button class="oyt" data-oyun="${id}" data-act="${act}" data-v="${id}" ${secili === undefined ? '' : `aria-pressed="${secili}"`}><span class="oyts">${x.sekil}</span><span class="oyta"><b>${x.ad}</b><small>${x.iz}</small></span>${secili === undefined ? '<i aria-hidden="true"></i>' : ''}</button>`; };
   g.OYUNLAR = { SIRA, ANA, KART, hamisi, duyme, ad: (id) => (hamisi[id] || { ad: '' }).ad };
